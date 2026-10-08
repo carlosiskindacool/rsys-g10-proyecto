@@ -1,0 +1,95 @@
+# Decisiones ambiguas del pipeline de datos. Cambiar aquí, no en el código.
+paths:
+  raw: data/raw/deezer
+  processed: data/processed
+  reports: reports
+
+raw_files:
+  interactions: DEEZER_GLOBAL.inter
+  user_country: user_country.csv
+  origin: metadata_DEEZER_origin.csv
+  active: metadata_DEEZER_active.csv
+  musicbrainz: metadata_DEEZER_musicbrainz.csv
+
+md5:
+  DEEZER_GLOBAL.inter: f7f643ac1c441e3c62d7ceb9c22ead68
+  user_country.csv: 8e71c51e38cb62ba943f0123f4547f12
+  metadata_DEEZER_origin.csv: 6c788cca29e1bfea196acca2489ac9fc
+  metadata_DEEZER_active.csv: 84194eca26b51879cb5bdf0919342b04
+  metadata_DEEZER_musicbrainz.csv: 05dbc10dd4bcd4fa387f73bc6f6d7581
+
+zenodo_url: "https://zenodo.org/records/13309698/files/{name}?download=1"
+
+# Clave de join de los metadatos de país. null = POR DECIDIR (según data_quality.md, paso 1c).
+metadata_join_key: item_id   # decidido con evidencia: reports/data_quality.md (1c) y Tabla 2
+
+countries:
+  # Nombre completo / variantes -> ISO-2. Todo lo no listado se reporta como no mapeado.
+  # Resolución: (1) código ISO-2 tal cual (mayúsculas), (2) nombre pycountry, (3) este mapa (case-insensitive).
+  # Entidades históricas/ambiguas (West Germany, Soviet Union, Yugoslavia, CS, SU, XG, XE, XW, 'ge'...)
+  # NO se mapean a propósito: quedan como UNMAPPED y se listan en reports/data_quality.md. NEEDS DECISION.
+  name_to_iso2:
+    Turkey: TR
+    Russia: RU
+    United Kingdom of Great Britain and Ireland: GB
+    Great Britain: GB
+    England: GB
+    Wales: GB
+    Scotland: GB
+    Northern Ireland: GB
+    UK: GB
+    Danish Realm: DK
+    Democratic Republic of the Congo: CD
+    Ivory Coast: CI
+    Cape Verde: CV
+    Kosovo: XK
+    XK: XK
+    State of Palestine: PS
+    Federal State of Austria: AT
+    The Bahamas: BS
+    São Tomé and Príncipe: ST
+    Kingdom of the Netherlands: NL
+    United Kingdom of the Netherlands: NL
+  # Valores ambiguos (match exacto, sensible a mayúsculas): NO se infieren, quedan UNMAPPED.
+  # 'ge' (Activity) ¿Georgia o Germany?; 'GE' en mayúscula sí es Georgia.
+  ambiguous_values: ["ge"]
+  unknown_values: ["0", ""]
+  unknown_label: UNKNOWN
+  user_countries: [FR, DE, BR]
+
+split:
+  train_ratio: 0.8
+  val_ratio: 0.0
+  min_interactions: null  # sin valor por defecto fijo; ver reports/data_quality.md
+  seed: 42
+
+popularity:
+  # Cálculo solo con train. Métrica base para ranking/grupos:
+  base_metric: interaction_count   # interaction_count | unique_user_count
+
+item_groups:
+  method: cumulative_mass   # cumulative_mass | quantile
+  head_mass: 0.5            # head = ítems que acumulan el primer 50% de interacciones
+  tail_mass: 0.2            # tail = ítems que acumulan el último 20%
+  head_quantile: 0.2        # (si method=quantile) top 20% de ítems
+  tail_quantile: 0.5        # (si method=quantile) 50% inferior
+
+user_profiles:
+  mainstreaminess: median   # median | mean de la popularidad del historial
+  groups: terciles          # niche / middle / mainstream
+
+# Calidad de datos
+users:
+  # 17 user_id aparecen en user_country.csv con >1 país (colisión de ids entre los 3 sub-datasets).
+  # No se puede saber a qué país pertenece cada stream. drop = excluirlos. NEEDS DECISION.
+  country_conflict: drop    # drop | keep_first
+
+interactions:
+  # 27% de pares (user,item) repiten stream. Se conserva n_streams; la matriz/split usan pares únicos.
+  dedupe_pairs: true
+
+validation:
+  table2_tolerance_pts: 2
+  table2_paper:   # [Activity, Origin, MusicBrainz]
+    label: {FR: [76, 75, 76], DE: [60, 62, 69], BR: [41, 36, 38]}
+    local: {FR: [50, 34, 38], DE: [40, 30, 33], BR: [48, 37, 38]}

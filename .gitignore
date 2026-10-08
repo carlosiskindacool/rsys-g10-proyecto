@@ -3,3 +3,9 @@ data/raw/
 data/processed/
 __pycache__/
 .ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+*.aux
+*.log
+*.out
+*.synctex.gz

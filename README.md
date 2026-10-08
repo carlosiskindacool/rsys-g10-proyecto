@@ -1,27 +1,124 @@
 # rsys-g10-proyecto
-Repositorio desarrollo proyecto final IIC3633 Sistemas Recomendadores
 
-## Capa de datos (Deezer, Zenodo 13309698, CC BY 4.0)
+Proyecto final IIC3633 Sistemas Recomendadores — **sesgo de popularidad en recomendación musical**.
+
+Estudiamos cuánto empujan los recomendadores a los usuarios hacia ítems más populares de los que
+ya escuchan, midiendo calidad y sesgo al mismo tiempo. El enfoque de medición sigue a
+Lesota et al. (2021); la mitigación que proponemos para el Midterm parte del esquema SQN de
+Xin et al. (2020).
+
+## Dataset
+
+**Music4All-Onion** (Moscati et al., CIKM 2022) — [Zenodo 6609677](https://zenodo.org/records/6609677),
+CC BY 4.0, descarga directa.
+
+| | |
+|---|---|
+| Usuarios | 119.140 |
+| Tracks | 56.512 |
+| Interacciones (pares únicos user-track) | 50.016.042 |
+| Escuchas totales | 252.984.396 |
+| `count` por par | sí, explícito (no inferido) |
+| Timestamp por escucha | sí, al segundo |
+
+Se usan 3 archivos (~2,8 GB comprimidos): `userid_trackid_count.tsv.bz2`,
+`userid_trackid_timestamp.tsv.bz2` y `id_genres_tf-idf.tsv.bz2` (este último disponible pero sin
+usar en H1).
+
+## Cómo correrlo
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m ipykernel install --user --name rsys-g10 --display-name "Python (rsys-g10)"
-make all        # descarga+md5 → validación → tablas → split → go/no-go → tests
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+make all          # descarga + md5 -> tablas -> split -> auditoría -> baselines -> reportes
+make test
 ```
+
+`run_h1.py` es el punto de entrada único y reproduce todo H1 con `seed=42`:
+
+```bash
+.venv/bin/python run_h1.py                 # pipeline completo
+.venv/bin/python run_h1.py --skip-rl       # sin el barrido de 253M eventos (~12 min)
+.venv/bin/python run_h1.py --seed 7 --k 20
+```
+
+Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · matriz ítem-ítem
+~160 s por configuración (se cachea) · barrido de eventos ~12 min.
+
+## Reportes
+
+| Archivo | Contenido |
+|---|---|
+| [reports/data_analysis.md](reports/data_analysis.md) | auditoría del dataset, EDA, decisiones y limitaciones |
+| [reports/h1_results.md](reports/h1_results.md) | Random / MostPopular / ItemKNN: calidad y sesgo |
+| [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? |
+| [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
+| `reports/figures/` | figuras (`fig1`…`fig5`) |
+
+Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
+
+## Capa de datos
 
 ```python
 from src.data import load_dataset
-data = load_dataset(seed=42)
-data.train, data.test, data.users, data.items, data.user_profiles
-data.train_csr                      # scipy CSR (n_users × n_items), binaria
-data.user_to_idx, data.item_to_idx, data.idx_to_user, data.idx_to_item
-data.get_artist_country("origin")   # Series por item_idx: ISO-2 | UNKNOWN | UNMAPPED  (origin|active|musicbrainz)
-data.eval_user_idx                  # usuarios evaluables (≥1 en train y ≥1 en test)
+d = load_dataset(seed=42)
+
+d.train, d.test            # pares (user_idx, item_idx, play_count)
+d.users, d.items           # items trae popularity, log_popularity, pop_rank, pop_percentile, item_group
+d.user_profiles            # mainstreaminess + grupo niche/middle/mainstream (solo train)
+d.train_csr                # scipy CSR (n_users x n_items), binaria
+d.eval_user_idx            # usuarios evaluables
+d.user_to_idx, d.item_to_idx, d.idx_to_user, d.idx_to_item
 ```
 
-- Todas las decisiones ambiguas viven en [config/data.yaml](config/data.yaml). Reportes: [reports/data_quality.md](reports/data_quality.md), [reports/go_no_go.md](reports/go_no_go.md).
-- `data/raw/deezer` es inmutable (con md5); `data/processed` se regenera. Splits en `data/processed/splits/seed_<seed>/`.
-- Popularidad y perfiles de usuario se calculan **solo con train**; los índices (`user_idx`, `item_idx`) son estables entre seeds (orden por id original).
-- `train_csr` tiene una fila por usuario válido; los usuarios no evaluables (<min_interactions) tienen fila vacía. Usar `eval_user_idx`.
-- `interaction_count` = streams (suma de `n_streams`) en train; `unique_user_count` = usuarios distintos en train. `popularity` usa `popularity.base_metric`.
-- Sin timestamps en el dataset: el split es aleatorio por usuario, no temporal.
+Reglas que sostiene esta capa:
+
+- **`dataset -> split -> popularity(train)`**, nunca al revés. Ninguna estadística de popularidad,
+  ni los perfiles, ni los terciles de usuario tocan test.
+- `data/raw/` es inmutable y está verificado por md5; `data/processed/` se regenera solo cuando
+  cambia la configuración (huella en `build_info.json` / `meta.json`).
+- `user_idx` e `item_idx` son estables entre seeds (orden por id original).
+- Toda decisión ambigua vive en [config/data.yaml](config/data.yaml), no en el código.
+
+## Modelos y métricas
+
+```python
+from src.models import RandomRecommender, MostPopular, ItemKNN
+from src.eval import evaluate, aggregate, aggregate_by_group
+
+m = ItemKNN(topk=100, shrink=100.0).fit(d)
+m.recommend(user_idx=0, k=10, exclude_seen=True)
+per_user, recs = evaluate(m, d, k=10)
+```
+
+- Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
+  (*all-unrated-items*, sin muestreo de negativos).
+- Sesgo: **%ΔMedian** (principal) y **ARP@10** (secundaria). Definiciones en `src/eval/bias.py`.
+
+## Estructura
+
+```
+config/data.yaml          decisiones ambiguas, centralizadas
+run_h1.py                 pipeline completo de H1
+src/data/                 download, raw, build, split, loader, audit, sequences
+src/models/               base, random_rec, most_popular, item_knn
+src/eval/                 accuracy, bias, runner
+src/report/               h1_results, h1_draft
+src/viz/                  estilo común de las figuras
+tests/                    métricas validadas contra ejemplos a mano + integridad de datos
+```
+
+## Alcance de H1
+
+Implementado: auditoría de datos, EDA, split reproducible, definición de popularidad, %ΔMedian,
+ARP@10, Random, MostPopular, ItemKNN, nDCG/Recall, análisis por tercil de usuario.
+
+**No implementado a propósito** (es la propuesta del Midterm): SQN, Q-learning, re-ranking,
+cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo permitirían.
+
+## Referencias
+
+- Lesota et al. (2021). *Analyzing Item Popularity Bias of Music Recommender Systems: Are Different
+  Genders Equally Affected?* RecSys '21.
+- Xin et al. (2020). *Self-Supervised Reinforcement Learning for Recommender Systems.* SIGIR '20.
+- Moscati et al. (2022). *Music4All-Onion — A Large-Scale Multi-faceted Content-Centric Music
+  Recommendation Dataset.* CIKM '22.

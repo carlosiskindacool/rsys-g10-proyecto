@@ -1,4 +1,9 @@
-"""Split por usuario, popularidad (solo train), grupos de ítems y perfiles de usuario."""
+"""Split por usuario, popularidad (solo train), grupos de ítems y perfiles de usuario.
+
+Todo lo que caracteriza popularidad se calcula EXCLUSIVAMENTE desde train:
+    dataset -> split -> popularity(train)
+nunca al revés.
+"""
 import hashlib
 import json
 
@@ -6,7 +11,7 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
-from .build import processed_dir
+from .build import build_fingerprint, processed_dir
 from .config import load_config
 
 MIN_VIABLE = 2  # ≥1 en train y ≥1 en test
@@ -18,8 +23,9 @@ def effective_min_interactions(cfg):
 
 
 def config_fingerprint(cfg, seed):
-    sub = {k: cfg[k] for k in ("split", "popularity", "item_groups", "user_profiles", "interactions", "users", "metadata_join_key")}
+    sub = {k: cfg[k] for k in ("split", "popularity", "item_groups", "user_profiles", "sample")}
     sub["seed"] = seed
+    sub["build"] = build_fingerprint(cfg)
     return hashlib.md5(json.dumps(sub, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -27,47 +33,59 @@ def split_dir(cfg, seed):
     return processed_dir(cfg) / "splits" / f"seed_{seed}"
 
 
+TRAIN, VAL, TEST = 0, 1, 2   # códigos de split (uint8; 50M strings no caben cómodos)
+
+
 def make_split(inter, cfg, seed):
-    """Asigna 'train'/'val'/'test' a cada par. Determinista: usuarios en orden de user_idx, un RNG por seed."""
+    """Asigna train/val/test a cada par, por usuario. Vectorizado y determinista dado `seed`.
+
+    Cada usuario elegible recibe al menos 1 ítem en train y al menos 1 en test.
+    """
     sc = cfg["split"]
     tr, va = float(sc["train_ratio"]), float(sc["val_ratio"])
     if not (0 < tr < 1) or va < 0 or tr + va >= 1:
         raise ValueError("Se requiere 0 < train_ratio, val_ratio >= 0 y train_ratio + val_ratio < 1")
     min_n = effective_min_interactions(cfg)
-    inter = inter.sort_values(["user_idx", "item_idx"]).reset_index(drop=True)
+    inter = inter.sort_values(["user_idx", "item_idx"], kind="stable").reset_index(drop=True)
     counts = inter.groupby("user_idx").size()
-    eligible = counts.index[counts >= min_n]
+    eligible = counts.index[counts >= min_n].to_numpy()
     inter = inter[inter.user_idx.isin(eligible)].reset_index(drop=True)
-    bounds = np.r_[0, np.cumsum(counts.loc[eligible].values)]
+
+    n = counts.loc[eligible].to_numpy()
+    starts = np.r_[0, np.cumsum(n)[:-1]]
     rng = np.random.default_rng(seed)
-    label = np.empty(len(inter), dtype=object)
-    for i in range(len(eligible)):
-        n = bounds[i + 1] - bounds[i]
-        perm = rng.permutation(n)
-        n_val = int(round(va * n)) if va > 0 else 0
-        n_train = int(np.clip(round(tr * n), 1, n - 1 - n_val))
-        lab = np.empty(n, dtype=object)
-        lab[perm[:n_train]] = "train"
-        lab[perm[n_train:n_train + n_val]] = "val"
-        lab[perm[n_train + n_val:]] = "test"
-        label[bounds[i]:bounds[i + 1]] = lab
+    order = np.lexsort((rng.random(len(inter)), inter.user_idx.to_numpy()))
+    pos = np.arange(len(inter)) - np.repeat(starts, n)      # posición dentro del usuario
+
+    n_val = np.round(va * n).astype(np.int64) if va > 0 else np.zeros(len(n), dtype=np.int64)
+    n_train = np.clip(np.round(tr * n).astype(np.int64), 1, n - 1 - n_val)
+    nt, nv = np.repeat(n_train, n), np.repeat(n_val, n)
+    code = np.where(pos < nt, TRAIN, np.where(pos < nt + nv, VAL, TEST)).astype(np.uint8)
+    label = np.empty(len(inter), dtype=np.uint8)
+    label[order] = code
     inter["split"] = label
-    return inter, np.asarray(eligible)
+    return inter, eligible
 
 
 def popularity_from_train(train, items, cfg):
-    """Popularidad solo con train. Devuelve DataFrame por ítem (todos, alineado con item_idx)."""
+    """Popularidad solo con train. Devuelve un DataFrame por ítem, alineado con item_idx.
+
+    play_count        = suma de las escuchas (columna `count` del dataset) del ítem en train.
+                        Es la definición P(i) de Lesota et al.; el dataset la provee, no se infiere.
+    unique_user_count = usuarios distintos del ítem en train. Como (user, track) es clave
+                        primaria del archivo de counts, coincide con "nº de interacciones".
+    """
     pc = cfg["popularity"]
     n = len(items)
-    cnt = np.zeros(n, dtype=np.int64)
+    plays = np.zeros(n, dtype=np.int64)
     uniq = np.zeros(n, dtype=np.int64)
-    g = train.groupby("item_idx").agg(s=("n_streams", "sum"), u=("user_idx", "nunique"))
-    cnt[g.index.values] = g.s.values
+    g = train.groupby("item_idx").agg(p=("play_count", "sum"), u=("user_idx", "size"))
+    plays[g.index.values] = g.p.values
     uniq[g.index.values] = g.u.values
-    pop = pd.DataFrame({"item_id": items.item_id.values, "item_idx": items.item_idx.values,
-                        "interaction_count": cnt, "unique_user_count": uniq})
+    pop = pd.DataFrame({"item_idx": items.item_idx.values,
+                        "play_count": plays, "unique_user_count": uniq})
     base = pc["base_metric"]
-    if base not in ("interaction_count", "unique_user_count"):
+    if base not in ("play_count", "unique_user_count"):
         raise ValueError(f"popularity.base_metric inválido: {base}")
     pop["popularity"] = pop[base]
     pop["log_popularity"] = np.log1p(pop.popularity)
@@ -129,8 +147,8 @@ def build_user_profiles(train, pop, users, eligible, cfg):
     pos[order] = np.arange(len(prof))
     tercile = (pos * 3) // len(prof)
     prof["user_group"] = np.array(["niche", "middle", "mainstream"], dtype=object)[tercile]
-    prof = prof.merge(users[["user_idx", "user_id", "country"]], on="user_idx")
-    cols = ["user_id", "user_idx", "country", "n_items", "mean_pop", "median_pop", "mainstreaminess", "user_group"]
+    prof = prof.merge(users[["user_idx", "user_id"]], on="user_idx")
+    cols = ["user_id", "user_idx", "n_items", "mean_pop", "median_pop", "mainstreaminess", "user_group"]
     return prof[cols]
 
 
@@ -149,9 +167,9 @@ def build_split(cfg=None, seed=None):
     items = pd.read_parquet(pdir / "items.parquet")
     inter = pd.read_parquet(pdir / "interactions.parquet")
     labeled, eligible = make_split(inter, cfg, seed)
-    train = labeled[labeled.split == "train"].drop(columns="split").reset_index(drop=True)
-    val = labeled[labeled.split == "val"].drop(columns="split").reset_index(drop=True)
-    test = labeled[labeled.split == "test"].drop(columns="split").reset_index(drop=True)
+    train = labeled[labeled.split == TRAIN].drop(columns="split").reset_index(drop=True)
+    val = labeled[labeled.split == VAL].drop(columns="split").reset_index(drop=True)
+    test = labeled[labeled.split == TEST].drop(columns="split").reset_index(drop=True)
     pop = popularity_from_train(train, items, cfg)
     prof = build_user_profiles(train, pop, users, eligible, cfg)
     out = split_dir(cfg, seed)

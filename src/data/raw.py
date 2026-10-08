@@ -1,27 +1,36 @@
-"""Lectura de los archivos raw (sin transformar más que nombres de columna)."""
+"""Lectura de los archivos raw de Music4All-Onion. Todo en streaming: son 50M/253M filas."""
 import pandas as pd
 
 from .config import ROOT, load_config
 
-SOURCES = ("origin", "active", "musicbrainz")
+COUNT_DTYPES = {"user_id": "int32", "track_id": "string", "count": "int32"}
+EVENT_DTYPES = {"user_id": "int32", "track_id": "string", "timestamp": "string"}
 
 
-def _raw_dir(cfg):
-    return ROOT / cfg["paths"]["raw"]
-
-
-def read_interactions(cfg=None):
+def raw_path(name, cfg=None):
     cfg = cfg or load_config()
-    df = pd.read_csv(_raw_dir(cfg) / cfg["raw_files"]["interactions"], sep=",", dtype=str, keep_default_na=False)
-    df.columns = [c.split(":")[0] for c in df.columns]  # 'user_id:token' -> 'user_id'
-    return df
+    return ROOT / cfg["paths"]["raw"] / cfg["raw_files"][name]
 
 
-def read_user_country(cfg=None):
-    cfg = cfg or load_config()
-    return pd.read_csv(_raw_dir(cfg) / cfg["raw_files"]["user_country"], dtype=str, keep_default_na=False)
+def iter_counts(cfg=None, chunksize=2_000_000, usecols=None):
+    """Bloques de `userid_trackid_count.tsv.bz2` (user_id, track_id, count).
+
+    Una fila por par (user, track): `count` es el número de escuchas de ese usuario
+    sobre ese track, provisto por el dataset (no inferido).
+    """
+    return pd.read_csv(raw_path("counts", cfg), sep="\t", chunksize=chunksize,
+                       usecols=usecols, dtype=COUNT_DTYPES)
 
 
-def read_metadata(source, cfg=None):
-    cfg = cfg or load_config()
-    return pd.read_csv(_raw_dir(cfg) / cfg["raw_files"][source], dtype=str, keep_default_na=False)
+def iter_events(cfg=None, chunksize=5_000_000, usecols=None):
+    """Bloques de `userid_trackid_timestamp.tsv.bz2` (user_id, track_id, timestamp).
+
+    Una fila por escucha individual. ~253M filas: no cargar nunca entero.
+    """
+    return pd.read_csv(raw_path("events", cfg), sep="\t", chunksize=chunksize,
+                       usecols=usecols, dtype=EVENT_DTYPES)
+
+
+def read_header(name, cfg=None, n=5):
+    """Primeras `n` filas de un archivo raw, para inspección/validación de formato."""
+    return pd.read_csv(raw_path(name, cfg), sep="\t", nrows=n, dtype="string")

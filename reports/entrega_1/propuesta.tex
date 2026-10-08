@@ -1,0 +1,490 @@
+\documentclass[12pt]{article}
+
+% Márgenes
+\usepackage{fullpage}
+
+% Imágenes
+\usepackage{graphicx}
+\graphicspath{{../figures/}{figures/}{./}}
+
+% Matemáticas
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{mathtools}
+
+% Español y UTF-8
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% Tablas
+\usepackage{booktabs}
+
+% Desactivar separación de palabras
+\usepackage[none]{hyphenat}
+% Sin partición de palabras TeX no puede recomponer líneas largas: holgura de emergencia
+\setlength{\emergencystretch}{3em}
+
+% Párrafos sin sangría
+\usepackage{parskip}
+
+% Enlaces
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue!60!black,
+    citecolor=black
+}
+
+% Encabezados
+\usepackage{fancyhdr}
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+\pagestyle{fancy}
+
+% Comillas
+\usepackage{dirtytalk}
+
+% Cajas de colores
+\usepackage[most]{tcolorbox}
+\tcbset{
+    colframe=black,
+    colback=blue!10,
+    boxrule=0.25mm,
+    arc=1mm,
+    breakable
+}
+
+% Comandos adicionales
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\lb}{\\~\\}
+\newcommand{\eop}{_{\square}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\leftrightarrow}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dmed}{\%\Delta\operatorname{Median}}
+
+% Encabezado
+\rhead{}
+\lhead{}
+
+\begin{document}
+\thispagestyle{empty}
+
+% --------------------------------------------------
+% Membrete institucional
+% --------------------------------------------------
+
+\noindent
+\begin{minipage}{2.3cm}
+    \IfFileExists{logo.pdf}{
+        \includegraphics[width=2cm]{logo.pdf}
+    }{
+        \rule{2cm}{0pt}
+    }
+\end{minipage}
+\begin{minipage}{0.73\linewidth}
+    \raggedright
+    \textsc{
+        \footnotesize
+        Pontificia Universidad Católica de Chile \\
+        Departamento de Ciencia de la Computación \\
+        Proyecto de Investigación
+    }
+\end{minipage}
+
+% --------------------------------------------------
+% Título
+% --------------------------------------------------
+
+\begin{center}
+    \vspace{0.5cm}
+
+    {\Large\bfseries
+    Análisis y mitigación del sesgo de popularidad
+    en sistemas de recomendación musical mediante
+    aprendizaje reforzado auto-supervisado
+    }
+
+    \vspace{0.3cm}
+
+    {\small Entrega 1 --- Grupo 10}
+
+    \vspace{0.3cm}
+
+    \rule{\textwidth}{0.05mm}
+\end{center}
+
+% --------------------------------------------------
+% 1. Descripción del problema
+% --------------------------------------------------
+
+\section*{1. Descripción del problema y justificación}
+
+Los sistemas de recomendación musical dependen fuertemente
+de las interacciones históricas de los usuarios. Debido a
+la distribución altamente desigual del consumo musical,
+en la que un número reducido de canciones concentra una
+gran cantidad de interacciones, los modelos pueden
+favorecer de forma desproporcionada contenido popular.
+
+Este fenómeno, conocido como \textit{popularity bias},
+puede provocar que las recomendaciones sean más populares
+que la música que un usuario consume habitualmente,
+reduciendo la exposición de contenido de nicho y
+potencialmente perjudicando a usuarios cuyas preferencias
+se alejan del contenido \textit{mainstream}.
+
+Lesota et al.~\cite{lesota2021} estudian este fenómeno
+comparando la popularidad de los historiales de escucha
+con la presente en las listas recomendadas. Los autores
+muestran que distintos algoritmos presentan grados
+considerablemente diferentes de amplificación de
+popularidad, y que una menor amplificación del sesgo no
+implica necesariamente una reducción equivalente en la
+utilidad medida mediante nDCG.
+
+Nuestro proyecto reproduce este tipo de análisis sobre un
+dataset público distinto y, como extensión, propone
+estudiar si el sesgo puede mitigarse durante el propio
+entrenamiento mediante \textit{Reinforcement Learning}.
+Xin et al.~\cite{xin2020} proponen
+\textit{Self-Supervised Q-learning} (SQN), un esquema en
+el que el modelo mantiene una cabeza auto-supervisada
+encargada del ranking mientras una segunda cabeza de
+Q-learning introduce objetivos adicionales mediante una
+función de recompensa. Esta arquitectura permite usar RL
+como señal regularizadora sin depender únicamente de los
+Q-values para generar recomendaciones.
+
+Nuestra hipótesis es que una recompensa diseñada para
+penalizar desplazamientos excesivos hacia contenido
+popular podría reducir el \textit{popularity bias}
+preservando la capacidad predictiva del recomendador.
+
+% --------------------------------------------------
+% 2. Objetivos
+% --------------------------------------------------
+
+\section*{2. Objetivos y preguntas de investigación}
+
+El objetivo general es caracterizar el
+\textit{popularity bias} que introducen algoritmos de
+recomendación musical estándar, evaluando simultáneamente
+calidad y sesgo, para dejar planteada una estrategia de
+mitigación. Las preguntas que guían esta entrega son:
+
+\begin{itemize}
+    \item \textbf{RQ1.} ¿Cuánto \textit{popularity bias}
+    presentan \textit{Random}, \textit{Most Popular} e
+    \textit{ItemKNN}?
+    \item \textbf{RQ2.} ¿Qué relación existe entre calidad
+    de recomendación y \textit{popularity bias}?
+    \item \textbf{RQ2b.} ¿Afecta el sesgo de forma distinta
+    a usuarios \textit{niche}, \textit{middle} y
+    \textit{mainstream}?
+    \item \textbf{RQ3} (Midterm, no abordada aquí).
+    ¿Puede una variante de SQN con una recompensa sensible
+    al sesgo reducirlo manteniendo calidad competitiva?
+\end{itemize}
+
+% --------------------------------------------------
+% 3. Datos
+% --------------------------------------------------
+
+\section*{3. Datos y análisis descriptivo}
+
+Utilizamos \textbf{Music4All-Onion}~\cite{moscati2022}
+(Zenodo 6609677, CC BY 4.0), que publica eventos de
+escucha de Last.fm sobre un catálogo de tracks con
+atributos multimodales.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Usuarios & 119.140 \\
+Tracks & 56.512 \\
+Interacciones (pares únicos usuario-track) & 50.016.042 \\
+Escuchas totales & 252.984.396 \\
+Densidad & 0,74\% \\
+Usuarios evaluables ($\geq 5$ ítems) & 115.780 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dos propiedades hacen a este dataset adecuado. Primero,
+provee un \textbf{conteo de reproducciones explícito} por
+par usuario-track, de modo que $P(i)$ no requiere ser
+inferida. Verificamos que la suma de esa columna
+(252.984.396) coincide exactamente con el número de
+eventos individuales del archivo de \textit{timestamps},
+confirmando la consistencia entre ambos archivos.
+Segundo, registra el \textbf{timestamp de cada escucha},
+lo que habilita la extensión secuencial propuesta para el
+Midterm.
+
+La concentración de popularidad es marcada: el 1\% de los
+ítems más escuchados concentra el 13,7\% de las
+reproducciones, el 10\% concentra el 50,1\% y el índice de
+Gini de la popularidad es 0,653. Existe, por tanto, una
+cola larga suficiente para que la pregunta tenga sentido.
+El detalle completo del análisis descriptivo, incluidas
+las verificaciones de integridad, se encuentra en
+\texttt{reports/data\_analysis.md}.
+
+% --------------------------------------------------
+% 4. Métrica principal
+% --------------------------------------------------
+
+\section*{4. Metodología y métrica principal}
+
+Dividimos las interacciones en 80\% entrenamiento y 20\%
+prueba por usuario, con semilla fija. El orden importa:
+primero se particiona y después se calcula la popularidad
+\textbf{exclusivamente sobre el conjunto de
+entrenamiento}. Ninguna estadística de popularidad, ni los
+perfiles de usuario, ni la segmentación en terciles
+utilizan el conjunto de prueba.
+
+Siguiendo a Lesota et al.~\cite{lesota2021}, definimos la
+popularidad de un ítem como la suma de sus reproducciones:
+
+\[
+    P(i) = \sum_u PC(i,u).
+\]
+
+Para cada usuario $u$ comparamos la mediana de popularidad
+de su historial $H_u$ con la de su lista recomendada
+$R_u$:
+
+\[
+\dmed_u =
+\frac{
+    \operatorname{Median}(P(R_u))
+    -
+    \operatorname{Median}(P(H_u))
+}{
+    \operatorname{Median}(P(H_u))
+}
+\cdot 100 .
+\]
+
+Reportamos la mediana de esta métrica sobre los usuarios,
+dado que su distribución tiene cola derecha larga. Un
+valor positivo indica un desplazamiento hacia contenido
+más popular que las preferencias históricas del usuario.
+Como métrica secundaria reportamos ARP@10, la popularidad
+promedio de la lista recomendada.
+
+La calidad se mide con nDCG@10 y Recall@10, con relevancia
+binaria y ranking sobre todo el catálogo menos lo ya visto
+en entrenamiento, sin muestreo de negativos.
+
+% --------------------------------------------------
+% 5. Modelos
+% --------------------------------------------------
+
+\section*{5. Modelos de referencia}
+
+\textit{Random} recomienda ítems no vistos de forma
+uniforme y sirve como piso de calidad. \textit{Most
+Popular} ordena por $P(i)$ y permite observar el
+comportamiento de un sistema que prioriza explícitamente
+popularidad global; funciona además como verificación del
+pipeline de sesgo. \textit{ItemKNN} es el modelo
+colaborativo ítem-ítem, con similitud coseno y
+\textit{shrinkage}~\cite{bell2007} sobre 100 vecinos. El
+catálogo no se filtra por popularidad, ya que recortarlo a
+los ítems más escuchados sesgaría el modelo hacia la
+cabeza por construcción.
+
+% --------------------------------------------------
+% 6. Resultados
+% --------------------------------------------------
+
+\section*{6. Resultados iniciales}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Modelo & nDCG@10 & Recall@10 & Mediana $\dmed$ & ARP@10 \\
+\midrule
+Random        & 0,0016 & 0,00017 & $-81,4\%$     & 3.522 \\
+Most Popular  & 0,0481 & 0,00702 & $+1.476,0\%$  & 139.131 \\
+ItemKNN       & 0,4723 & 0,11427 & $+63,8\%$     & 22.616 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{RQ1.} Los tres modelos se separan con claridad.
+\textit{Most Popular} ofrece ítems cuya popularidad
+mediana es unas 16 veces la del perfil del usuario, el
+comportamiento esperado de la verificación. \textit{Random}
+queda por debajo de cero porque muestrear uniformemente un
+catálogo dominado por la cola produce ítems bastante menos
+populares que los que la gente escucha realmente.
+
+\textbf{RQ2.} El resultado más relevante de esta entrega
+es que \textbf{no se observa un compromiso simple entre
+calidad y sesgo}. \textit{ItemKNN} alcanza diez veces el
+nDCG de \textit{Most Popular} y, simultáneamente, un
+desplazamiento de popularidad veintitrés veces menor: lo
+domina en ambos ejes. En este dataset, recomendar bien no
+exige recomendar lo más popular. El sesgo no desaparece
+---\textit{ItemKNN} sigue recomendando por encima del perfil
+del usuario y el único modelo bajo 0\% carece de calidad
+apreciable---, pero la frontera entre ambos extremos no es
+una recta, lo que sugiere margen para mejorar el sesgo sin
+sacrificar calidad. Cabe subrayar que son tres puntos y no
+una curva.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig3_accuracy_vs_bias.png}
+    \caption{Calidad frente a sesgo de popularidad. La
+    línea punteada marca el 0\%, donde las recomendaciones
+    son tan populares como el historial del usuario.}
+\end{figure}
+
+\textbf{RQ2b.} El sesgo no se reparte de forma homogénea.
+Segmentando a los usuarios en terciles de
+\textit{mainstreaminess} ---construidos únicamente con el
+conjunto de entrenamiento--- se observa que \textit{Most
+Popular} desplaza a los usuarios de nicho casi tres veces
+más que a los \textit{mainstream}, con una caída monótona,
+mientras que \textit{ItemKNN} distribuye el efecto de
+manera mucho más pareja.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Mediana $\dmed$ & Random & Most Popular & ItemKNN \\
+\midrule
+Niche      & $-67,8\%$ & $+2.509,8\%$ & $+50,2\%$ \\
+Middle     & $-81,4\%$ & $+1.477,6\%$ & $+71,4\%$ \\
+Mainstream & $-88,9\%$ & $+899,1\%$   & $+69,5\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Este patrón es el que justifica estudiar el sesgo por
+subgrupo y no sólo en agregado: quien ya consume contenido
+popular apenas percibe el efecto del modelo, mientras que
+quien no lo consume es desplazado de su perfil habitual.
+Los resultados completos están en
+\texttt{reports/h1\_results.md}.
+
+% --------------------------------------------------
+% 7. Extensión Midterm
+% --------------------------------------------------
+
+\section*{7. Extensión propuesta para el Midterm}
+
+La segunda etapa estudiará una mitigación basada en
+\textit{Self-Supervised Q-learning}, que combina una
+pérdida auto-supervisada de recomendación con una pérdida
+de diferencia temporal:
+
+\[
+    L_{\mathrm{SQN}} = L_s + L_q .
+\]
+
+Proponemos una recompensa sensible al perfil de
+popularidad del usuario. Sea $p_i = \log(1 + P(i))$ y sea
+$m_u$ la mediana de $p_i$ sobre el historial de
+entrenamiento del usuario. Una recompensa candidata es:
+
+\[
+    r_{\mathrm{bias}}(u,i) = -\max(0,\; p_i - m_u),
+\]
+
+de modo que sólo se penaliza el exceso: si el ítem tiene
+una popularidad similar a la del perfil del usuario el
+castigo es nulo, y crece cuando es considerablemente más
+popular. El logaritmo comprime una distribución de cola
+muy larga para que la penalización no quede dominada por
+un puñado de éxitos. \textbf{Esta formulación es una
+propuesta a estudiar, no un resultado}: habrá que decidir
+cómo combinarla con una recompensa de relevancia y
+verificar que no degenere en recomendar cola larga
+irrelevante.
+
+\textbf{Factibilidad verificada.} El dataset permite
+construir las secuencias que SQN requiere: 252.984.396
+eventos ordenables, sin \textit{timestamps} faltantes, con
+una mediana de 468 eventos por usuario y un 96,0\% de los
+usuarios por encima de 10 eventos. El veredicto registrado
+en \texttt{reports/rl\_feasibility.md} es \textbf{GO}.
+
+\textbf{Tarea pendiente.} El split de esta entrega es
+aleatorio por usuario, lo cual es correcto para modelos no
+secuenciales pero constituye fuga de información para uno
+secuencial. La primera tarea del Midterm será derivar los
+\textit{timestamps} por par usuario-track, implementar un
+split temporal y \textbf{reevaluar los tres modelos de
+referencia bajo ese protocolo}, ya que las cifras de esta
+entrega no son directamente comparables con las que
+produzca un modelo evaluado temporalmente.
+
+% --------------------------------------------------
+% 8. Limitaciones
+% --------------------------------------------------
+
+\section*{8. Limitaciones}
+
+El catálogo de 56.512 tracks corresponde a los ítems con
+atributos multimodales disponibles, no al catálogo
+completo de Last.fm; la cola fría real es más larga, por
+lo que nuestras cifras de concentración son una cota
+inferior del sesgo real. El dataset no incluye metadatos
+demográficos, de modo que no es posible replicar el eje de
+género de Lesota et al.~\cite{lesota2021}; nuestra
+segmentación es puramente conductual y sus terciles son
+relativos a esta población. Tampoco incluye identificador
+de artista, por lo que el análisis es a nivel de track.
+Finalmente, los datos son \textit{scrobbles}: registran lo
+que el usuario reprodujo, no recomendaciones aceptadas, y
+los resultados corresponden a una única semilla.
+
+% --------------------------------------------------
+% Referencias
+% --------------------------------------------------
+
+\section*{Referencias}
+
+\begin{thebibliography}{9}
+
+\bibitem{lesota2021}
+Lesota, O., Melchiorre, A. B., Rekabsaz, N., Brandl, S.,
+Kowald, D., Lex, E., Schedl, M. (2021).
+\textit{Analyzing Item Popularity Bias of Music
+Recommender Systems: Are Different Genders Equally
+Affected?} RecSys '21.
+Disponible en:
+\url{https://arxiv.org/abs/2108.06973}.
+
+\bibitem{xin2020}
+Xin, X., Karatzoglou, A., Arapakis, I., Jose, J. M. (2020).
+\textit{Self-Supervised Reinforcement Learning for
+Recommender Systems}. SIGIR '20.
+Disponible en:
+\url{https://arxiv.org/abs/2006.05779}.
+
+\bibitem{moscati2022}
+Moscati, M., Parada-Cabaleiro, E., Deldjoo, Y.,
+Zangerle, E., Schedl, M. (2022).
+\textit{Music4All-Onion: A Large-Scale Multi-faceted
+Content-Centric Music Recommendation Dataset}. CIKM '22.
+Disponible en:
+\url{https://zenodo.org/records/6609677}.
+
+\bibitem{bell2007}
+Bell, R. M., Koren, Y. (2007).
+\textit{Improved Neighborhood-based Collaborative
+Filtering}. KDD Cup and Workshop.
+
+\end{thebibliography}
+
+\end{document}

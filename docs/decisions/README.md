@@ -84,6 +84,8 @@ ADR-004 (canal de la señal Q) sale de F7.
   de mover tareas de otros tracks, se le suma **F4.4** (intervalos de confianza y test pareado por usuario,
   adelantado desde F15) y se adelanta el módulo de recompensas: **F8.1 ya no espera a la Q-head (F6.2)**, solo
   a F1.6, porque las recompensas son funciones puras de la popularidad y el perfil en train.
+- **Tracks asignados:** A → Elias, B (SASRec + SQN) → Carlos, C (métricas + RL, incluidas las recompensas
+  adelantadas F8.1–F8.5) → Diego. Issues asignadas en GitHub y `owner` en el YAML.
 - **Plan maestro (`docs/project_plan_master.docx`) actualizado:** F0 y F1 pasan a EN CURSO, con recuadros de
   avance; aclaraciones de ADR-002 en la Fase 1 y sus ajustes en la Fase 6 (SQN base); nueva lista "Avance
   posterior a H1" en la sección 4; baseline DL y regla de re-escuchas marcados como fijados en la sección 5.
@@ -122,8 +124,8 @@ Reparto por track (actualizado el 2026-11-01, después de F1.1):
 | Track | Responsable | Carga pendiente hasta el Midterm | Qué toma |
 |---|---|---|---|
 | A — Data + Evaluation | **Elias** (`eayaach`) | 23 puntos | F1.4 sesiones, F1.5 split temporal, F1.6, F3.1, F3.2, F3.3, F2.3–F2.5, F13.1. Deja la capa de datos lista para que B y C solo la consuman. |
-| B — Sequential + SQN | por definir | 29 puntos | **F5.1 encoder SASRec** (ruta crítica), F5.2–F5.4, F6.1, F6.2, F6.3 |
-| C — Métricas + RL | por definir | 13 puntos + 13 adelantables | F4.1, F4.2, F4.3, **F4.4 intervalos de confianza** (nueva), F0.1, F6.4; y, apenas esté F1.6, el módulo de recompensas F8.1–F8.5 |
+| B — Sequential + SQN | **Carlos** (`carlosiskindacool`) | 29 puntos | **F5.1 encoder SASRec** (ruta crítica), F5.2–F5.4, F6.1, F6.2, F6.3 |
+| C — Métricas + RL | **Diego** (`dgolzm`) | 13 puntos + 13 adelantables | F4.1, F4.2, F4.3, **F4.4 intervalos de confianza** (nueva), F0.1, F6.4; y, apenas esté F1.6, el módulo de recompensas F8.1–F8.5 |
 
 F5.1, F1.5 y F1.4 → F5.2 son tres ramas del mismo largo que convergen en F5.3 (entrenamiento): conviene
 avanzarlas en paralelo.

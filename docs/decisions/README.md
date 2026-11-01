@@ -1,0 +1,101 @@
+# Decisiones y ajustes del proyecto
+
+Registro de lo que vamos decidiendo como equipo. Hay dos tipos de entrada:
+
+- **ADR** (*Architecture Decision Record*): una decisión metodológica, en un archivo propio
+  (`ADR-NNN-tema.md`), con contexto, decisión y consecuencias.
+- **Bitácora**: los ajustes de organización y de plan, por fecha, al final de este README.
+
+El plan completo está en [`planning/project_plan.yaml`](../../planning/project_plan.yaml) y en el
+[Project de GitHub](https://github.com/users/eayaach/projects/5).
+
+## Decisiones
+
+| ADR | Tema | Estado | Tarea |
+|---|---|---|---|
+| [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
+| [002](ADR-002-re-escuchas.md) | Re-escuchas: contexto sí, objetivo y evaluación solo de descubrimiento | **Decidida** 2026-11-01 | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
+| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — después de F1.1 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
+| [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
+| [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
+
+Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
+nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
+siguen desde 006.
+
+## Pendientes para discutir
+
+No hay decisiones bloqueantes abiertas. Las próximas son ADR-003 (sesiones, después de F1.1) y ADR-004
+(canal de la señal Q, sale de F7).
+
+## Bitácora
+
+### 2026-11-01
+
+**Organización**
+
+- El plan maestro (`docs/project_plan_master.docx`, fases F0–F17) quedó versionado en
+  `planning/project_plan.yaml` y espejado en 74 issues con sub-issues y dependencias reales, cuatro
+  milestones de entregas y el [Project #5](https://github.com/users/eayaach/projects/5). Ver PR #75.
+- Regla de **doble registro** para personas y agentes: todo cambio de estado se marca en la issue/Project y en
+  el YAML, con `planning/plan.py`. El workflow `plan-check` la verifica en cada PR. Ver `AGENTS.md` y PR #76.
+- Se sacó del repo una copia accidental de metadatos git (`.git (1)/`) y se ignoró en `.gitignore`. Ver PR #76.
+
+**Plan**
+
+- **Curso:** el plan decía IIC3675; el proyecto es de **IIC3633 Sistemas Recomendadores**. Se corrigió el
+  plan.
+- **Meta del Midterm (6 nov):** llegar con **SQN base** (F6) entrenado y comparado con el baseline
+  secuencial. F6 entró al milestone H2. Validación de Q, estudio de rewards y variantes (F7 en adelante)
+  quedan para el póster.
+- **Dependencias:** en GitHub se modelan solo los bloqueos técnicos por tarea, no las dependencias entre fases
+  completas del plan maestro. Por eso EDA, métricas nuevas, la persistencia del Top-K y el análisis
+  estratificado pueden avanzar ya.
+- **F0.3 ya no espera a F0.1:** el mapeo de trabajos que citan a Lesota et al. no cambia qué encoder usar.
+  F0.3 depende solo de la comparación de F0.2.
+- **F13.1 nueva:** análisis estratificado por largo de historial sobre los baselines, para corregir la
+  lectura de RQ2b en el Midterm. Las diferencias niche/mainstream de H1 se explican en buena parte por el
+  largo del historial.
+
+**Metodología**
+
+- **ADR-005:** se descarta al usuario con timestamps de 1970 y los empates se ordenan por orden de aparición en
+  el archivo. F1.2 cerrada; F1.1 (secuencias) queda lista para empezar.
+- **F0.2:** comparación GRU4Rec vs SASRec terminada.
+- **ADR-001: el equipo eligió SASRec** como encoder del baseline secuencial y de SQN. F0.3 cerrada; F5.1 (el
+  encoder) queda lista para empezar. Esquema de entrenamiento, pérdida, ventana y muestra se fijan en F5.2–F5.3.
+- **ADR-002: re-escuchas como contexto y como recompensa, pero objetivo y evaluación solo de descubrimiento.**
+  Las métricas de H1 y las de F4 se calculan igual. F1.1 debe guardar todos los eventos con la marca
+  `is_first_listen`. Las re-escuchas para la recompensa se cuentan solo dentro de la ventana de train.
+  Se agregó lo que exige a F1.1, F6.1, F6.2, F6.3 y F8.5.
+
+**Cómo empezar a trabajar**
+
+Setup, una vez por persona:
+
+```bash
+git pull
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+make all                                    # baja el dataset (2,6 GB) y reconstruye data/processed; tarda
+gh auth refresh -h github.com -s project    # permiso para que plan.py toque el Project
+.venv/bin/python planning/plan.py check     # tiene que terminar con "0 errores"
+```
+
+Flujo por tarea (detalle en [`planning/README.md`](../../planning/README.md)):
+
+1. Asignarse la issue `[Fx.y]` y correr `python planning/plan.py status Fx.y in_progress`.
+2. Branch con el nombre que sugiere la issue. Nada directo a `main`.
+3. Al terminar: `plan.py status Fx.y done`, `plan.py unblocked --apply` y `plan.py check`. El cambio del
+   YAML va en el mismo PR, con `Closes #N`.
+4. Si usan un agente (Claude Code, Codex, Cursor), lee `AGENTS.md` solo y sigue la misma regla.
+
+Reparto por track. Los tracks todavía no tienen dueño:
+
+| Track | Carga hasta el Midterm | Puede empezar ya |
+|---|---|---|
+| A — Data + Evaluation | 32 puntos | **F1.1 secuencias (ruta crítica)**, F3.1, F2.3, F2.4 |
+| B — Sequential + SQN | 32 puntos | **F5.1 encoder SASRec** (con datos sintéticos mientras llega F1.1) |
+| C — Métricas + RL | 10 puntos | F0.1, F4.1, F4.2, F13.1; después apoyar a B en F6.2 (Q-head) |
+
+Track C tiene poca carga para el Midterm: quien lo tome debería apoyar a B, que es el que define si SQN base
+llega a tiempo.

@@ -84,6 +84,10 @@ ADR-004 (canal de la señal Q) sale de F7.
   de mover tareas de otros tracks, se le suma **F4.4** (intervalos de confianza y test pareado por usuario,
   adelantado desde F15) y se adelanta el módulo de recompensas: **F8.1 ya no espera a la Q-head (F6.2)**, solo
   a F1.6, porque las recompensas son funciones puras de la popularidad y el perfil en train.
+- **Plan maestro (`docs/project_plan_master.docx`) actualizado:** F0 y F1 pasan a EN CURSO, con recuadros de
+  avance; aclaraciones de ADR-002 en la Fase 1 y sus ajustes en la Fase 6 (SQN base); nueva lista "Avance
+  posterior a H1" en la sección 4; baseline DL y regla de re-escuchas marcados como fijados en la sección 5.
+  El `.docx` se actualiza en hitos; el estado del día a día vive en el YAML y en GitHub.
 - **Hallazgo (D8):** el archivo de eventos no viene agrupado por usuario, como suponía
   `reports/rl_feasibility.md`; los usuarios aparecen intercalados. Los empates reales son 404.713 (0,16%), no
   95.915. No cambia ninguna decisión: el desempate por posición en el archivo sigue siendo determinista.

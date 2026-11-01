@@ -79,6 +79,11 @@ ADR-004 (canal de la señal Q) sale de F7.
   `from src.data.temporal import load_sequences`.
   Dos construcciones dan el mismo contenido: `content_md5` = `ed1710192c25665e201b66fea306a614` en
   `data/processed/sequences/info.json`. Si tu construcción da otro hash, avisa.
+- **Reparto:** Elias toma el track A completo, para que la capa de datos (split temporal, popularidad, loaders,
+  Top-K persistido) quede lista antes de que B y C la usen. El track C tenía poca carga para el Midterm: en vez
+  de mover tareas de otros tracks, se le suma **F4.4** (intervalos de confianza y test pareado por usuario,
+  adelantado desde F15) y se adelanta el módulo de recompensas: **F8.1 ya no espera a la Q-head (F6.2)**, solo
+  a F1.6, porque las recompensas son funciones puras de la popularidad y el perfil en train.
 - **Hallazgo (D8):** el archivo de eventos no viene agrupado por usuario, como suponía
   `reports/rl_feasibility.md`; los usuarios aparecen intercalados. Los empates reales son 404.713 (0,16%), no
   95.915. No cambia ninguna decisión: el desempate por posición en el archivo sigue siendo determinista.
@@ -108,13 +113,13 @@ Flujo por tarea (detalle en [`planning/README.md`](../../planning/README.md)):
    YAML va en el mismo PR, con `Closes #N`.
 4. Si usan un agente (Claude Code, Codex, Cursor), lee `AGENTS.md` solo y sigue la misma regla.
 
-Reparto por track (actualizado tras F1.1). Los tracks todavía no tienen dueño:
+Reparto por track (actualizado el 2026-11-01, después de F1.1):
 
-| Track | Carga pendiente hasta el Midterm | Puede empezar ya |
-|---|---|---|
-| A — Data + Evaluation | 23 puntos | **F1.5 split temporal**, F1.4 sesiones, F3.1, F2.3, F2.4, F13.1 |
-| B — Sequential + SQN | 29 puntos | **F5.1 encoder SASRec**: es la ruta crítica |
-| C — Métricas + RL | 10 puntos | F0.1, F4.1, F4.2; después apoyar a B en F6.2 (Q-head) |
+| Track | Responsable | Carga pendiente hasta el Midterm | Qué toma |
+|---|---|---|---|
+| A — Data + Evaluation | **Elias** (`eayaach`) | 23 puntos | F1.4 sesiones, F1.5 split temporal, F1.6, F3.1, F3.2, F3.3, F2.3–F2.5, F13.1. Deja la capa de datos lista para que B y C solo la consuman. |
+| B — Sequential + SQN | por definir | 29 puntos | **F5.1 encoder SASRec** (ruta crítica), F5.2–F5.4, F6.1, F6.2, F6.3 |
+| C — Métricas + RL | por definir | 13 puntos + 13 adelantables | F4.1, F4.2, F4.3, **F4.4 intervalos de confianza** (nueva), F0.1, F6.4; y, apenas esté F1.6, el módulo de recompensas F8.1–F8.5 |
 
 F5.1, F1.5 y F1.4 → F5.2 son tres ramas del mismo largo que convergen en F5.3 (entrenamiento): conviene
 avanzarlas en paralelo.

@@ -75,7 +75,7 @@ para personas y agentes ([`AGENTS.md`](../AGENTS.md)).
    `python planning/plan.py check`. El cambio del YAML va en el mismo PR que el trabajo.
 4. Abre el PR con `Closes #<issue>` cuando complete la tarea entera. Si es avance parcial, usa `Refs #<issue>`
    y deja la tarea en `in_progress`.
-5. Al mergear, GitHub cierra la sub-issue y el Project la mueve a Done. **La parent issue no se cierra sola**:
+5. Al mergear, GitHub cierra la sub-issue (el Project ya quedó en Done en el paso 3). **La parent issue no se cierra sola**:
    se cierra a mano, con `plan.py status F5 done`, cuando se cumple su criterio de salida.
 6. Las decisiones metodológicas (re-escuchas, sesiones, baseline DL) también pasan por PR, como archivo en
    `docs/decisions/`.

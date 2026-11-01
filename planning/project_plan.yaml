@@ -286,7 +286,7 @@ phases:
         priority: critical
         effort: 5
         blocked_by: [F1.2]
-        deliverable: "Secuencias ordenadas persistidas en data/processed/ (user_idx, item_idx, timestamp)"
+        deliverable: "Secuencias ordenadas persistidas en data/processed/ (user_idx, item_idx, timestamp, is_first_listen)"
         branch: f1/temporal-sequences
         description: >-
           Barrido streaming del archivo de timestamps mapeado a los item_idx existentes, ordenando
@@ -298,10 +298,11 @@ phases:
           - "Total de eventos = 252.984.396 menos las exclusiones documentadas"
           - "Test de orden y de consistencia con el archivo de counts"
           - "Aplica docs/decisions/ADR-005-timestamps.md (config `sequences`): dos corridas dan el mismo hash"
+          - "Guarda todos los eventos, re-escuchas incluidas, con la marca is_first_listen (ADR-002)"
       - id: F1.3
         issue: 15
         name: "Decidir el tratamiento de re-escuchas (next-item vs discovery)"
-        status: ready
+        status: done
         track: Research
         team_track: A
         priority: high
@@ -692,7 +693,7 @@ phases:
         blocked_by: [F5.2]
         deliverable: "Dataset de transiciones compatible con el dataloader secuencial"
         branch: f6/offline-transitions
-        description: "Generar transiciones desde la secuencia real de escucha, con la ventana de contexto de F5.2."
+        description: "Generar transiciones desde la secuencia real de escucha, con la ventana de contexto de F5.2. Una transición por primera escucha (is_first_listen); las re-escuchas intermedias forman parte de s_{t+1} (ADR-002)."
         dod:
           - "Test de alineación s_t / a_t / s_{t+1} sobre una secuencia conocida"
       - id: F6.2
@@ -706,9 +707,10 @@ phases:
         blocked_by: [F5.1]
         deliverable: "src/models/sqn/ + tests del target TD"
         branch: f6/sqn-q-head
-        description: "Q(s_t, a) desde el estado latente del encoder; TD loss con red target/copia según Xin et al. (2020)."
+        description: "Q(s_t, a) desde el estado latente del encoder; TD loss con red target/copia según Xin et al. (2020). El max del target se toma solo sobre ítems que el usuario no ha escuchado en s_{t+1} (ADR-002)."
         dod:
           - "Target TD verificado a mano en un caso pequeño"
+          - "Máscara de acciones válidas (ítems no escuchados) testeada en el target"
       - id: F6.4
         issue: 41
         name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
@@ -735,7 +737,7 @@ phases:
         blocked_by: [F6.1, F6.2, F6.4, F5.4]
         deliverable: "Checkpoint SQN + tabla Sequential vs SQN"
         branch: f6/sqn-training
-        description: "Reward estándar, sin peso extra en L_Q. Verificar estabilidad antes de cualquier experimento de sesgo."
+        description: "Reward de relevancia análoga a click/compra de SQN: descubrió el ítem vs lo descubrió y lo volvió a escuchar (ADR-002); valores exactos a fijar aquí. Sin peso extra en L_Q. Verificar estabilidad antes de cualquier experimento de sesgo."
         dod:
           - "Sin divergencia de Q ni escalas anómalas"
           - "Diferencia con Sequential medida en calidad y sesgo"
@@ -899,7 +901,7 @@ phases:
         blocked_by: [F8.1, F1.3]
         deliverable: "Reward implementada + test"
         branch: f8/reward-preference
-        description: "Music4All no tiene eventos click/purchase; usar play_count o re-escucha como señal adicional de relevancia."
+        description: "Music4All no tiene eventos click/purchase; estudiar variantes graduadas de la señal de re-escucha (p. ej. log(1 + re-escuchas)) frente a la binaria del SQN base (F6.3). Las re-escuchas se cuentan desde el archivo de eventos y solo dentro de la ventana de train; nunca desde el archivo de counts, que incluye test (ADR-002)."
         dod:
           - "Test con casos a mano"
           - "Consistente con la regla de re-escuchas de F1.3"

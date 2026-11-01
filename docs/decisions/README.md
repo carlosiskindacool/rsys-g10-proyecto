@@ -14,7 +14,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | ADR | Tema | Estado | Tarea |
 |---|---|---|---|
 | [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
-| [002](ADR-002-re-escuchas.md) | Re-escuchas: next-item vs discovery | **Pendiente** — discusión de equipo | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
+| [002](ADR-002-re-escuchas.md) | Re-escuchas: contexto sí, objetivo y evaluación solo de descubrimiento | **Decidida** 2026-11-01 | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
 | [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — después de F1.1 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
@@ -25,25 +25,8 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-### ADR-002 — Re-escuchas
-
-~80% de los eventos son re-escuchas: 253M eventos sobre solo 50M pares usuario-track distintos. En H1
-evaluamos con `exclude_seen=True`, es decir, solo descubrimiento: el modelo no puede recomendar algo que el
-usuario ya escuchó en train. Para el modelo secuencial hay que decidir dos cosas por separado:
-
-| Pregunta | Opciones |
-|---|---|
-| **Entrenamiento:** ¿las re-escuchas forman parte de la secuencia y del objetivo "siguiente ítem"? | (a) Sí, la secuencia real con repeticiones. (b) La secuencia real como contexto, pero el objetivo solo cuando el siguiente ítem es nuevo. |
-| **Evaluación:** ¿qué cuenta como acierto en test? | (a) Solo ítems nuevos para el usuario (discovery, como H1). (b) Cualquier siguiente ítem, incluidas repeticiones (next-item). (c) Reportar ambas. |
-
-Lo que cambia con cada opción:
-
-- **Comparabilidad con H1 y con los baselines clásicos:** discovery coincide con H1; next-item no.
-- **Sesgo de popularidad:** con next-item, gran parte de los aciertos son canciones que el usuario ya
-  escucha, y las métricas de sesgo miden otra cosa que en H1.
-- **Recompensa de preferencia (F8.5):** necesita re-escuchas como señal.
-
-Bloquea F3.3 (baselines bajo split temporal), F5.3 (entrenamiento) y F8.5.
+No hay decisiones bloqueantes abiertas. Las próximas son ADR-003 (sesiones, después de F1.1) y ADR-004
+(canal de la señal Q, sale de F7).
 
 ## Bitácora
 
@@ -81,6 +64,10 @@ Bloquea F3.3 (baselines bajo split temporal), F5.3 (entrenamiento) y F8.5.
 - **F0.2:** comparación GRU4Rec vs SASRec terminada.
 - **ADR-001: el equipo eligió SASRec** como encoder del baseline secuencial y de SQN. F0.3 cerrada; F5.1 (el
   encoder) queda lista para empezar. Esquema de entrenamiento, pérdida, ventana y muestra se fijan en F5.2–F5.3.
+- **ADR-002: re-escuchas como contexto y como recompensa, pero objetivo y evaluación solo de descubrimiento.**
+  Las métricas de H1 y las de F4 se calculan igual. F1.1 debe guardar todos los eventos con la marca
+  `is_first_listen`. Las re-escuchas para la recompensa se cuentan solo dentro de la ventana de train.
+  Se agregó lo que exige a F1.1, F6.1, F6.2, F6.3 y F8.5.
 
 **Cómo empezar a trabajar**
 

@@ -65,3 +65,9 @@ sequences:
   invalid_timestamp_policy: drop_user # drop_user | drop_events. Hoy afecta solo a user_id 20744
   tie_break: file_order               # empate en el mismo segundo: orden de aparición en el archivo
                                       # (sort estable por timestamp, sin reordenar empates)
+
+episodes:
+  # Trayectorias para el modelo secuencial y el RL (ADR-003): cada usuario es una trayectoria continua,
+  # sin cortes por sesión. null = sin corte; un número = minutos de inactividad que cortarían una sesión.
+  # Fuera de la huella de `sequences`: cambiarlo no reconstruye las secuencias.
+  session_gap_minutes: null

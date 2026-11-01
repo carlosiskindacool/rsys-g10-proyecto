@@ -324,7 +324,7 @@ phases:
       - id: F1.4
         issue: 16
         name: "Decidir el uso de sesiones"
-        status: ready
+        status: done
         track: Research
         team_track: A
         owner: eayaach
@@ -651,7 +651,7 @@ phases:
       - id: F5.2
         issue: 35
         name: "Ventanas de contexto, muestreo de usuarios y candidate generation"
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: B
         priority: high
@@ -660,7 +660,9 @@ phases:
         deliverable: "Configuración de ventana/truncamiento/muestreo en config + dataloader"
         branch: f5/context-windows
         description: >-
-          Largo máximo, truncamiento y padding. 253M eventos no caben en memoria: definir submuestreo
+          Largo máximo, truncamiento y padding, en eventos (ADR-003: trayectorias continuas; según
+          reports/sessions.md, 50 eventos abarcan ~110 días y ~15 ítems nuevos, 200 eventos ~289 días y
+          ~47 ítems nuevos). 253M eventos no caben en memoria: definir submuestreo
           de usuarios (sample.n_users ya existe) o truncamiento a las últimas N escuchas. Si rankear 56k
           ítems por paso es caro, definir candidatos reutilizables por SQN.
         dod:

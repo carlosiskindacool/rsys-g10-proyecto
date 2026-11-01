@@ -31,8 +31,8 @@ project:
   github_project:
     title: "RL Popularity Bias — Research Plan"
     owner: eayaach
-    number: null
-    url: null
+    number: 5
+    url: https://github.com/users/eayaach/projects/5
   last_synced: 2026-11-01
 
 team:

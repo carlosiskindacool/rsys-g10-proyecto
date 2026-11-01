@@ -107,6 +107,12 @@ src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 ```
 
+## Planificación
+
+El plan de investigación completo (fases F0–F17) está en `docs/project_plan_master.docx` y su versión
+seguible en `planning/project_plan.yaml`, espejada en las issues y en el GitHub Project
+*RL Popularity Bias — Research Plan*. Cómo funciona: `planning/README.md`. Reglas para agentes: `AGENTS.md`.
+
 ## Alcance de H1
 
 Implementado: auditoría de datos, EDA, split reproducible, definición de popularidad, %ΔMedian,

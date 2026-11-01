@@ -1,0 +1,33 @@
+name: plan-check
+
+# Doble registro del avance: el estado de planning/project_plan.yaml debe coincidir con las issues.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Las issues que cierra el PR están done en el YAML
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python planning/plan.py pr-check --body "$PR_BODY"
+      - name: El YAML es coherente con el estado de las issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python planning/plan.py check --ci

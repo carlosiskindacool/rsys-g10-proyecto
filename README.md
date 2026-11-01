@@ -27,10 +27,23 @@ usar en H1).
 
 ## Cómo correrlo
 
+`data/` no se versiona: cada integrante construye sus datos localmente.
+
+**Para trabajar en el proyecto** (Midterm en adelante):
+
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+make sequences    # descarga si falta (2,6 GB, md5) + tablas globales + secuencias temporales (~6 min, 1,7 GB)
+make test         # la primera vez construye también el split de H1
+```
+
+Al terminar, `content_md5` en `data/processed/sequences/info.json` debe ser
+`ed1710192c25665e201b66fea306a614`. Si da otro valor, avisa al equipo.
+
+**Para reproducir H1** (regenera los reportes entregados; normalmente no hace falta):
+
+```bash
 make all          # descarga + md5 -> tablas -> split -> auditoría -> baselines -> reportes
-make test
 ```
 
 `run_h1.py` es el punto de entrada único y reproduce todo H1 con `seed=42`:
@@ -50,7 +63,7 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 |---|---|
 | [reports/data_analysis.md](reports/data_analysis.md) | auditoría del dataset, EDA, decisiones y limitaciones |
 | [reports/h1_results.md](reports/h1_results.md) | Random / MostPopular / ItemKNN: calidad y sesgo |
-| [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? |
+| [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? Ojo: supone que el archivo de eventos viene agrupado por usuario, y no es así (discrepancia D8 en `planning/project_plan.yaml`) |
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
 | `reports/figures/` | figuras (`fig1`…`fig5`) |
 
@@ -79,6 +92,20 @@ Reglas que sostiene esta capa:
 - `user_idx` e `item_idx` son estables entre seeds (orden por id original).
 - Toda decisión ambigua vive en [config/data.yaml](config/data.yaml), no en el código.
 
+### Secuencias temporales (F1.1)
+
+```python
+from src.data.temporal import load_sequences
+ev = load_sequences(users=[0, 1, 2])   # o sin `users` para todas (253M filas: no en un laptop)
+
+ev.columns   # user_idx, item_idx, ts (segundos epoch), is_first_listen
+```
+
+Ordenadas por usuario y cronológicamente. Aplican [ADR-005](docs/decisions/ADR-005-timestamps.md)
+(se excluye el usuario con timestamps de 1970; empates por orden de aparición en el archivo) y
+[ADR-002](docs/decisions/ADR-002-re-escuchas.md) (`is_first_listen` marca la primera escucha de cada par).
+Resumen por usuario en `data/processed/sequences/users.parquet`.
+
 ## Modelos y métricas
 
 ```python
@@ -99,12 +126,16 @@ per_user, recs = evaluate(m, d, k=10)
 ```
 config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
-src/data/                 download, raw, build, split, loader, audit, sequences
+src/data/                 download, raw, build, split, loader, audit, sequences, temporal
 src/models/               base, random_rec, most_popular, item_knn
 src/eval/                 accuracy, bias, runner
 src/report/               h1_results, h1_draft
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
+docs/decisions/           decisiones del equipo (ADR) y bitácora de ajustes
+docs/literature/          revisiones bibliográficas (p. ej. comparación de encoders)
+planning/                 plan versionado (project_plan.yaml) y plan.py para el doble registro
+AGENTS.md                 reglas para agentes de código (CLAUDE.md lo importa)
 ```
 
 ## Planificación
@@ -112,6 +143,7 @@ tests/                    métricas validadas contra ejemplos a mano + integrida
 El plan de investigación completo (fases F0–F17) está en `docs/project_plan_master.docx` y su versión
 seguible en `planning/project_plan.yaml`, espejada en las issues y en el GitHub Project
 *RL Popularity Bias — Research Plan*. Cómo funciona: `planning/README.md`. Reglas para agentes: `AGENTS.md`.
+Decisiones tomadas y bitácora: [`docs/decisions/README.md`](docs/decisions/README.md).
 
 ## Alcance de H1
 
@@ -126,5 +158,6 @@ cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo 
 - Lesota et al. (2021). *Analyzing Item Popularity Bias of Music Recommender Systems: Are Different
   Genders Equally Affected?* RecSys '21.
 - Xin et al. (2020). *Self-Supervised Reinforcement Learning for Recommender Systems.* SIGIR '20.
+- Kang & McAuley (2018). *Self-Attentive Sequential Recommendation.* ICDM '18 (SASRec, el encoder elegido).
 - Moscati et al. (2022). *Music4All-Onion — A Large-Scale Multi-faceted Content-Centric Music
   Recommendation Dataset.* CIKM '22.

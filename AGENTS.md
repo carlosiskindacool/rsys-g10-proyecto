@@ -10,7 +10,12 @@ Music4All-Onion. Pregunta, fases y estado: [`planning/project_plan.yaml`](planni
 2. Identifica la issue de la tarea (`[F5.1] ...`). Si el trabajo no tiene issue, pregúntale a la persona antes
    de crear una. Lee su Definition of Done y sus dependencias (panel *Relationships*).
 3. Si la tarea tiene dependencias abiertas, no la empieces sin consultarlo.
-4. Lee [`planning/README.md`](planning/README.md) si es la primera vez.
+4. Lee [`planning/README.md`](planning/README.md) si es la primera vez, y
+   [`docs/decisions/README.md`](docs/decisions/README.md) para las decisiones vigentes. Los ADR decididos son
+   vinculantes: no los contradigas sin que la persona lo pida.
+5. Si la tarea necesita datos y `data/processed/` no existe, constrúyelos con `make sequences` (descarga,
+   tablas globales y secuencias temporales) y `make test` (split de H1). `data/` no se versiona. No corras
+   `make all` salvo que la tarea sea reproducir H1: regenera los reportes entregados.
 
 ## Regla obligatoria: doble registro del avance
 
@@ -37,6 +42,9 @@ python planning/plan.py check                 # 3. debe terminar con 0 errores
 5. El cuerpo del PR lleva `Closes #<N>`. Al mergear, GitHub cierra la issue: issue cerrada y YAML `done`
    llegan juntos a `main`.
 6. Comenta en la issue qué se produjo (archivos, cifras, figuras) si el PR no lo deja claro.
+7. Si encontraste algo que el equipo debe saber (un hallazgo en los datos, una decisión o un ajuste del plan),
+   anótalo en la bitácora de [`docs/decisions/README.md`](docs/decisions/README.md), bajo la fecha del día.
+8. Si cambió cómo se usa algo (un comando, un módulo, el setup), actualiza `README.md` en el mismo PR.
 
 El workflow `plan-check` falla si un PR cierra una issue cuyo estado en el YAML no es `done`, o si en `main`
 hay una issue cerrada que el YAML no marca como `done`.
@@ -73,3 +81,4 @@ No las cambies sin que la persona lo pida explícitamente:
 - Branches: `f<fase>/<tema>` (p. ej. `f5/sequential-encoder`); la issue sugiere una.
 - Commits: conventional commits (`feat(f5): ...`, `fix(data): ...`, `docs(planning): ...`).
 - No hagas commit ni push a `main` directamente: siempre por PR.
+- **Nunca mergees un PR**, tampoco el tuyo: el merge lo hace siempre una persona del equipo.

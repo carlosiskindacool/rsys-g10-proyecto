@@ -15,7 +15,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 |---|---|---|---|
 | [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
 | [002](ADR-002-re-escuchas.md) | Re-escuchas: contexto sí, objetivo y evaluación solo de descubrimiento | **Decidida** 2026-11-01 | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
-| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — después de F1.1 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
+| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — se puede decidir ya (F1.1 terminada) | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 
@@ -25,8 +25,9 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-No hay decisiones bloqueantes abiertas. Las próximas son ADR-003 (sesiones, después de F1.1) y ADR-004
-(canal de la señal Q, sale de F7).
+**ADR-003 (sesiones)** ya se puede decidir con las secuencias reales (F1.4, track A): hay que mirar la
+distribución de huecos entre escuchas. Bloquea F5.2 (ventana de contexto), que está en la ruta casi crítica.
+ADR-004 (canal de la señal Q) sale de F7.
 
 ## Bitácora
 
@@ -69,6 +70,19 @@ No hay decisiones bloqueantes abiertas. Las próximas son ADR-003 (sesiones, des
   `is_first_listen`. Las re-escuchas para la recompensa se cuentan solo dentro de la ventana de train.
   Se agregó lo que exige a F1.1, F6.1, F6.2, F6.3 y F8.5.
 
+**Implementación**
+
+- **F1.1 secuencias temporales:** `src/data/temporal.py` (`make sequences`, ~6 min) genera
+  `data/processed/sequences/` con 252.979.923 eventos de 119.139 usuarios, ordenados cronológicamente y con
+  `is_first_listen`. Coinciden con el archivo de counts: una primera escucha por par (50.015.363) y, en una
+  muestra de 300 usuarios, las escuchas por par son exactamente el `play_count`. Para leerlas:
+  `from src.data.temporal import load_sequences`.
+  Dos construcciones dan el mismo contenido: `content_md5` = `ed1710192c25665e201b66fea306a614` en
+  `data/processed/sequences/info.json`. Si tu construcción da otro hash, avisa.
+- **Hallazgo (D8):** el archivo de eventos no viene agrupado por usuario, como suponía
+  `reports/rl_feasibility.md`; los usuarios aparecen intercalados. Los empates reales son 404.713 (0,16%), no
+  95.915. No cambia ninguna decisión: el desempate por posición en el archivo sigue siendo determinista.
+
 **Cómo empezar a trabajar**
 
 Setup, una vez por persona:
@@ -76,10 +90,15 @@ Setup, una vez por persona:
 ```bash
 git pull
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-make all                                    # baja el dataset (2,6 GB) y reconstruye data/processed; tarda
+make sequences                              # baja el dataset (2,6 GB) si falta, tablas globales y secuencias (F1.1)
+make test                                   # la primera vez construye también el split de H1
 gh auth refresh -h github.com -s project    # permiso para que plan.py toque el Project
 .venv/bin/python planning/plan.py check     # tiene que terminar con "0 errores"
 ```
+
+`data/` no se versiona: cada uno construye sus datos con esos comandos. No hace falta `make all`, que vuelve a
+correr todo H1 (ItemKNN incluido) y regenera los reportes. Al terminar, `content_md5` en
+`data/processed/sequences/info.json` debe ser `ed1710192c25665e201b66fea306a614`.
 
 Flujo por tarea (detalle en [`planning/README.md`](../../planning/README.md)):
 
@@ -89,13 +108,16 @@ Flujo por tarea (detalle en [`planning/README.md`](../../planning/README.md)):
    YAML va en el mismo PR, con `Closes #N`.
 4. Si usan un agente (Claude Code, Codex, Cursor), lee `AGENTS.md` solo y sigue la misma regla.
 
-Reparto por track. Los tracks todavía no tienen dueño:
+Reparto por track (actualizado tras F1.1). Los tracks todavía no tienen dueño:
 
-| Track | Carga hasta el Midterm | Puede empezar ya |
+| Track | Carga pendiente hasta el Midterm | Puede empezar ya |
 |---|---|---|
-| A — Data + Evaluation | 32 puntos | **F1.1 secuencias (ruta crítica)**, F3.1, F2.3, F2.4 |
-| B — Sequential + SQN | 32 puntos | **F5.1 encoder SASRec** (con datos sintéticos mientras llega F1.1) |
-| C — Métricas + RL | 10 puntos | F0.1, F4.1, F4.2, F13.1; después apoyar a B en F6.2 (Q-head) |
+| A — Data + Evaluation | 23 puntos | **F1.5 split temporal**, F1.4 sesiones, F3.1, F2.3, F2.4, F13.1 |
+| B — Sequential + SQN | 29 puntos | **F5.1 encoder SASRec**: es la ruta crítica |
+| C — Métricas + RL | 10 puntos | F0.1, F4.1, F4.2; después apoyar a B en F6.2 (Q-head) |
+
+F5.1, F1.5 y F1.4 → F5.2 son tres ramas del mismo largo que convergen en F5.3 (entrenamiento): conviene
+avanzarlas en paralelo.
 
 Track C tiene poca carga para el Midterm: quien lo tome debería apoyar a B, que es el que define si SQN base
 llega a tiempo.

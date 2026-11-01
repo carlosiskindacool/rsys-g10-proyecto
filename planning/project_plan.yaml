@@ -174,7 +174,7 @@ phases:
   - id: F0
     issue: 8
     name: "Revisión bibliográfica dirigida y selección del baseline DL"
-    status: ready
+    status: in_progress
     milestone: H2
     track: Research
     team_track: null
@@ -209,7 +209,7 @@ phases:
       - id: F0.2
         issue: 10
         name: "Revisar baselines secuenciales DL (GRU4Rec, SASRec y otros recurrentes)"
-        status: ready
+        status: done
         track: Research
         team_track: B
         priority: critical
@@ -228,12 +228,12 @@ phases:
       - id: F0.3
         issue: 11
         name: "Elegir y documentar el baseline DL (encoder compartido)"
-        status: backlog
+        status: ready
         track: Research
         team_track: B
         priority: critical
         effort: 2
-        blocked_by: [F0.1, F0.2]
+        blocked_by: [F0.2]
         deliverable: docs/decisions/ADR-001-baseline-dl.md
         branch: f0/baseline-decision
         description: "Seleccionar el modelo principal que será el encoder común del baseline secuencial y de SQN (mismo encoder, distinto entrenamiento)."
@@ -245,7 +245,7 @@ phases:
   - id: F1
     issue: 12
     name: "Protocolo experimental temporal y decisiones de secuencia"
-    status: ready
+    status: in_progress
     milestone: H2
     track: Data
     team_track: A
@@ -262,7 +262,7 @@ phases:
       - id: F1.2
         issue: 13
         name: "Política de timestamps anómalos y desempate determinista"
-        status: ready
+        status: done
         track: Data
         team_track: A
         priority: critical
@@ -280,7 +280,7 @@ phases:
       - id: F1.1
         issue: 14
         name: "Construir secuencias temporales por usuario desde los 253M eventos"
-        status: backlog
+        status: ready
         track: Data
         team_track: A
         priority: critical
@@ -297,6 +297,7 @@ phases:
           - "El historial cronológico de cualquier usuario se reconstruye sin leer el archivo bruto"
           - "Total de eventos = 252.984.396 menos las exclusiones documentadas"
           - "Test de orden y de consistencia con el archivo de counts"
+          - "Aplica docs/decisions/ADR-005-timestamps.md (config `sequences`): dos corridas dan el mismo hash"
       - id: F1.3
         issue: 15
         name: "Decidir el tratamiento de re-escuchas (next-item vs discovery)"

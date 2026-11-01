@@ -57,3 +57,11 @@ user_profiles:
 evaluation:
   k: 10
   exclude_seen: true
+
+sequences:
+  # Secuencias temporales por usuario (F1). Decisiones: docs/decisions/ADR-005-timestamps.md.
+  # Las consume la construcción de secuencias (F1.1); no afectan los resultados de H1.
+  min_valid_timestamp: "2002-01-01"   # antes de esto no existía Last.fm/Audioscrobbler
+  invalid_timestamp_policy: drop_user # drop_user | drop_events. Hoy afecta solo a user_id 20744
+  tie_break: file_order               # empate en el mismo segundo: orden de aparición en el archivo
+                                      # (sort estable por timestamp, sin reordenar empates)

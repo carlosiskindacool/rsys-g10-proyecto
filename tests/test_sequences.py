@@ -142,3 +142,13 @@ def test_real_escuchas_por_par_coinciden_con_counts(real_info, interactions):
     firsts = ev[ev.is_first_listen]
     assert not firsts.duplicated(["user_idx", "item_idx"]).any()
     assert len(firsts) == len(exp)
+
+
+def test_sesiones_por_corte_de_inactividad():
+    from src.report.sessions import session_stats
+    ev = pd.DataFrame({"user_idx": [0, 0, 0, 0, 1, 1],
+                       "ts": [0, 600, 4000, 4100, 0, 5000],          # 0: corte entre 600 y 4000; 1: corte
+                       "is_first_listen": [True, False, True, True, True, False]})
+    _, s = session_stats(ev, gap_s=1800)
+    assert s.groupby("user_idx").size().tolist() == [2, 2]
+    assert s.n.tolist() == [2, 2, 1, 1] and s["first"].tolist() == [1, 2, 1, 0]

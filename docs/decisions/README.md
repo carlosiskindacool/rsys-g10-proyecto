@@ -15,7 +15,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 |---|---|---|---|
 | [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
 | [002](ADR-002-re-escuchas.md) | Re-escuchas: contexto sí, objetivo y evaluación solo de descubrimiento | **Decidida** 2026-11-01 | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
-| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — se puede decidir ya (F1.1 terminada) | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
+| [003](ADR-003-sesiones.md) | Trayectorias continuas por usuario, sin cortes de sesión | **Decidida** 2026-11-01 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 
@@ -25,9 +25,7 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-**ADR-003 (sesiones)** ya se puede decidir con las secuencias reales (F1.4, track A): hay que mirar la
-distribución de huecos entre escuchas. Bloquea F5.2 (ventana de contexto), que está en la ruta casi crítica.
-ADR-004 (canal de la señal Q) sale de F7.
+No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señal Q), que sale de F7.
 
 ## Bitácora
 
@@ -69,6 +67,9 @@ ADR-004 (canal de la señal Q) sale de F7.
   Las métricas de H1 y las de F4 se calculan igual. F1.1 debe guardar todos los eventos con la marca
   `is_first_listen`. Las re-escuchas para la recompensa se cuentan solo dentro de la ventana de train.
   Se agregó lo que exige a F1.1, F6.1, F6.2, F6.3 y F8.5.
+- **ADR-003: trayectorias continuas por usuario, sin cortes de sesión.** Con un corte de 30 minutos, la
+  mediana de escuchas por sesión es 2 y el 71% de las sesiones no tiene descubrimientos: SQN se quedaría sin
+  transiciones. Evidencia en `reports/sessions.md`. F1.4 cerrada; F5.2 (ventana de contexto) queda lista.
 
 **Implementación**
 

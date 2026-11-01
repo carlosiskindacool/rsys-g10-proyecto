@@ -40,9 +40,9 @@ team:
     - {github: carlosiskindacool, name: Carlos Rupallán}
     - {github: dgolzm, name: Diego Lizama}
     - {github: eayaach, name: Elias Ayaach}
-  # Tracks de trabajo del equipo. Todavía no hay asignación persona -> track.
+  # Tracks de trabajo del equipo. Asignados hasta ahora: A -> eayaach (2026-11-01). B y C por definir.
   tracks:
-    A: {name: "Data + Evaluation", scope: "split temporal, secuencias, EDA, baselines clásicos, evaluación"}
+    A: {name: "Data + Evaluation", owner: eayaach, scope: "split temporal, secuencias, EDA, baselines clásicos, evaluación. Deja la capa de datos lista para que B y C solo la consuman"}
     B: {name: "Sequential + SQN Core", scope: "baseline DL, encoder secuencial, SQN, Q-head, variantes arquitectónicas"}
     C: {name: "Metrics + Rewards + RL Experiments", scope: "métricas nuevas, rewards, normalización, análisis de Q, infraestructura experimental"}
 
@@ -266,6 +266,7 @@ phases:
         status: done
         track: Data
         team_track: A
+        owner: eayaach
         priority: critical
         effort: 2
         blocked_by: []
@@ -284,6 +285,7 @@ phases:
         status: done
         track: Data
         team_track: A
+        owner: eayaach
         priority: critical
         effort: 5
         blocked_by: [F1.2]
@@ -306,6 +308,7 @@ phases:
         status: done
         track: Research
         team_track: A
+        owner: eayaach
         priority: high
         effort: 2
         blocked_by: []
@@ -324,6 +327,7 @@ phases:
         status: ready
         track: Research
         team_track: A
+        owner: eayaach
         priority: medium
         effort: 2
         blocked_by: [F0.3, F1.1]
@@ -339,6 +343,7 @@ phases:
         status: ready
         track: Data
         team_track: A
+        owner: eayaach
         priority: critical
         effort: 5
         blocked_by: [F1.1, F1.2]
@@ -357,6 +362,7 @@ phases:
         status: backlog
         track: Data
         team_track: A
+        owner: eayaach
         priority: critical
         effort: 2
         blocked_by: [F1.5]
@@ -415,6 +421,7 @@ phases:
         status: ready
         track: Data
         team_track: A
+        owner: eayaach
         priority: medium
         effort: 1
         blocked_by: []
@@ -429,6 +436,7 @@ phases:
         status: ready
         track: Data
         team_track: A
+        owner: eayaach
         priority: low
         effort: 2
         blocked_by: []
@@ -443,6 +451,7 @@ phases:
         status: backlog
         track: Writing
         team_track: A
+        owner: eayaach
         priority: medium
         effort: 1
         blocked_by: [F2.3, F2.4]
@@ -477,6 +486,7 @@ phases:
         status: ready
         track: Evaluation
         team_track: A
+        owner: eayaach
         priority: high
         effort: 2
         blocked_by: []
@@ -494,6 +504,7 @@ phases:
         status: backlog
         track: Evaluation
         team_track: A
+        owner: eayaach
         priority: high
         effort: 2
         blocked_by: [F1.6]
@@ -508,6 +519,7 @@ phases:
         status: backlog
         track: Experiments
         team_track: A
+        owner: eayaach
         priority: high
         effort: 3
         experiment: true
@@ -582,6 +594,27 @@ phases:
         dod:
           - "Fórmula y lectura de cada métrica en el informe"
 
+      - id: F4.4
+        issue: 79
+        name: "Intervalos de confianza y test pareado por usuario para comparar modelos"
+        status: ready
+        track: Evaluation
+        team_track: C
+        priority: high
+        effort: 3
+        blocked_by: []
+        deliverable: "src/eval/significance.py + tests + intervalos en la tabla de baselines"
+        branch: f4/significance
+        milestone: H2
+        description: >-
+          Bootstrap pareado por usuario (y/o test de Wilcoxon) para la diferencia de nDCG@10, Recall@10 y
+          %ΔMedian entre dos modelos, a partir de las métricas por usuario que ya guarda la evaluación. Se
+          adelanta desde F15 (robustez) porque el Midterm compara modelos con una sola seed. Se puede probar
+          ya con los resultados de H1 (data/processed/splits/seed_42/eval_k10_*.parquet).
+        dod:
+          - "Casos con diferencia conocida en tests (incluye diferencia nula)"
+          - "Intervalos de confianza para ItemKNN k=100 vs k=50 y para los baselines de H1"
+          - "Listo para aplicarse a la tabla de baselines temporales (F3.3)"
   # ------------------------------------------------------------------ F5
   - id: F5
     issue: 33
@@ -843,10 +876,10 @@ phases:
         team_track: C
         priority: high
         effort: 3
-        blocked_by: [F6.2, F1.6]
+        blocked_by: [F1.6]
         deliverable: "src/rl/rewards.py (o equivalente) + config de experimento"
         branch: f8/reward-interface
-        description: "Las rewards se eligen por configuración. Encoder, seed y entrenamiento fijos; solo varía la reward."
+        description: "Las rewards se eligen por configuración. Son funciones puras de la popularidad y el perfil del usuario en train (y de las re-escuchas dentro de train, ADR-002): no necesitan la Q-head, así que se pueden escribir antes de SQN. La integración con el entrenamiento ocurre en F6.3 y F8.6, con encoder, seed y entrenamiento fijos; solo varía la reward."
         dod:
           - "Cambiar de reward no requiere tocar el código del modelo"
       - id: F8.2
@@ -1125,6 +1158,7 @@ phases:
         status: ready
         track: Evaluation
         team_track: A
+        owner: eayaach
         priority: high
         effort: 3
         blocked_by: []

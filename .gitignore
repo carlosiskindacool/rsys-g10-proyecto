@@ -9,3 +9,6 @@ __pycache__/
 *.log
 *.out
 *.synctex.gz
+
+# copias de metadatos git (p. ej. ".git (1)/" creado por Finder o GitKraken)
+.git */

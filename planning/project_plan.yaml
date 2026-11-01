@@ -228,7 +228,7 @@ phases:
       - id: F0.3
         issue: 11
         name: "Elegir y documentar el baseline DL (encoder compartido)"
-        status: ready
+        status: done
         track: Research
         team_track: B
         priority: critical
@@ -601,7 +601,7 @@ phases:
       - id: F5.1
         issue: 34
         name: "Implementar el encoder secuencial elegido en PyTorch"
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: B
         priority: critical

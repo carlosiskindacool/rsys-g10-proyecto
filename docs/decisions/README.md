@@ -13,9 +13,9 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 
 | ADR | Tema | Estado | Tarea |
 |---|---|---|---|
-| [001](ADR-001-baseline-dl.md) | Encoder secuencial DL (GRU4Rec vs SASRec) | **Pendiente** — comparación lista en [`docs/literature/sequential_baselines.md`](../literature/sequential_baselines.md) | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
+| [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
 | [002](ADR-002-re-escuchas.md) | Re-escuchas: next-item vs discovery | **Pendiente** — discusión de equipo | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
-| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — después de 001 y F1.1 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
+| [003](ADR-003-sesiones.md) | Uso de sesiones | Pendiente — después de F1.1 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 
@@ -24,21 +24,6 @@ nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba e
 siguen desde 006.
 
 ## Pendientes para discutir
-
-### ADR-001 — Encoder secuencial
-
-La comparación completa está en [`docs/literature/sequential_baselines.md`](../literature/sequential_baselines.md).
-La recomendación es **SASRec** entrenado con cross-entropy sobre los 56.512 ítems, con el esquema de SQN (un
-estado → un siguiente ítem), y una GRU como plan B. Hay que decidir:
-
-1. SASRec o GRU.
-2. Esquema de entrenamiento: estilo SQN o pérdida en todas las posiciones. Esto último no cabe en memoria
-   con CE completa.
-3. Ventana de contexto: SQN usa 10 ítems; proponemos probar 50 y 200.
-4. Pérdida: CE completa, la misma para el baseline y para SQN.
-5. Hardware y tamaño de la muestra de usuarios: sugerido 10–20k.
-
-Bloquea F5.1 (el encoder) y por lo tanto todo el camino a SQN: idealmente se cierra el 2 de noviembre.
 
 ### ADR-002 — Re-escuchas
 
@@ -93,7 +78,9 @@ Bloquea F3.3 (baselines bajo split temporal), F5.3 (entrenamiento) y F8.5.
 
 - **ADR-005:** se descarta al usuario con timestamps de 1970 y los empates se ordenan por orden de aparición en
   el archivo. F1.2 cerrada; F1.1 (secuencias) queda lista para empezar.
-- **F0.2:** comparación GRU4Rec vs SASRec terminada. La decisión (ADR-001) queda para el equipo.
+- **F0.2:** comparación GRU4Rec vs SASRec terminada.
+- **ADR-001: el equipo eligió SASRec** como encoder del baseline secuencial y de SQN. F0.3 cerrada; F5.1 (el
+  encoder) queda lista para empezar. Esquema de entrenamiento, pérdida, ventana y muestra se fijan en F5.2–F5.3.
 
 **Cómo empezar a trabajar**
 
@@ -120,7 +107,7 @@ Reparto por track. Los tracks todavía no tienen dueño:
 | Track | Carga hasta el Midterm | Puede empezar ya |
 |---|---|---|
 | A — Data + Evaluation | 32 puntos | **F1.1 secuencias (ruta crítica)**, F3.1, F2.3, F2.4 |
-| B — Sequential + SQN | 34 puntos | F0.3 apenas el equipo decida; después F5.1 con datos sintéticos |
+| B — Sequential + SQN | 32 puntos | **F5.1 encoder SASRec** (con datos sintéticos mientras llega F1.1) |
 | C — Métricas + RL | 10 puntos | F0.1, F4.1, F4.2, F13.1; después apoyar a B en F6.2 (Q-head) |
 
 Track C tiene poca carga para el Midterm: quien lo tome debería apoyar a B, que es el que define si SQN base

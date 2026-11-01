@@ -4,10 +4,10 @@ Entregable de **F0.2** ([#10](https://github.com/carlosiskindacool/rsys-g10-proy
 para que el equipo decida el encoder en **F0.3** ([#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11)).
 Preparado el 2026-11-01.
 
-> **Recomendación (para discutir, no decidida):** usar **SASRec** como encoder compartido, entrenado con
-> cross-entropy sobre el catálogo completo y con el esquema de SQN (un estado → un siguiente ítem). Dejar una
-> **GRU** como plan B si el cómputo o el tiempo no alcanzan. Los argumentos y los riesgos están abajo; la
-> decisión es del equipo.
+> **Decisión (2026-11-01): SASRec**, registrada en
+> [`docs/decisions/ADR-001-baseline-dl.md`](../decisions/ADR-001-baseline-dl.md). La recomendación original
+> era SASRec entrenado con cross-entropy sobre el catálogo completo y con el esquema de SQN (un estado → un
+> siguiente ítem), con una **GRU** como plan B. Esquema, pérdida y ventana se fijan en F5.2–F5.3.
 
 ## 1. Qué le exigimos al encoder
 

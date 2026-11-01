@@ -69,6 +69,19 @@ No hay decisiones bloqueantes abiertas. Las próximas son ADR-003 (sesiones, des
   `is_first_listen`. Las re-escuchas para la recompensa se cuentan solo dentro de la ventana de train.
   Se agregó lo que exige a F1.1, F6.1, F6.2, F6.3 y F8.5.
 
+**Implementación**
+
+- **F1.1 secuencias temporales:** `src/data/temporal.py` (`make sequences`, ~6 min) genera
+  `data/processed/sequences/` con 252.979.923 eventos de 119.139 usuarios, ordenados cronológicamente y con
+  `is_first_listen`. Coinciden con el archivo de counts: una primera escucha por par (50.015.363) y, en una
+  muestra de 300 usuarios, las escuchas por par son exactamente el `play_count`. Para leerlas:
+  `from src.data.temporal import load_sequences`.
+  Dos construcciones dan el mismo contenido: `content_md5` = `ed1710192c25665e201b66fea306a614` en
+  `data/processed/sequences/info.json`. Si tu construcción da otro hash, avisa.
+- **Hallazgo (D8):** el archivo de eventos no viene agrupado por usuario, como suponía
+  `reports/rl_feasibility.md`; los usuarios aparecen intercalados. Los empates reales son 404.713 (0,16%), no
+  95.915. No cambia ninguna decisión: el desempate por posición en el archivo sigue siendo determinista.
+
 **Cómo empezar a trabajar**
 
 Setup, una vez por persona:

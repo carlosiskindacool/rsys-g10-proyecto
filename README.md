@@ -31,6 +31,7 @@ usar en H1).
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 make all          # descarga + md5 -> tablas -> split -> auditoría -> baselines -> reportes
 make test
+make sequences    # F1.1: secuencias temporales (~6 min, 253M eventos, 1,7 GB)
 ```
 
 `run_h1.py` es el punto de entrada único y reproduce todo H1 con `seed=42`:
@@ -99,7 +100,7 @@ per_user, recs = evaluate(m, d, k=10)
 ```
 config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
-src/data/                 download, raw, build, split, loader, audit, sequences
+src/data/                 download, raw, build, split, loader, audit, sequences, temporal
 src/models/               base, random_rec, most_popular, item_knn
 src/eval/                 accuracy, bias, runner
 src/report/               h1_results, h1_draft

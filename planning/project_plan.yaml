@@ -280,7 +280,7 @@ phases:
       - id: F1.1
         issue: 14
         name: "Construir secuencias temporales por usuario desde los 253M eventos"
-        status: ready
+        status: done
         track: Data
         team_track: A
         priority: critical
@@ -320,7 +320,7 @@ phases:
       - id: F1.4
         issue: 16
         name: "Decidir el uso de sesiones"
-        status: backlog
+        status: ready
         track: Research
         team_track: A
         priority: medium
@@ -335,7 +335,7 @@ phases:
       - id: F1.5
         issue: 17
         name: "Split temporal Train/Val/Test persistido"
-        status: backlog
+        status: ready
         track: Data
         team_track: A
         priority: critical
@@ -1300,3 +1300,7 @@ discrepancies:
     plan: "Objetivo de corto plazo: avanzar hasta F10."
     repo: "El enunciado pide 'resultados preliminares de métodos nuevos' para el 6 nov."
     resolution: "Resuelta el 2026-11-01: el equipo apunta a llegar al Midterm con SQN base (F6) entrenado y comparado con el baseline secuencial. F6 entra al milestone H2; F7 en adelante (validación de Q, estudio de rewards y variantes) queda para H4."
+  - id: D8
+    topic: "Estructura del archivo de eventos (descubierta en F1.1)"
+    plan: "reports/rl_feasibility.md (H1) dice que el archivo viene agrupado por usuario y que no hace falta un sort global."
+    repo: "Falso: los usuarios aparecen intercalados en tramos cortos (en las primeras 2M filas, ~2.000 usuarios en ~63.000 tramos). Los conteos de empates (95.915) y de eventos fuera de orden (2.361.732) de ese reporte comparan solo filas adyacentes, así que no son exactos. Sí son correctas las estadísticas por usuario (n_events, primera y última escucha). src/data/temporal.py ordena en dos pasadas; el conteo exacto de empates es 404.713 (0,16%, en data/processed/sequences/info.json). El reporte de H1 no se modifica: es un resultado entregado."

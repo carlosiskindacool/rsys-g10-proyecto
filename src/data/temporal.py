@@ -190,4 +190,13 @@ def load_sequences(cfg=None, users=None, columns=None):
 
 
 if __name__ == "__main__":
-    print(json.dumps({k: v for k, v in build_sequences().items() if k != "parts"}, indent=2))
+    # `make sequences` en una máquina nueva: descarga y tablas globales si faltan.
+    from .build import build_global
+    from .download import download_raw
+
+    cfg = load_config()
+    download_raw(cfg)                                    # no descarga lo que ya está con md5 correcto
+    bi = processed_dir(cfg) / "build_info.json"
+    if not bi.exists() or json.loads(bi.read_text()).get("fingerprint") != build_fingerprint(cfg):
+        build_global(cfg)
+    print(json.dumps({k: v for k, v in build_sequences(cfg).items() if k != "parts"}, indent=2))

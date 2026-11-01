@@ -31,7 +31,7 @@ usar en H1).
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 make all          # descarga + md5 -> tablas -> split -> auditoría -> baselines -> reportes
 make test
-make sequences    # F1.1: secuencias temporales (~6 min, 253M eventos, 1,7 GB)
+make sequences    # F1.1: descarga si falta + tablas + secuencias temporales (~6 min, 1,7 GB)
 ```
 
 `run_h1.py` es el punto de entrada único y reproduce todo H1 con `seed=42`:

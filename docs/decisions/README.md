@@ -89,10 +89,15 @@ Setup, una vez por persona:
 ```bash
 git pull
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-make all                                    # baja el dataset (2,6 GB) y reconstruye data/processed; tarda
+make sequences                              # baja el dataset (2,6 GB) si falta, tablas globales y secuencias (F1.1)
+make test                                   # la primera vez construye también el split de H1
 gh auth refresh -h github.com -s project    # permiso para que plan.py toque el Project
 .venv/bin/python planning/plan.py check     # tiene que terminar con "0 errores"
 ```
+
+`data/` no se versiona: cada uno construye sus datos con esos comandos. No hace falta `make all`, que vuelve a
+correr todo H1 (ItemKNN incluido) y regenera los reportes. Al terminar, `content_md5` en
+`data/processed/sequences/info.json` debe ser `ed1710192c25665e201b66fea306a614`.
 
 Flujo por tarea (detalle en [`planning/README.md`](../../planning/README.md)):
 

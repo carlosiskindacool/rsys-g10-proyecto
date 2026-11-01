@@ -667,7 +667,7 @@ phases:
     issue: 38
     name: "SQN estándar sobre el mismo encoder"
     status: backlog
-    milestone: H4
+    milestone: H2
     track: Reinforcement Learning
     team_track: B
     priority: critical
@@ -1245,7 +1245,8 @@ deliveries:
     description: >-
       Informe de 3–4 páginas exigido por el enunciado: progreso de la solución, experimentación y
       evaluación intermedia, análisis preliminar, problemas identificados y revisión del plan con
-      justificación de ajustes (plan maestro de 18 fases, corrección de RQ2b).
+      justificación de ajustes (plan maestro de 18 fases, corrección de RQ2b). Meta de resultados:
+      baselines bajo split temporal, baseline secuencial (F5) y SQN base (F6) comparados.
     dod:
       - "PDF entregado en Canvas antes del 6 nov 20:00"
       - "Toda cifra respaldada por código del repo"
@@ -1268,8 +1269,9 @@ deliveries:
 discrepancies:
   - id: D1
     topic: "Curso"
-    plan: "El encabezado del plan dice 'IIC3675 Aprendizaje Reforzado'."
-    repo: "README, propuesta y enunciado corresponden a IIC3633 Sistemas Recomendadores. Las fechas de milestones salen del enunciado de IIC3633."
+    plan: "El encabezado del plan decía 'IIC3675 Aprendizaje Reforzado'."
+    repo: "README, propuesta y enunciado corresponden a IIC3633 Sistemas Recomendadores."
+    resolution: "Resuelta el 2026-11-01: el proyecto es de IIC3633 Sistemas Recomendadores; el plan maestro se corrigió."
   - id: D2
     topic: "F2 EDA"
     plan: "PARCIAL; el supervisor notó que faltaban gráficos."
@@ -1293,4 +1295,5 @@ discrepancies:
   - id: D7
     topic: "Alcance del Midterm"
     plan: "Objetivo de corto plazo: avanzar hasta F10."
-    repo: "El enunciado pide 'resultados preliminares de métodos nuevos' para el 6 nov. El milestone H2 incluye F0–F5 (sin RL). Si se quiere SQN preliminar en H2, F6 debe entrar al milestone; queda como decisión del equipo."
+    repo: "El enunciado pide 'resultados preliminares de métodos nuevos' para el 6 nov."
+    resolution: "Resuelta el 2026-11-01: el equipo apunta a llegar al Midterm con SQN base (F6) entrenado y comparado con el baseline secuencial. F6 entra al milestone H2; F7 en adelante (validación de Q, estudio de rewards y variantes) queda para H4."

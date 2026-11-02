@@ -145,6 +145,19 @@ m.recommend(user_idx=0, k=10, exclude_seen=True)
 per_user, recs = evaluate(m, d, k=10)
 ```
 
+SASRec (F5) hereda la misma interfaz y se evalúa sobre el split temporal:
+
+```python
+from src.data.loader import load_temporal_dataset
+from src.models.sequential import SASRecRecommender, SequenceStore, TrainLoader
+
+d = load_temporal_dataset("val")
+m = SASRecRecommender(window=50, checkpoint=None).fit(d)   # entrenamiento: F5.3
+m.set_history(d.history_csr)
+per_user, recs = evaluate(m, d, k=10)
+loader = TrainLoader(m.store, window=50, batch_size=256)   # batches {seq, target, exclude}
+```
+
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
 - Sesgo: **%ΔMedian** (principal) y **ARP@10** (secundaria). Definiciones en `src/eval/bias.py`.
@@ -156,6 +169,7 @@ config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
+src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
 src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal
 src/viz/                  estilo común de las figuras

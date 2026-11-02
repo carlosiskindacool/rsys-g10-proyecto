@@ -14,7 +14,7 @@ Music4All-Onion. Pregunta, fases y estado: [`planning/project_plan.yaml`](planni
    [`docs/decisions/README.md`](docs/decisions/README.md) para las decisiones vigentes. Los ADR decididos son
    vinculantes: no los contradigas sin que la persona lo pida.
 5. Si la tarea necesita datos y `data/processed/` no existe, constrúyelos con `make sequences` (descarga,
-   tablas globales y secuencias temporales) y `make test` (split de H1). `data/` no se versiona. No corras
+   tablas globales y secuencias temporales), `make temporal-split` (split temporal) y `make test` (split de H1). `data/` no se versiona. No corras
    `make all` salvo que la tarea sea reproducir H1: regenera los reportes entregados.
 
 ## Regla obligatoria: doble registro del avance

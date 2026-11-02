@@ -34,6 +34,7 @@ usar en H1).
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 make sequences    # descarga si falta (2,6 GB, md5) + tablas globales + secuencias temporales (~6 min, 1,7 GB)
+make temporal-split  # split temporal train/val/test (F1.5, ~20 s)
 make test         # la primera vez construye también el split de H1
 ```
 
@@ -106,6 +107,22 @@ Ordenadas por usuario y cronológicamente. Aplican [ADR-005](docs/decisions/ADR-
 [ADR-002](docs/decisions/ADR-002-re-escuchas.md) (`is_first_listen` marca la primera escucha de cada par).
 Resumen por usuario en `data/processed/sequences/users.parquet`.
 
+### Split temporal (F1.5)
+
+```python
+from src.data.temporal_split import load_temporal_split
+train, val, test, bnd = load_temporal_split()
+
+train   # pares (user_idx, item_idx, play_count) con las escuchas de la ventana de train
+val     # descubrimientos de val  (user_idx, item_idx, ts)
+test    # descubrimientos de test (user_idx, item_idx, ts)
+bnd     # por usuario: n_train/n_val/n_test y train_end/val_end, para cortar sus secuencias
+```
+
+80/10/10 de los descubrimientos de cada usuario, en orden cronológico
+([ADR-006](docs/decisions/ADR-006-split-temporal.md)). Para un modelo secuencial, los eventos de un usuario
+en `load_sequences` con posición `< train_end` son train, `< val_end` val y el resto test.
+
 ## Modelos y métricas
 
 ```python
@@ -126,7 +143,7 @@ per_user, recs = evaluate(m, d, k=10)
 ```
 config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
-src/data/                 download, raw, build, split, loader, audit, sequences, temporal
+src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
 src/eval/                 accuracy, bias, runner
 src/report/               h1_results, h1_draft

@@ -133,6 +133,17 @@ Una ventana de 50 eventos abarca ~110 días y ~15 ítems nuevos; una de 200, ~28
   Gini de la popularidad 0,684 y el 10% más popular concentra el 52,1% de las escuchas de train (en H1: 0,653
   y 50,1%). 98 canciones no tienen escuchas en train (`item_group == "unseen"`).
 
+  ```python
+  from src.data.temporal_split import load_temporal_popularity
+  pop, prof = load_temporal_popularity()
+  # pop:  item_idx, play_count, unique_user_count, popularity (= P(i)), log_popularity, pop_rank,
+  #       pop_percentile, item_group (head / middle / tail / unseen)
+  # prof: user_idx, n_items, mean_pop, median_pop, mainstreaminess, user_group (niche / middle / mainstream)
+  ```
+
+  Gini de la popularidad 0,684 y el 10% más popular concentra el 52,1% de las escuchas de train (en H1: 0,653
+  y 50,1%). 98 canciones no tienen escuchas en train (`item_group == "unseen"`).
+
 **Protocolo de evaluación ([ADR-007](decisions/ADR-007-protocolo-evaluacion.md), obligatorio para F5.4 y
 F6.3).** Una evaluación ocurre en un corte: `val` para elegir, `test` solo para el resultado final.
 
@@ -172,3 +183,7 @@ evaluados están en `reports/baselines_temporal.md` y sus listas en `data/proces
 
 Nada pendiente para el Midterm: F1.1–F1.6, F3.1–F3.3 y el protocolo (ADR-007) están listos. Si te falta
 algo, pídelo al track A.
+| Tarea | Qué agrega |
+|---|---|
+| F3.1 | Persistir las listas Top-K y la configuración exacta de evaluación |
+| F3.2 | Un loader del split temporal con la misma API que `load_dataset` de H1 |

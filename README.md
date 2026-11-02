@@ -119,6 +119,9 @@ train   # pares (user_idx, item_idx, play_count) con las escuchas de la ventana 
 val     # descubrimientos de val  (user_idx, item_idx, ts)
 test    # descubrimientos de test (user_idx, item_idx, ts)
 bnd     # por usuario: n_train/n_val/n_test y train_end/val_end, para cortar sus secuencias
+
+from src.data.temporal_split import load_temporal_popularity
+pop, prof = load_temporal_popularity()   # F1.6: P(i), grupos y perfiles, solo con el train temporal
 ```
 
 80/10/10 de los descubrimientos de cada usuario, en orden cronológico

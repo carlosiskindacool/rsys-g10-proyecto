@@ -419,7 +419,7 @@ phases:
       - id: F2.3
         issue: 22
         name: "Distribución de mainstreaminess con puntos de corte de terciles"
-        status: ready
+        status: done
         track: Data
         team_track: A
         owner: eayaach
@@ -434,7 +434,7 @@ phases:
       - id: F2.4
         issue: 23
         name: "Figura de cobertura temporal para la factibilidad secuencial"
-        status: ready
+        status: done
         track: Data
         team_track: A
         owner: eayaach
@@ -449,7 +449,7 @@ phases:
       - id: F2.5
         issue: 24
         name: "Integrar las figuras de EDA en el informe"
-        status: backlog
+        status: ready
         track: Writing
         team_track: A
         owner: eayaach
@@ -467,7 +467,7 @@ phases:
   - id: F3
     issue: 25
     name: "Baselines clásicos bajo el protocolo temporal"
-    status: ready
+    status: done
     milestone: H2
     track: Evaluation
     team_track: A
@@ -484,7 +484,7 @@ phases:
       - id: F3.1
         issue: 26
         name: "Persistir listas Top-K y la configuración exacta de evaluación"
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: eayaach
@@ -502,7 +502,7 @@ phases:
       - id: F3.2
         issue: 27
         name: "Adaptar baselines y loader al split temporal"
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: eayaach
@@ -517,7 +517,7 @@ phases:
       - id: F3.3
         issue: 28
         name: "Recalcular resultados de baselines bajo protocolo temporal"
-        status: backlog
+        status: done
         track: Experiments
         team_track: A
         owner: eayaach
@@ -1185,7 +1185,7 @@ phases:
   - id: F13
     issue: 66
     name: "Análisis niche/middle/mainstream controlando history length"
-    status: ready
+    status: in_progress
     milestone: H4
     track: Evaluation
     team_track: A
@@ -1199,7 +1199,7 @@ phases:
       - id: F13.1
         issue: 67
         name: "Herramienta de análisis estratificado por history length aplicada a los baselines"
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: eayaach

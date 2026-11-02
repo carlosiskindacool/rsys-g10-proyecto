@@ -6,7 +6,8 @@ import scipy.sparse as sp
 
 from .build import build_fingerprint, build_global, processed_dir
 from .config import load_config
-from .split import build_split, config_fingerprint, split_dir
+from .split import build_split, config_fingerprint, split_dir, to_csr
+from .temporal_split import build_temporal_split, temporal_split_dir
 
 
 class Dataset:
@@ -59,5 +60,43 @@ def load_dataset(seed=42, cfg=None, rebuild=False):
         idx_to_user=dict(zip(users.user_idx, users.user_id)),
         idx_to_item=dict(zip(items.item_idx, items.track_id)),
         seed=seed,
+        cfg=cfg,
+    )
+
+
+def load_temporal_dataset(cut="test", cfg=None):
+    """Dataset del split temporal en un corte de evaluación (ADR-007), con la API de `load_dataset`.
+
+    cut="val":  relevantes = descubrimientos de val;  historial = train
+    cut="test": relevantes = descubrimientos de test; historial = train + val
+
+    `train`, `train_csr`, `items` (popularidad) y `user_profiles` vienen solo de train (F1.6): con
+    eso se ajustan los modelos y se calculan las métricas de sesgo. `test` son los relevantes del
+    corte y `history_csr` lo que el usuario escuchó antes del corte: se pasa al modelo con
+    `model.set_history(d.history_csr)` después de `fit`.
+    """
+    if cut not in ("val", "test"):
+        raise ValueError("cut debe ser 'val' o 'test'")
+    cfg = cfg or load_config()
+    meta = build_temporal_split(cfg, verbose=False)
+    pdir, sdir = processed_dir(cfg), temporal_split_dir(cfg)
+    users = pd.read_parquet(pdir / "users.parquet")
+    items = pd.read_parquet(pdir / "items.parquet").merge(
+        pd.read_parquet(sdir / "item_popularity.parquet"), on="item_idx", how="left")
+    train = pd.read_parquet(sdir / "train.parquet")
+    val = pd.read_parquet(sdir / "val.parquet")
+    test = pd.read_parquet(sdir / "test.parquet")
+    n_u, n_i = len(users), len(items)
+    train_csr = to_csr(train, n_u, n_i)
+    history_csr = train_csr if cut == "val" else to_csr(pd.concat([train[["user_idx", "item_idx"]],
+                                                                   val[["user_idx", "item_idx"]]]), n_u, n_i)
+    history_csr.data[:] = 1.0
+    return Dataset(
+        cut=cut, split_fingerprint=meta["fingerprint"],
+        train=train, val=val, test=val if cut == "val" else test,
+        users=users, items=items,
+        user_profiles=pd.read_parquet(sdir / "user_profiles.parquet"),
+        train_csr=train_csr, history_csr=history_csr,
+        eval_user_idx=pd.read_parquet(sdir / "boundaries.parquet").user_idx.to_numpy(),
         cfg=cfg,
     )

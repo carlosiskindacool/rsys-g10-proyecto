@@ -66,7 +66,10 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/h1_results.md](reports/h1_results.md) | Random / MostPopular / ItemKNN: calidad y sesgo |
 | [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? Ojo: supone que el archivo de eventos viene agrupado por usuario, y no es así (discrepancia D8 en `planning/project_plan.yaml`) |
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
-| `reports/figures/` | figuras (`fig1`…`fig5`) |
+| [reports/sessions.md](reports/sessions.md) | F1.4: huecos entre escuchas y por qué no se usan sesiones |
+| [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |
+| [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
+| `reports/figures/` | figuras (`fig1`…`fig9`; `fig6`–`fig9` son del split temporal) |
 
 Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
 
@@ -122,6 +125,9 @@ bnd     # por usuario: n_train/n_val/n_test y train_end/val_end, para cortar sus
 
 from src.data.temporal_split import load_temporal_popularity
 pop, prof = load_temporal_popularity()   # F1.6: P(i), grupos y perfiles, solo con el train temporal
+
+from src.data.loader import load_temporal_dataset
+d = load_temporal_dataset("val")         # F3.2: misma API que load_dataset, en un corte (ADR-007)
 ```
 
 80/10/10 de los descubrimientos de cada usuario, en orden cronológico
@@ -150,8 +156,8 @@ config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
-src/eval/                 accuracy, bias, runner
-src/report/               h1_results, h1_draft
+src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

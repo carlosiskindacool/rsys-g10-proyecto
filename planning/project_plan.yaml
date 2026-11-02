@@ -341,14 +341,14 @@ phases:
       - id: F1.5
         issue: 17
         name: "Split temporal Train/Val/Test persistido"
-        status: ready
+        status: done
         track: Data
         team_track: A
         owner: eayaach
         priority: critical
         effort: 5
         blocked_by: [F1.1, F1.2]
-        deliverable: "Modo temporal en src/data/split.py + data/processed/splits/<versión>/"
+        deliverable: "src/data/temporal_split.py + data/processed/splits/temporal/ (ADR-006)"
         branch: f1/temporal-split
         description: >-
           Regla reproducible, inicialmente 80/10/10 por usuario o equivalente, configurada en
@@ -360,7 +360,7 @@ phases:
       - id: F1.6
         issue: 18
         name: "Recalcular popularidad, perfiles y grupos head/mid/tail con train temporal"
-        status: backlog
+        status: ready
         track: Data
         team_track: A
         owner: eayaach
@@ -968,13 +968,37 @@ phases:
         priority: critical
         effort: 5
         experiment: true
-        blocked_by: [F8.2, F8.3, F8.4, F8.5, F7.4]
+        blocked_by: [F8.2, F8.3, F8.4, F8.5, F8.7, F7.4]
         deliverable: "reports/reward_study.md con tabla en validation"
         branch: f8/reward-study
         description: "Correr todas las familias bajo el protocolo fijo de F8.1."
         dod:
           - "Tabla relevancia vs sesgo por reward, solo en validation"
 
+      - id: F8.7
+        issue: 85
+        name: "Reward por escasez de datos del ítem (bonus por soporte en train)"
+        status: backlog
+        track: Reinforcement Learning
+        team_track: C
+        owner: dgolzm
+        priority: medium
+        effort: 2
+        blocked_by: [F8.1]
+        deliverable: "Reward implementada + test"
+        branch: f8/reward-scarcity
+        description: >-
+          Hipótesis agregada el 2026-11-01 a partir del análisis de cold-start del split temporal (ADR-006):
+          premiar los descubrimientos de ítems con pocos usuarios en train, p. ej. r = β / sqrt(usuarios en
+          train). La señal es casi la misma que la popularidad (Spearman 0,973 entre usuarios y reproducciones
+          en train), así que lo distinto es la forma: un bonus por escasez de datos, absoluto y no relativo al
+          perfil del usuario. En RL offline solo se aplica a descubrimientos que ocurrieron, por lo que funciona
+          como reponderar el aprendizaje hacia la cola larga. Riesgos: amplificar ruido en ítems con
+          representaciones pobres y empujar hacia la cola a usuarios mainstream. El soporte se cuenta solo en
+          train; no ayuda con los 96 ítems sin ninguna escucha en train.
+        dod:
+          - "Test con casos a mano"
+          - "Comparada en F8.6 bajo el mismo protocolo que las demás familias"
   # ------------------------------------------------------------------ F9
   - id: F9
     issue: 55

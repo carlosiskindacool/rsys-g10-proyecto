@@ -1,4 +1,4 @@
-.PHONY: all test sequences clean-processed
+.PHONY: all test sequences temporal-split clean-processed
 PY=.venv/bin/python
 
 all:
@@ -10,6 +10,9 @@ test:
 
 sequences:         # F1.1: secuencias temporales en data/processed/sequences/
 	$(PY) -m src.data.temporal
+
+temporal-split:    # F1.5: split temporal en data/processed/splits/temporal/ (construye secuencias si faltan)
+	$(PY) -m src.data.temporal_split
 
 clean-processed:   # data/raw/ nunca se toca
 	rm -rf data/processed

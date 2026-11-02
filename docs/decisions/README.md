@@ -18,6 +18,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [003](ADR-003-sesiones.md) | Trayectorias continuas por usuario, sin cortes de sesión | **Decidida** 2026-11-01 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
+| [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -80,6 +81,15 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   `from src.data.temporal import load_sequences`.
   Dos construcciones dan el mismo contenido: `content_md5` = `ed1710192c25665e201b66fea306a614` en
   `data/processed/sequences/info.json`. Si tu construcción da otro hash, avisa.
+- **F1.5 split temporal (ADR-006):** `src/data/temporal_split.py` (`make temporal-split`, ~20 s) reparte los
+  descubrimientos de cada usuario 80/10/10 en orden cronológico. 115.779 usuarios elegibles; train 39.992.803
+  pares, val 5.007.170 y test 5.007.170 descubrimientos. Train guarda pares con `play_count` dentro de su
+  ventana, mismo esquema que H1. Limitación anotada: el corte es por usuario, no por fecha global.
+- **Nueva hipótesis F8.7 (#85, Diego): recompensa por escasez de datos del ítem.** Sale del análisis de
+  cold-start del split: los descubrimientos de ítems con pocos usuarios en train (la cola larga) son donde el
+  modelo sabe menos. Como el soporte en train es casi la misma señal que la popularidad (Spearman 0,973), lo
+  distinto es la forma: un bonus absoluto tipo `β / √usuarios`, no relativo al perfil. Se compara con las demás
+  recompensas en F8.6; no entra en los resultados del Midterm, sí en la revisión del plan del informe.
 - **Reparto:** Elias toma el track A completo, para que la capa de datos (split temporal, popularidad, loaders,
   Top-K persistido) quede lista antes de que B y C la usen. El track C tenía poca carga para el Midterm: en vez
   de mover tareas de otros tracks, se le suma **F4.4** (intervalos de confianza y test pareado por usuario,

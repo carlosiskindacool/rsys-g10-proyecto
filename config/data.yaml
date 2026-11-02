@@ -58,6 +58,13 @@ evaluation:
   k: 10
   exclude_seen: true
 
+temporal_split:
+  # F1.5 (ADR-006): split temporal por usuario sobre los descubrimientos (primeras escuchas, ADR-002).
+  # train = el resto (~80%). Val y test reciben al menos 1 descubrimiento por usuario elegible.
+  val_ratio: 0.1
+  test_ratio: 0.1
+  min_first_listens: 5   # descubrimientos mínimos para entrar al split (= min_interactions de H1)
+
 sequences:
   # Secuencias temporales por usuario (F1). Decisiones: docs/decisions/ADR-005-timestamps.md.
   # Las consume la construcción de secuencias (F1.1); no afectan los resultados de H1.

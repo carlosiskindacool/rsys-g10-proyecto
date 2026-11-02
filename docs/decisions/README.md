@@ -85,6 +85,9 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   descubrimientos de cada usuario 80/10/10 en orden cronológico. 115.779 usuarios elegibles; train 39.992.803
   pares, val 5.007.170 y test 5.007.170 descubrimientos. Train guarda pares con `play_count` dentro de su
   ventana, mismo esquema que H1. Limitación anotada: el corte es por usuario, no por fecha global.
+- **Guía de la capa de datos:** `docs/data_layer.md` explica a los tracks B y C qué datos usar, cómo armar los
+  ejemplos de SASRec y las transiciones de SQN, y qué no hacer. Deja planteado el protocolo de test pendiente
+  (antes de F3.3 y F5.4).
 - **Nueva hipótesis F8.7 (#85, Diego): recompensa por escasez de datos del ítem.** Sale del análisis de
   cold-start del split: los descubrimientos de ítems con pocos usuarios en train (la cola larga) son donde el
   modelo sabe menos. Como el soporte en train es casi la misma señal que la popularidad (Spearman 0,973), lo

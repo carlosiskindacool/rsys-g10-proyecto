@@ -26,6 +26,15 @@ class Recommender:
     def recommend_batch(self, users, k=10, exclude_seen=True):
         raise NotImplementedError
 
+    def set_history(self, csr):
+        """Historial con el que se puntúa y se excluye lo visto, sin re-entrenar.
+
+        En el corte `test` del split temporal el historial es train + val, pero los parámetros
+        se ajustaron solo con train (ADR-007). Llamar después de `fit`.
+        """
+        self.train_csr = csr
+        return self
+
     # --- utilidades compartidas -----------------------------------------
     def _seen(self, u):
         s, e = self.train_csr.indptr[u], self.train_csr.indptr[u + 1]

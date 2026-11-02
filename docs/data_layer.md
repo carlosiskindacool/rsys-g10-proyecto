@@ -133,16 +133,43 @@ Una ventana de 50 eventos abarca ~110 días y ~15 ítems nuevos; una de 200, ~28
   Gini de la popularidad 0,684 y el 10% más popular concentra el 52,1% de las escuchas de train (en H1: 0,653
   y 50,1%). 98 canciones no tienen escuchas en train (`item_group == "unseen"`).
 
-**Pendiente de definir (antes de F3.3 y F5.4).** Para que baselines y SASRec sean comparables, tenemos que
-fijar el protocolo de test con precisión. La propuesta por defecto es:
+  ```python
+  from src.data.temporal_split import load_temporal_popularity
+  pop, prof = load_temporal_popularity()
+  # pop:  item_idx, play_count, unique_user_count, popularity (= P(i)), log_popularity, pop_rank,
+  #       pop_percentile, item_group (head / middle / tail / unseen)
+  # prof: user_idx, n_items, mean_pop, median_pop, mainstreaminess, user_group (niche / middle / mainstream)
+  ```
 
-- una lista Top-10 por usuario, generada en el corte de test;
-- relevantes: sus descubrimientos de test;
-- excluir todo lo escuchado antes del corte (train y val);
-- el historial de %ΔMedian es el de train.
+  Gini de la popularidad 0,684 y el 10% más popular concentra el 52,1% de las escuchas de train (en H1: 0,653
+  y 50,1%). 98 canciones no tienen escuchas en train (`item_group == "unseen"`).
 
-Queda por decidir si los baselines usan también val como historial. Si tu modelo necesita otra cosa, avisa
-antes de implementarla.
+**Protocolo de evaluación ([ADR-007](decisions/ADR-007-protocolo-evaluacion.md), obligatorio para F5.4 y
+F6.3).** Una evaluación ocurre en un corte: `val` para elegir, `test` solo para el resultado final.
+
+| Pieza | Regla |
+|---|---|
+| Parámetros | Solo con train, en los dos cortes |
+| Entrada del usuario | Todo lo escuchado antes del corte: train en `val`; train + val en `test` |
+| Lista | Top-10 sobre el catálogo completo, sin nada escuchado antes del corte |
+| Relevantes | Descubrimientos del tramo |
+| Sesgo | `P(i)` e historial de %ΔMedian solo de train |
+
+```python
+from src.data.loader import load_temporal_dataset
+from src.eval.runner import evaluate
+from src.eval.persist import save_run
+
+d = load_temporal_dataset("val")       # o "test" al final
+m.fit(d)                               # baselines; tu modelo se entrena con train
+m.set_history(d.history_csr)           # lo escuchado antes del corte
+per_user, recs = evaluate(m, d, k=10)  # mismas métricas que H1
+save_run(run_dir, d.eval_user_idx, recs, per_user, config)   # F3.1: guarda listas y configuración
+```
+
+Un modelo secuencial que no herede de `Recommender` puede generar sus listas por su cuenta y puntuarlas con
+`src.eval.persist.score_lists(recs, users, d)`: el resultado es idéntico a `evaluate`. Los baselines ya
+evaluados están en `reports/baselines_temporal.md` y sus listas en `data/processed/runs/temporal/`.
 
 ## 8. Lo que no se hace
 
@@ -152,8 +179,10 @@ antes de implementarla.
 - Filtrar el catálogo por popularidad.
 - Modificar `src/data/` o `config/data.yaml` sin pasar por el track A.
 
-## 9. En construcción (track A)
+## 9. Estado de la capa de datos
 
+Nada pendiente para el Midterm: F1.1–F1.6, F3.1–F3.3 y el protocolo (ADR-007) están listos. Si te falta
+algo, pídelo al track A.
 | Tarea | Qué agrega |
 |---|---|
 | F3.1 | Persistir las listas Top-K y la configuración exacta de evaluación |

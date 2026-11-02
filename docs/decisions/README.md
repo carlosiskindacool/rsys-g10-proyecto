@@ -19,6 +19,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
+| [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -92,6 +93,28 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   futura ni test.
 - **Corrección:** son 98 (no 96) los ítems sin escuchas en train; 96 de ellos aparecen en test. Corregido en
   ADR-006 y F8.7.
+- **ADR-007, protocolo de evaluación:** parámetros, popularidad y perfiles solo con train; la entrada de cada
+  usuario es todo lo escuchado antes del corte (train en `val`, train + val en `test`); relevantes = descubrimientos
+  del tramo. Resuelve la pregunta abierta de la guía. Obligatorio para F5.4 y F6.3.
+- **F3.1–F3.3 baselines bajo el split temporal** (`reports/baselines_temporal.md`, ~10 min):
+
+  | Modelo (corte test) | nDCG@10 | %ΔMedian | H1: nDCG@10 / %ΔMedian |
+  |---|---|---|---|
+  | Random | 0,0009 | −84,6% | 0,0016 / −81,4% |
+  | MostPopular | 0,0206 | +1.322% | 0,0481 / +1.476% |
+  | ItemKNN (k=100) | 0,0795 | +46,5% | 0,4723 / +63,8% |
+  | ItemKNN (k=50) | 0,0775 | +32,4% | 0,4826 / +48,2% |
+
+  El orden de H1 se mantiene (ItemKNN domina a MostPopular en calidad y sesgo), pero el nDCG de ItemKNN cae de
+  0,47 a 0,08: el split aleatorio de H1 inflaba la calidad, como advertía su informe. Nuevo: k=50 ya no gana
+  en calidad (0,0775 vs 0,0795) aunque sesga menos, así que aparece un compromiso calidad–sesgo que en H1 no se
+  veía. Listas Top-K guardadas en `data/processed/runs/temporal/` para las métricas de F4.
+- **F13.1 análisis por largo de historial** (`reports/stratified.md`): en el split temporal, ItemKNN tiene una
+  brecha de nDCG entre grupos de 0,016 sin controlar y de hasta 0,022 dentro de un mismo quintil; el orden de
+  %ΔMedian mainstream > middle > niche se da en 3 de 5 quintiles (4 de 5 en H1). La lectura de RQ2b debe
+  hacerse por quintil y sin interpretar MostPopular por grupo.
+- **F2.3 y F2.4:** `fig6_mainstreaminess` y `fig7_cobertura_temporal` (`src/report/eda_temporal.py`). Queda
+  F2.5: ponerlas en el informe del Midterm.
 - **Guía de la capa de datos:** `docs/data_layer.md` explica a los tracks B y C qué datos usar, cómo armar los
   ejemplos de SASRec y las transiciones de SQN, y qué no hacer. Deja planteado el protocolo de test pendiente
   (antes de F3.3 y F5.4).

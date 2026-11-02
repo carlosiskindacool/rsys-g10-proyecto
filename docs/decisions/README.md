@@ -85,6 +85,13 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   descubrimientos de cada usuario 80/10/10 en orden cronológico. 115.779 usuarios elegibles; train 39.992.803
   pares, val 5.007.170 y test 5.007.170 descubrimientos. Train guarda pares con `play_count` dentro de su
   ventana, mismo esquema que H1. Limitación anotada: el corte es por usuario, no por fecha global.
+- **F1.6 popularidad y perfiles con el train temporal:** mismas definiciones que H1 (`popularity_from_train`,
+  `build_user_profiles`), ahora en `splits/temporal/`. Gini 0,684 y top 10% = 52,1% de las escuchas (H1: 0,653 y
+  50,1%); 5.178 ítems head, 10.707 middle, 40.529 tail y 98 sin escuchas en train; 38.593 usuarios por tercil.
+  **Con esto la fase F1 queda completa:** cualquier modelo puede entrenar y validarse sin usar información
+  futura ni test.
+- **Corrección:** son 98 (no 96) los ítems sin escuchas en train; 96 de ellos aparecen en test. Corregido en
+  ADR-006 y F8.7.
 - **Guía de la capa de datos:** `docs/data_layer.md` explica a los tracks B y C qué datos usar, cómo armar los
   ejemplos de SASRec y las transiciones de SQN, y qué no hacer. Deja planteado el protocolo de test pendiente
   (antes de F3.3 y F5.4).

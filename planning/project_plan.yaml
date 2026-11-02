@@ -247,7 +247,7 @@ phases:
   - id: F1
     issue: 12
     name: "Protocolo experimental temporal y decisiones de secuencia"
-    status: in_progress
+    status: done
     milestone: H2
     track: Data
     team_track: A
@@ -360,7 +360,7 @@ phases:
       - id: F1.6
         issue: 18
         name: "Recalcular popularidad, perfiles y grupos head/mid/tail con train temporal"
-        status: ready
+        status: done
         track: Data
         team_track: A
         owner: eayaach
@@ -502,7 +502,7 @@ phases:
       - id: F3.2
         issue: 27
         name: "Adaptar baselines y loader al split temporal"
-        status: backlog
+        status: ready
         track: Evaluation
         team_track: A
         owner: eayaach
@@ -886,7 +886,7 @@ phases:
       - id: F8.1
         issue: 49
         name: "Interfaz de rewards intercambiables y protocolo de comparación fijo"
-        status: backlog
+        status: ready
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
@@ -995,7 +995,7 @@ phases:
           perfil del usuario. En RL offline solo se aplica a descubrimientos que ocurrieron, por lo que funciona
           como reponderar el aprendizaje hacia la cola larga. Riesgos: amplificar ruido en ítems con
           representaciones pobres y empujar hacia la cola a usuarios mainstream. El soporte se cuenta solo en
-          train; no ayuda con los 96 ítems sin ninguna escucha en train.
+          train; no ayuda con los 98 ítems sin ninguna escucha en train.
         dod:
           - "Test con casos a mano"
           - "Comparada en F8.6 bajo el mismo protocolo que las demás familias"

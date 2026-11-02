@@ -80,3 +80,34 @@ def test_real_sin_fuga_temporal(split):
         got = seg[seg.is_first_listen].sort_values(["user_idx", "ts", "item_idx"])
         assert exp[["user_idx", "item_idx"]].values.tolist() == got[["user_idx", "item_idx"]].values.tolist()
         assert exp.merge(split["train"], on=["user_idx", "item_idx"]).empty
+
+
+# ------------------------------------------------- F1.6: popularidad y perfiles
+@pytest.fixture(scope="module")
+def pop_prof():
+    d = temporal_split_dir(CFG)
+    return pd.read_parquet(d / "item_popularity.parquet"), pd.read_parquet(d / "user_profiles.parquet")
+
+
+@real
+def test_real_popularidad_sale_solo_de_train(split, pop_prof):
+    pop = pop_prof[0].set_index("item_idx")
+    s = split["train"].groupby("item_idx").play_count.sum()
+    assert (pop.play_count.loc[s.index] == s).all()
+    assert int(pop.play_count.sum()) == json.loads(META.read_text())["train_plays"]
+    sin_train = pop.index.difference(s.index)                 # ítems sin escuchas en train
+    assert (pop.loc[sin_train, "popularity"] == 0).all()
+    assert (pop.loc[sin_train, "item_group"] == "unseen").all()
+
+
+@real
+def test_real_perfiles_salen_de_train(split, pop_prof):
+    pop, prof = pop_prof[0].set_index("item_idx").popularity, pop_prof[1].set_index("user_idx")
+    b = split["boundaries"].set_index("user_idx")
+    assert prof.index.sort_values().equals(b.index.sort_values())
+    assert (prof.n_items == b.n_train.loc[prof.index]).all()
+    for u in np.random.default_rng(2).choice(prof.index.to_numpy(), size=50, replace=False):
+        hist = split["train"].loc[split["train"].user_idx == u, "item_idx"]
+        assert prof.loc[u, "median_pop"] == pytest.approx(pop.loc[hist].median())
+    s = prof.user_group.value_counts()
+    assert s.max() - s.min() <= 1

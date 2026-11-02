@@ -11,7 +11,7 @@ Zenodo (md5)
   └─ archivo de eventos: 253M escuchas (usuario, canción, timestamp)
        └─ F1.1  secuencias temporales      data/processed/sequences/        make sequences
             └─ F1.5  split temporal         data/processed/splits/temporal/  make temporal-split
-                 └─ F1.6  popularidad y perfiles con train temporal          (en construcción)
+                 └─ F1.6  popularidad y perfiles con train temporal          (mismo comando)
                       └─ modelos: SASRec (F5), SQN (F6), baselines temporales (F3)
 ```
 
@@ -120,8 +120,18 @@ Una ventana de 50 eventos abarca ~110 días y ~15 ítems nuevos; una de 200, ~28
 - Se rankea el catálogo completo menos lo que el usuario ya escuchó (`exclude_seen`, como en H1).
 - Métricas: nDCG@10, Recall@10, ARP@10 y %ΔMedian (`src/eval/`). Las de exposición (APLT, Coverage, Gini)
   llegan con F4.
-- **Popularidad:** `P(i)` = escuchas de la canción en `train`. Hasta que F1.6 esté listo, no la calcules desde
-  otra fuente.
+- **Popularidad y perfiles (F1.6):** calculados solo con el train temporal, con las mismas definiciones que H1.
+
+  ```python
+  from src.data.temporal_split import load_temporal_popularity
+  pop, prof = load_temporal_popularity()
+  # pop:  item_idx, play_count, unique_user_count, popularity (= P(i)), log_popularity, pop_rank,
+  #       pop_percentile, item_group (head / middle / tail / unseen)
+  # prof: user_idx, n_items, mean_pop, median_pop, mainstreaminess, user_group (niche / middle / mainstream)
+  ```
+
+  Gini de la popularidad 0,684 y el 10% más popular concentra el 52,1% de las escuchas de train (en H1: 0,653
+  y 50,1%). 98 canciones no tienen escuchas en train (`item_group == "unseen"`).
 
 **Pendiente de definir (antes de F3.3 y F5.4).** Para que baselines y SASRec sean comparables, tenemos que
 fijar el protocolo de test con precisión. La propuesta por defecto es:
@@ -146,6 +156,5 @@ antes de implementarla.
 
 | Tarea | Qué agrega |
 |---|---|
-| F1.6 | Popularidad, grupos head/mid/tail y perfiles niche/middle/mainstream calculados con el train temporal |
 | F3.1 | Persistir las listas Top-K y la configuración exacta de evaluación |
 | F3.2 | Un loader del split temporal con la misma API que `load_dataset` de H1 |

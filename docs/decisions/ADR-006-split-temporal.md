@@ -37,9 +37,9 @@ re-escuchas y qué usuarios entran.
 - Los baselines clásicos usan `train.parquet` y se evalúan contra los descubrimientos de `test.parquet`, con
   `exclude_seen` como en H1 (ADR-002).
 - **Ítems sin datos de entrenamiento (cold-start) son casi inexistentes.** Lo que está en el test de un usuario
-  nunca está en su train (son descubrimientos), pero los modelos lo aprenden del train de los demás. Solo 96
-  ítems (0,17% del catálogo) no tienen ninguna escucha en train; aparecen en 1.341 descubrimientos de test
-  (0,027%) y 532 de val (0,011%). Ningún modelo salvo Random puede recomendarlos, y el efecto es despreciable.
+  nunca está en su train (son descubrimientos), pero los modelos lo aprenden del train de los demás. Solo 98
+  ítems (0,17% del catálogo) no tienen ninguna escucha en train; 96 de ellos aparecen en test, en 1.341
+  descubrimientos (0,027%), y 94 en val, en 532 (0,011%). Ningún modelo salvo Random puede recomendarlos, y el efecto es despreciable.
   Los ítems con 20 usuarios o menos en train aparecen en el 2,8% de los descubrimientos de test: son la cola
   larga, donde los modelos saben menos, y de ahí sale la hipótesis F8.7 (recompensa por escasez de datos).
 - **Limitación: el corte es por usuario, no por fecha global.** El train de un usuario puede contener escuchas

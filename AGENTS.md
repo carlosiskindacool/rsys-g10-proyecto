@@ -16,6 +16,8 @@ Music4All-Onion. Pregunta, fases y estado: [`planning/project_plan.yaml`](planni
 5. Si la tarea necesita datos y `data/processed/` no existe, constrúyelos con `make sequences` (descarga,
    tablas globales y secuencias temporales), `make temporal-split` (split temporal) y `make test` (split de H1). `data/` no se versiona. No corras
    `make all` salvo que la tarea sea reproducir H1: regenera los reportes entregados.
+6. Si la tarea implementa o evalúa un modelo, lee [`docs/data_layer.md`](docs/data_layer.md): qué datos usar,
+   cómo armar los ejemplos de entrenamiento y qué no hacer. La capa de datos es del track A; no la modifiques.
 
 ## Regla obligatoria: doble registro del avance
 

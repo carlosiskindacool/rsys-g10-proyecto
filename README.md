@@ -93,6 +93,8 @@ Reglas que sostiene esta capa:
 - `user_idx` e `item_idx` son estables entre seeds (orden por id original).
 - Toda decisión ambigua vive en [config/data.yaml](config/data.yaml), no en el código.
 
+Si vas a implementar un modelo, la guía completa está en [`docs/data_layer.md`](docs/data_layer.md).
+
 ### Secuencias temporales (F1.1)
 
 ```python
@@ -149,6 +151,7 @@ src/eval/                 accuracy, bias, runner
 src/report/               h1_results, h1_draft
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
+docs/data_layer.md        guía de la capa de datos para quien implemente modelos
 docs/decisions/           decisiones del equipo (ADR) y bitácora de ajustes
 docs/literature/          revisiones bibliográficas (p. ej. comparación de encoders)
 planning/                 plan versionado (project_plan.yaml) y plan.py para el doble registro

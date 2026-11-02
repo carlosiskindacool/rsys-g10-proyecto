@@ -85,6 +85,11 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   descubrimientos de cada usuario 80/10/10 en orden cronológico. 115.779 usuarios elegibles; train 39.992.803
   pares, val 5.007.170 y test 5.007.170 descubrimientos. Train guarda pares con `play_count` dentro de su
   ventana, mismo esquema que H1. Limitación anotada: el corte es por usuario, no por fecha global.
+- **Nueva hipótesis F8.7 (#85, Diego): recompensa por escasez de datos del ítem.** Sale del análisis de
+  cold-start del split: los descubrimientos de ítems con pocos usuarios en train (la cola larga) son donde el
+  modelo sabe menos. Como el soporte en train es casi la misma señal que la popularidad (Spearman 0,973), lo
+  distinto es la forma: un bonus absoluto tipo `β / √usuarios`, no relativo al perfil. Se compara con las demás
+  recompensas en F8.6; no entra en los resultados del Midterm, sí en la revisión del plan del informe.
 - **Reparto:** Elias toma el track A completo, para que la capa de datos (split temporal, popularidad, loaders,
   Top-K persistido) quede lista antes de que B y C la usen. El track C tenía poca carga para el Midterm: en vez
   de mover tareas de otros tracks, se le suma **F4.4** (intervalos de confianza y test pareado por usuario,

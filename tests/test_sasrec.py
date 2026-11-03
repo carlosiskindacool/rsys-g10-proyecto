@@ -246,3 +246,21 @@ def test_perdida_no_finita_detiene_la_corrida(tmp_path):
                           step_loss=lambda model, b: model(b["seq"]).sum() * float("nan")).fit(d)
     assert m.history["status"] == "diverged" and not m.history["epochs"]
     assert json.loads((tmp_path / "r" / "config.json").read_text())["status"] == "diverged"
+
+
+# --- F5.4: evaluación completa y curvas ------------------------------------------------------------
+def test_eval_dir_no_pisa_la_carpeta_del_checkpoint():
+    from src.report.sasrec_eval import eval_dir
+    from src.report.sasrec_curves import checkpoint_dir
+    cfg = load_config()
+    assert eval_dir(cfg, "val") != checkpoint_dir(cfg)
+    assert eval_dir(cfg, "test").parts[-3:] == ("temporal", "test", "SASRec")
+
+
+def test_el_checkpoint_versionado_se_recarga_y_coincide_con_su_config():
+    from src.report.sasrec_curves import checkpoint_dir
+    d = load_temporal_dataset("val")
+    ck = checkpoint_dir(load_config())
+    conf = json.loads((ck / "config.json").read_text())
+    m = SASRecRecommender.from_run(ck, store=SequenceStore.load(users=np.arange(5))).fit(d)
+    assert m.window == conf["arch"]["window"] and conf["split_fingerprint"] == d.split_fingerprint

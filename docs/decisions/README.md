@@ -33,6 +33,22 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ### 2026-11-03
 
+**Evaluación completa de SASRec (F5.4)**
+
+- `src/report/sasrec_eval.py` evalúa el checkpoint de F5.3 con los 115.779 usuarios en `val` y `test`
+  (ADR-007) y lo compara con Random, MostPopular e ItemKNN. Resultado oficial (test): nDCG@10 0,1946,
+  Recall@10 0,0943, %ΔMedian +8,6 %, frente a ItemKNN 0,0795 / 0,0506 / +46,5 %. En val: 0,2030 con todos los
+  usuarios (0,2049 con la muestra de 5.000 de F5.3). El checkpoint recargado reproduce exactamente las métricas
+  guardadas. El test se evaluó una sola vez, con la configuración cerrada en F5.3.
+- Carpetas: `runs/temporal/test/SASRec/` (como los baselines) y `runs/temporal/val/SASRec_eval/`; en val
+  `SASRec/` es la carpeta del checkpoint versionado y no se toca.
+- **Pendiente:** la brecha con ItemKNN (0,195 contra 0,080 en test) no se analizó por tramo de historial;
+  conviene hacerlo antes de citarla. `stratified.py` ahora incluye SASRec si existe su evaluación de test, pero
+  `reports/stratified.md` no se regeneró porque falta la salida de H1 en esta máquina (`make all`).
+- `src/report/sasrec_curves.py` genera `fig10` (pérdida por paso) y `fig11` (nDCG@10 de val por época) desde
+  `history.json`. La pérdida baja en escalón al empezar cada época (posible memorización de los 10.000
+  usuarios de entrenamiento; no probado con más usuarios).
+
 **Pesos del SASRec versionados**
 
 - `.gitignore` deja pasar `data/processed/runs/temporal/val/SASRec/{model.pt,config.json,history.json}` (15 MB):

@@ -125,6 +125,13 @@ class SASRec(nn.Module):
         """Puntajes de representaciones `h` (..., d) contra el catálogo completo: (..., n_items)."""
         return h @ self.item_emb.weight[1:].T
 
+    def candidate_scores(self, h, cand):
+        """Puntajes de `h` (B, d) solo contra los ítems `cand` (B, C) en `item_idx`: (B, C).
+
+        Para la variante con softmax muestreado (costo medido en `src/report/sequential_cost.py`).
+        """
+        return torch.einsum("bd,bcd->bc", h, self.item_emb(cand + 1))
+
     def forward(self, seq, exclude=None):
         """Scores de `s_t` contra cada ítem del catálogo. (B, n_items).
 

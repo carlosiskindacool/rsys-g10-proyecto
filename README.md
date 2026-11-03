@@ -152,12 +152,16 @@ SASRec (F5) hereda la misma interfaz y se evalúa sobre el split temporal:
 
 ```python
 from src.data.loader import load_temporal_dataset
-from src.models.sequential import SASRecRecommender, train_config
+from src.models.sequential import SASRecRecommender, SequenceStore, TransitionLoader, sample_users, train_config
 
 d = load_temporal_dataset("val")
 m = SASRecRecommender(train=train_config(d.cfg)).fit(d)    # entrena en val (F5.3); o checkpoint=...
 m.set_history(d.history_csr)
 per_user, recs = evaluate(m, d, k=10)
+
+# F6.1: transiciones (s_t, a_t, s_{t+1}) para SQN: seq, target, exclude, next_seq, next_exclude, done, relistens
+store = SequenceStore.load(d.cfg, users=sample_users(d.cfg))   # usuarios de entrenamiento
+loader = TransitionLoader(store, window=50, batch_size=512)
 ```
 
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train

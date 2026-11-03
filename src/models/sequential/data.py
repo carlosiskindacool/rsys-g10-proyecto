@@ -31,6 +31,21 @@ from .sasrec import PAD
 CUTS = ("val", "test")
 
 
+def sample_users(cfg=None):
+    """`user_idx` de los usuarios de entrenamiento: `sequential.n_users` elegibles al azar (`seed`).
+
+    `n_users: null` usa todos los elegibles. Es independiente de `sample.n_users`, que submuestrea el
+    dataset completo y reconstruye las tablas globales.
+    """
+    cfg = cfg or load_config()
+    seq = cfg["sequential"]
+    *_, bnd = load_temporal_split(cfg)
+    users = np.sort(bnd.user_idx.to_numpy())
+    if seq["n_users"] is None or seq["n_users"] >= len(users):
+        return users
+    return np.sort(np.random.default_rng(seq["seed"]).choice(users, seq["n_users"], replace=False))
+
+
 class SequenceStore:
     def __init__(self, users, items, first, offset, train_end, val_end, n_items):
         self.users, self.items, self.first, self.offset = users, items, first, offset

@@ -31,6 +31,22 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ## Bitácora
 
+### 2026-11-03
+
+**Entrenamiento de SASRec (F5.3)**
+
+- Pérdida: cross-entropy sobre los 56.512 ítems con lo escuchado oculto (`next_item_loss`). Bucle en
+  `src/models/sequential/train.py`, invocado por `SASRecRecommender.fit`; SQN (F6.3) lo reutiliza pasando otro
+  `step_loss`. Optimizador Adam (lr fijo, sin weight decay), máximo 10 épocas, validación cada época con
+  nDCG@10 sobre 5.000 usuarios fijos de val, parada tras 3 validaciones sin mejora, se restaura el mejor modelo.
+- Búsqueda de un factor a la vez con 1.000 usuarios (`reports/sasrec_hparams.md`): todas las configuraciones
+  quedan entre 0,148 y 0,155 de nDCG@10, dentro del ruido de la muestra de val (~2 %); ninguna mejora de forma
+  clara a la base. Se elige batch 512 (0,1550); **W = 50 definitiva** (W=100: −0,2 %, W=200: −1,8 % y 3,5× más caro).
+- Modelo final con 10.000 usuarios (mejor época 8, 97 min en MPS): val nDCG@10 0,2049 y Recall@10 0,1031, frente a
+  0,0902 / 0,0571 de ItemKNN y 0,0213 / 0,0070 de MostPopular sobre los mismos usuarios.
+- Los tiempos de la tabla de búsqueda no son comparables entre filas: variaron 4–21 min para configuraciones de
+  costo similar (causa no investigada).
+
 ### 2026-11-02
 
 **SASRec y dataloader (F5.1, F5.2 parcial)**
@@ -39,8 +55,13 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   de datos (`SequenceStore`, `TrainLoader`). Ver `docs/data_layer.md` §6 para las reglas que implementa.
 - El store guarda cada trayectoria solo hasta `val_end`: no contiene eventos de test por construcción.
 - El adaptador aún no entrena (F5.3): sin `checkpoint` emite un warning y deja pesos aleatorios.
-- Falta de F5.2: configuración de ventana/muestreo en `config/`, costo de cómputo medido y la decisión sobre
-  candidatos.
+- **F5.2 cerrada.** `config/data.yaml` ahora tiene `sequential:` (W provisoria = 50, 10.000 usuarios de
+  entrenamiento, batch 256). Costo medido en CPU con pesos aleatorios (`reports/sasrec_cost.md`): paso de
+  79 ms (W=50) y 356 ms (W=200); época de 0,3 h y 1,3 h con 10k usuarios.
+- **Candidatos: no se usan, medido.** El softmax sobre los 56.512 ítems cabe en memoria (pico < 2 GB) y la salida
+  es 26 % (W=50) y 6 % (W=200) del paso; muestrear 1.000 negativos casi no cambia el tiempo. Vale para el
+  baseline y para SQN. Los tiempos son de CPU: en GPU hay que volver a correr el script (en MPS, 2,3× más
+  rápido, la regla de la muestra habría elegido 20k).
 - `.venv/bin/pip` apunta a Python 3.12 pero `.venv/bin/python` es 3.14; instala con
   `.venv/bin/python -m pip`.
 

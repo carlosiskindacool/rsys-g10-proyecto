@@ -68,6 +68,8 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
 | [reports/sessions.md](reports/sessions.md) | F1.4: huecos entre escuchas y por qué no se usan sesiones |
 | [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |
+| [reports/sasrec_cost.md](reports/sasrec_cost.md) | F5.2: costo de SASRec (`python -m src.report.sequential_cost`), memoria del store y decisión de candidatos |
+| [reports/sasrec_hparams.md](reports/sasrec_hparams.md) | F5.3: búsqueda de hiperparámetros de SASRec en val y comparación con MostPopular / ItemKNN (`python -m src.report.sasrec_hparams`) |
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
 | `reports/figures/` | figuras (`fig1`…`fig9`; `fig6`–`fig9` son del split temporal) |
 
@@ -149,13 +151,12 @@ SASRec (F5) hereda la misma interfaz y se evalúa sobre el split temporal:
 
 ```python
 from src.data.loader import load_temporal_dataset
-from src.models.sequential import SASRecRecommender, SequenceStore, TrainLoader
+from src.models.sequential import SASRecRecommender, train_config
 
 d = load_temporal_dataset("val")
-m = SASRecRecommender(window=50, checkpoint=None).fit(d)   # entrenamiento: F5.3
+m = SASRecRecommender(train=train_config(d.cfg)).fit(d)    # entrena en val (F5.3); o checkpoint=...
 m.set_history(d.history_csr)
 per_user, recs = evaluate(m, d, k=10)
-loader = TrainLoader(m.store, window=50, batch_size=256)   # batches {seq, target, exclude}
 ```
 
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
@@ -169,9 +170,9 @@ config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
-src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader)
+src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader), train (bucle)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

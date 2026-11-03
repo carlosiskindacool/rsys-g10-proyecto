@@ -5,55 +5,87 @@ Top-k. El adaptador traduce entre ambos, de modo que `evaluate()`, `save_run` y 
 sin cambios:
 
     d = load_temporal_dataset("val")
-    m = SASRecRecommender(window=50).fit(d)
+    m = SASRecRecommender(train=train_config(d.cfg)).fit(d)    # entrena (F5.3); sin `train`, pesos aleatorios
     m.set_history(d.history_csr)
     per_user, recs = evaluate(m, d, k=10)
 
+    m = SASRecRecommender.from_run(run_dir).fit(d)             # reconstruye un modelo entrenado
+
 No hace particiones propias: el corte (`d.cut`) y las fronteras de usuario vienen de F1.5, y la entrada
-de cada usuario termina en `train_end` (val) o `val_end` (test), ADR-007.
+de cada usuario termina en `train_end` (val) o `val_end` (test), ADR-007. Los pesos se ajustan solo con
+train y siempre en el corte `val`; en `test` se carga un checkpoint, no se entrena.
 """
+import json
 import warnings
+from pathlib import Path
 
 import numpy as np
 import torch
 
+from ...data.config import load_config
 from ..base import Recommender
 from .data import SequenceStore
 from .sasrec import SASRec
+from .train import CKPT, resolve_device, samples, train_loop
 
 
 class SASRecRecommender(Recommender):
     name = "SASRec"
 
-    def __init__(self, window=50, d=64, heads=2, layers=2, dropout=0.2, seed=0, device="cpu",
-                 checkpoint=None, store=None):
-        self.window, self.seed, self.device = window, seed, device
-        self.arch = dict(d=d, heads=heads, layers=layers, dropout=dropout)
-        self.checkpoint, self.store = checkpoint, store
-        self.model = None
+    def __init__(self, window=None, d=None, heads=None, layers=None, dropout=None, seed=None,
+                 device="cpu", checkpoint=None, store=None, train=None, run_dir=None, step_loss=None,
+                 verbose=False):
+        m = load_config()["sequential"]["model"]
+        self.window = window or load_config()["sequential"]["window"]
+        self.arch = dict(d=d or m["d"], heads=heads or m["heads"], layers=layers or m["layers"],
+                         dropout=m["dropout"] if dropout is None else dropout)
+        if self.arch["d"] % self.arch["heads"]:
+            raise ValueError(f"heads ({self.arch['heads']}) debe dividir a d ({self.arch['d']})")
+        self.seed = train["seed"] if (seed is None and train) else (seed or 0)
+        self.device, self.checkpoint, self.store = device, checkpoint, store
+        self.train, self.run_dir, self.step_loss, self.verbose = train, run_dir, step_loss, verbose
+        self.model, self.history = None, None
 
     @property
     def label(self):
-        return self.model.label if self.model is not None else f"SASRec(W={self.window})"
+        return (f"SASRec(W={self.window}, d={self.arch['d']}, L={self.arch['layers']}, "
+                f"H={self.arch['heads']})")
+
+    @classmethod
+    def from_run(cls, run_dir, **kw):
+        """Modelo reconstruido desde `config.json` + `model.pt` de una corrida guardada."""
+        run_dir = Path(run_dir)
+        a = json.loads((run_dir / "config.json").read_text())["arch"]
+        return cls(window=a["window"], d=a["d"], heads=a["heads"], layers=a["layers"],
+                   dropout=a["dropout"], checkpoint=run_dir / CKPT, **kw)
 
     def fit(self, data):
-        """Prepara el modelo y las trayectorias del corte `data.cut`.
+        """Construye el modelo para el corte `data.cut` y lo deja listo para recomendar.
 
-        El entrenamiento (F5.3) aún no vive aquí: con `checkpoint` se cargan pesos ajustados solo con
-        train (en el corte `test` no se reentrena, ADR-007); sin él el modelo queda con pesos aleatorios.
+        - `checkpoint`: carga pesos ya ajustados solo con train (obligatorio en el corte `test`).
+        - `train` (ver `train_config`): entrena con el bucle de `train.py`, valida cada época sobre una
+          muestra fija de usuarios y se queda con el mejor nDCG@10. Solo en el corte `val`.
+        - ninguno: pesos aleatorios, con un warning.
         """
         super().fit(data)
         self.cut = getattr(data, "cut", None)
         if self.cut is None:
             raise ValueError("SASRecRecommender necesita un Dataset temporal: usa load_temporal_dataset(cut)")
+        if self.train is not None and self.checkpoint is None and self.cut != "val":
+            raise ValueError("los pesos se ajustan en el corte 'val'; en 'test' pasa `checkpoint=` (ADR-007)")
+        self.device = resolve_device(self.device)
         if self.store is None:
-            self.store = SequenceStore.load(data.cfg, users=data.eval_user_idx)
+            training = self.train is not None and self.checkpoint is None
+            users = samples(data.cfg, self.train)[1] if training else data.eval_user_idx
+            self.store = SequenceStore.load(data.cfg, users=users)
         torch.manual_seed(self.seed)
         self.model = SASRec(self.n_items, max_len=self.window, **self.arch).to(self.device)
         if self.checkpoint is not None:
             self.model.load_state_dict(torch.load(self.checkpoint, map_location=self.device, weights_only=True))
+        elif self.train is not None:
+            self.history = train_loop(self, data, self.train, self.step_loss, self.run_dir, self.verbose)
         else:
-            warnings.warn("SASRec sin entrenar: pesos aleatorios (entrenamiento pendiente, F5.3)")
+            warnings.warn("SASRec sin entrenar: pesos aleatorios (pasa `train=` o `checkpoint=`)")
         return self
 
     def save(self, path):

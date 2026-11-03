@@ -151,3 +151,98 @@ def test_adaptador_con_evaluate(cut, sample):
         assert not set(row.tolist()) & set(m._seen(u).tolist())
     per_user, recs2 = evaluate(m, d, k=10)
     assert (recs2 == recs).all() and len(per_user) == len(sample)
+
+
+def test_candidate_scores_coincide_con_el_catalogo_completo(model):
+    seq = pad_windows([[1, 2, 3], [7, 8]], 8)
+    h = model.state(seq)
+    cand = torch.tensor([[5, 0, 299], [10, 11, 12]])
+    assert torch.allclose(model.candidate_scores(h, cand), model.item_scores(h).gather(1, cand), atol=1e-5)
+
+
+def test_sample_users_es_reproducible_y_respeta_la_config():
+    from src.data.config import load_config
+    from src.models.sequential.data import sample_users
+    cfg = load_config()
+    cfg["sequential"] = {**cfg["sequential"], "n_users": 500}
+    a, b = sample_users(cfg), sample_users(cfg)
+    *_, bnd = load_temporal_split()
+    assert len(a) == 500 and (a == b).all() and set(a) <= set(bnd.user_idx)
+    cfg["sequential"]["n_users"] = None
+    assert len(sample_users(cfg)) == len(bnd)
+
+
+# --- F5.3: pérdida, bucle de entrenamiento y checkpoint ----------------------------------------------
+import json
+
+from src.data.config import load_config
+from src.eval.persist import load_run
+from src.models.sequential import next_item_loss, train_config
+
+
+def test_next_item_loss_es_el_softmax_con_ocultos():
+    logits = torch.tensor([[2.0, 1.0, 0.5, -1.0]])
+    exclude = torch.tensor([[False, True, False, False]])
+    got = next_item_loss(logits.masked_fill(exclude, float("-inf")), torch.tensor([2]))
+    want = -torch.log(torch.softmax(torch.tensor([2.0, 0.5, -1.0]), 0)[1])
+    assert torch.allclose(got, want, atol=1e-6)
+
+
+def test_train_config_rechaza_parametros_desconocidos():
+    with pytest.raises(KeyError):
+        train_config(load_config(), learning_rate=1)
+
+
+def test_heads_deben_dividir_d():
+    with pytest.raises(ValueError):
+        SASRecRecommender(d=10, heads=4)
+
+
+@pytest.fixture(scope="module")
+def tiny_run(tmp_path_factory):
+    d = load_temporal_dataset("val")
+    t = train_config(load_config(), n_train_users=30, n_val_users=40, max_epochs=3, patience=5,
+                     batch_size=32, log_every=2, limit=256, lr=3e-3)
+    run = tmp_path_factory.mktemp("runs") / "SASRec_tiny"
+    m = SASRecRecommender(window=W, d=16, layers=1, train=t, run_dir=run).fit(d)
+    return d, t, run, m
+
+
+def test_entrena_y_guarda_el_mejor_checkpoint(tiny_run):
+    d, t, run, m = tiny_run
+    h = m.history
+    assert h["status"] in ("ok", "early_stop") and len(h["epochs"]) == 3 and h["log"]
+    assert all(np.isfinite(e["loss"]) for e in h["log"])
+    for f in ("model.pt", "config.json", "history.json", "topk.parquet", "per_user.parquet"):
+        assert (run / f).exists()
+    conf, per_user = load_run(run)
+    assert conf["cut"] == "val" and conf["split_fingerprint"] == d.split_fingerprint
+    assert conf["arch"]["window"] == W and conf["train"]["lr"] == 3e-3 and conf["checkpoint"] == "model.pt"
+    assert conf["best"]["ndcg"] == max(e["ndcg"] for e in h["epochs"])
+    assert len(per_user) == t["n_val_users"]
+
+
+def test_checkpoint_recargable_reproduce_las_metricas(tiny_run):
+    from src.models.sequential.train import samples, validate
+    d, t, run, m = tiny_run
+    val_u = samples(d.cfg, t)[1]
+    m2 = SASRecRecommender.from_run(run).fit(d)
+    m2.set_history(d.history_csr)
+    *_, a = validate(m, d, val_u)
+    *_, b = validate(m2, d, val_u)
+    assert a["nDCG@10"] == pytest.approx(b["nDCG@10"]) == pytest.approx(json.loads((run / "config.json").read_text())["best"]["ndcg"])
+
+
+def test_entrenar_en_test_esta_prohibido():
+    d = load_temporal_dataset("test")
+    with pytest.raises(ValueError, match="val"):
+        SASRecRecommender(window=W, d=16, layers=1, train=train_config(load_config())).fit(d)
+
+
+def test_perdida_no_finita_detiene_la_corrida(tmp_path):
+    d = load_temporal_dataset("val")
+    t = train_config(load_config(), n_train_users=20, n_val_users=20, max_epochs=2, batch_size=16, limit=64)
+    m = SASRecRecommender(window=W, d=16, layers=1, train=t, run_dir=tmp_path / "r",
+                          step_loss=lambda model, b: model(b["seq"]).sum() * float("nan")).fit(d)
+    assert m.history["status"] == "diverged" and not m.history["epochs"]
+    assert json.loads((tmp_path / "r" / "config.json").read_text())["status"] == "diverged"

@@ -657,7 +657,7 @@ phases:
       - id: F5.2
         issue: 35
         name: "Ventanas de contexto, muestreo de usuarios y candidate generation"
-        status: in_progress
+        status: done
         track: Deep Learning
         team_track: B
         owner: carlosiskindacool
@@ -678,7 +678,7 @@ phases:
       - id: F5.3
         issue: 36
         name: "Entrenamiento next-item e hiperparámetros sobre validation"
-        status: backlog
+        status: done
         track: Experiments
         team_track: B
         owner: carlosiskindacool
@@ -695,7 +695,7 @@ phases:
       - id: F5.4
         issue: 37
         name: "Checkpoints, curvas y evaluación Top-K con la API común"
-        status: backlog
+        status: ready
         track: Evaluation
         team_track: B
         owner: carlosiskindacool
@@ -730,7 +730,7 @@ phases:
       - id: F6.1
         issue: 39
         name: "Transiciones offline (s_t, a_t, r_t, s_{t+1}) y pipeline de batches"
-        status: backlog
+        status: ready
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool

@@ -78,3 +78,41 @@ episodes:
   # sin cortes por sesión. null = sin corte; un número = minutos de inactividad que cortarían una sesión.
   # Fuera de la huella de `sequences`: cambiarlo no reconstruye las secuencias.
   session_gap_minutes: null
+
+sequential:
+  # F5.2/F5.3: ventana, muestras y entrenamiento del modelo secuencial (SASRec y SQN). Costo medido en
+  # reports/sasrec_cost.md; búsqueda en reports/sasrec_hparams.md. El store de evaluación carga solo los
+  # usuarios que se evalúan; la evaluación final (F5.4) usa los 115.779.
+  window: 50        # W definitiva (F5.3, elegida en val), en eventos (ADR-003: trayectorias continuas)
+  n_users: 10000    # usuarios de entrenamiento (muestra al azar de los elegibles); null = todos
+  seed: 42
+  batch_size: 256
+  val_users: 5000   # muestra FIJA de usuarios para validar cada época (la misma para todo modelo, ADR-007)
+  model: {d: 64, heads: 2, layers: 2, dropout: 0.2}   # heads debe dividir a d
+  train:
+    # Pérdida: cross-entropy sobre los 56.512 ítems con lo ya escuchado oculto (ADR-001, ADR-002).
+    optimizer: adam
+    lr: 0.001
+    max_epochs: 10
+    patience: 3        # evaluaciones consecutivas sin mejora de nDCG@10 en val antes de parar
+    eval_every: 1      # épocas entre validaciones
+    log_every: 200     # pasos entre registros de la pérdida
+    device: auto       # auto = cuda, mps o cpu
+  search:
+    # F5.3: una configuración base (la de arriba) y un hiperparámetro a la vez, con muestra pequeña.
+    n_users: 1000
+    max_epochs: 5
+    patience: 2
+    lr: [0.0003, 0.003]
+    d: [32, 128]
+    batch_size: [128, 512]
+    window: [100, 200]
+  selected:
+    # F5.3: configuración elegida con el corte val (reports/sasrec_hparams.md). SQN y F5.4 parten de aquí.
+    window: 50
+    d: 64
+    heads: 2
+    layers: 2
+    dropout: 0.2
+    lr: 0.001
+    batch_size: 512

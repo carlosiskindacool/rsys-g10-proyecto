@@ -33,6 +33,25 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ### 2026-11-04
 
+**SQN: cabezal Q, pérdida TD y paso de entrenamiento (F6.2)**
+
+- `src/models/sqn/`: `SQN` hereda de `SASRec` y agrega `q_head` (lineal `d -> n_items`) sobre el mismo estado
+  latente; arquitectura de `sequential.selected` (`sqn_from_config`). `forward`/`recommend` siguen usando la
+  cabeza supervisada, así que el SQN se evalúa con el mismo adaptador y `evaluate` que el baseline.
+- `td_loss` es una función aparte (Double Q-learning: la red online elige a\* fuera de `next_exclude`, la
+  target lo evalúa; terminales con y = r). `sqn_step_loss` = `next_item_loss` (L_s, sin cambios) + `td_loss`
+  (L_Q) sobre las claves de `TransitionLoader`. La recompensa no se define: el batch debe traer `reward`
+  (F6.3). γ y la frecuencia de sincronización son argumentos de `SQNStep`, sin valor por defecto: se fijan en F6.3.
+- **Decisión: el bucle se reutiliza con un `step_loss` con estado.** `SQNStep(online, gamma, every)` guarda la
+  red target y un contador interno que la copia de la online cada `every` llamadas; cumple la firma
+  `step_loss(model, batch)` que `train_loop` ya acepta (F5.3). Así la lógica del bucle (optimizador, validación,
+  early stopping, checkpoint, divergencia) no se toca ni se duplica, y el estado de la red target vive en un
+  objeto en vez de repartirse por el bucle.
+- **Pendiente para F6.3 (hallado al implementar):** sin cambiar la lógica del bucle, `train_loop` aún construye
+  un `TrainLoader` (sin `next_seq`, `done`, ...) y `SASRecRecommender.fit` construye un `SASRec`. Para entrenar
+  SQN de punta a punta hace falta poder inyectar `TransitionLoader` (con `reward`) y la clase del modelo: dos
+  puntos de extensión de una línea cada uno, que no se hicieron aquí para no tocar el código de F5.3.
+
 **Transiciones offline (F6.1)**
 
 - `TransitionLoader` (`src/models/sequential/data.py`) extiende `TrainLoader`: una transición por descubrimiento

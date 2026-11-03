@@ -167,12 +167,19 @@ loader = TransitionLoader(store, window=50, batch_size=512)
 SQN (F6.2) es SASRec más un cabezal Q; recomienda con la cabeza supervisada y se entrena con L_s + L_Q:
 
 ```python
-from src.models.sqn import SQNStep, sqn_from_config
+from src.models.sqn import SQNRecommender
 
-model = sqn_from_config(d.cfg, n_items)          # arquitectura elegida en F5.3
-step = SQNStep(model, gamma=..., every=...)      # step_loss(model, batch) con red target interna (γ y every: F6.3)
-loss = step(model, batch)                        # batch de TransitionLoader + "reward" (B,)
+m = SQNRecommender(train=train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y target_every: sequential.sqn
 ```
+
+o por línea de comandos (guarda en `data/processed/runs/temporal/val/SQN/`; `--limit 2560 --max-epochs 1` para una
+prueba corta):
+
+```bash
+.venv/bin/python -m src.models.sqn.train
+```
+
+Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija.
 
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
@@ -186,7 +193,7 @@ run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
-src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep)
+src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
 src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
 src/viz/                  estilo común de las figuras

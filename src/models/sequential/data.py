@@ -156,6 +156,44 @@ class SequenceStore:
             self._points = (np.concatenate(rs), np.concatenate(ps))
         return self._points
 
+    def next_positions(self):
+        """Posición del siguiente descubrimiento de train de cada punto de decisión; -1 si es el último.
+
+        Los puntos de decisión salen ordenados por usuario y posición, y son todos los descubrimientos de
+        train salvo el de la posición 0 (sin contexto), que siempre queda antes de cualquier otro. El
+        siguiente de un punto es, entonces, el que lo sigue en su usuario.
+        """
+        rows, pos = self.decision_points()
+        nxt = np.full(len(rows), -1, dtype=np.int32)
+        same = rows[1:] == rows[:-1]
+        nxt[:-1][same] = pos[1:][same]
+        return nxt
+
+    def relistens(self, chunk=5_000):
+        """Re-escuchas posteriores de cada ítem descubierto, contadas SOLO dentro de train (pos < train_end).
+
+        Es el número de veces que el usuario volvió a escuchar la canción después de descubrirla, hasta el
+        final de su tramo de train. Nunca mira val ni test (data_layer.md §6): el store ni los contiene
+        más allá de `val_end`, y aquí además se corta en `train_end`.
+        """
+        if getattr(self, "_relistens", None) is None:
+            rows, pos = self.decision_points()
+            out = np.empty(len(rows), dtype=np.int32)
+            for s in range(0, self.n_users, chunk):
+                lo, hi = s, min(s + chunk, self.n_users)
+                a, b = self.offset[lo], self.offset[hi]
+                n = np.diff(self.offset[lo:hi + 1])
+                epos = np.arange(b - a) - np.repeat(self.offset[lo:hi] - a, n)
+                local = np.repeat(np.arange(hi - lo, dtype=np.int64), n)
+                ok = epos < np.repeat(self.train_end[lo:hi], n)
+                keys, counts = np.unique(local[ok] * self.n_items + self.items[a:b][ok], return_counts=True)
+                i0, i1 = np.searchsorted(rows, [lo, hi])
+                r = rows[i0:i1].astype(np.int64)
+                item = self.items[self.offset[r] + pos[i0:i1]].astype(np.int64)
+                out[i0:i1] = counts[np.searchsorted(keys, (r - lo) * self.n_items + item)] - 1
+            self._relistens = out
+        return self._relistens
+
 
 class TrainLoader:
     """Batches de entrenamiento: `{"seq", "target", "exclude"}` como tensores de torch.
@@ -183,13 +221,53 @@ class TrainLoader:
             order = np.random.default_rng(self.seed + self.epoch).permutation(order)
         if self.limit is not None:
             order = order[:self.limit]
-        st = self.store
         for s in range(0, len(order), self.batch_size):
-            sel = order[s:s + self.batch_size]
-            rows, pos = self.rows[sel].astype(np.int64), self.pos[sel].astype(np.int64)
-            target = st.items[st.offset[rows] + pos].astype(np.int64)
-            yield {
-                "seq": torch.from_numpy(st.windows(rows, pos, self.window)).to(self.device),
-                "target": torch.from_numpy(target).to(self.device),
-                "exclude": torch.from_numpy(st.history_mask(rows, pos)).to(self.device),
-            }
+            yield self._batch(order[s:s + self.batch_size])
+
+    def _tensor(self, a):
+        return torch.from_numpy(a).to(self.device)
+
+    def _batch(self, sel):
+        st = self.store
+        rows, pos = self.rows[sel].astype(np.int64), self.pos[sel].astype(np.int64)
+        return {
+            "seq": self._tensor(st.windows(rows, pos, self.window)),
+            "target": self._tensor(st.items[st.offset[rows] + pos].astype(np.int64)),
+            "exclude": self._tensor(st.history_mask(rows, pos)),
+        }
+
+
+class TransitionLoader(TrainLoader):
+    """F6.1 — Transiciones offline (s_t, a_t, s_{t+1}) para SQN: el `TrainLoader` más el siguiente estado.
+
+    Una transición por descubrimiento de train (ADR-002), con las mismas claves que `TrainLoader`
+    (`seq`, `target`, `exclude`: s_t, a_t y lo oculto en t) y, además:
+
+        next_seq      (B, W)  s_{t+1}: los últimos W eventos antes del SIGUIENTE descubrimiento. Incluye
+                              a_t y las re-escuchas de entremedio; `PAD` a la izquierda
+        next_exclude  (B, N)  todo lo escuchado antes del siguiente descubrimiento (historial completo):
+                              el `max` del objetivo TD se toma solo sobre los ítems fuera de esta máscara
+        done          (B,)    True si es el último descubrimiento de train del usuario (terminal): no hay
+                              siguiente estado, `next_seq` es solo relleno y `next_exclude` es todo False
+        relistens     (B,)    veces que el usuario volvió a escuchar a_t, contadas solo dentro de train;
+                              insumo de la recompensa de relevancia (los valores se fijan en F6.3)
+
+    El estado siguiente no cruza `train_end`: el siguiente descubrimiento es siempre de train.
+    """
+
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self.next_pos = self.store.next_positions()
+        self.rel = self.store.relistens()
+
+    def _batch(self, sel):
+        b = super()._batch(sel)
+        st = self.store
+        rows, nxt = self.rows[sel].astype(np.int64), self.next_pos[sel].astype(np.int64)
+        done = nxt < 0
+        ends = np.where(done, 0, nxt)                  # terminal: ventana y máscara vacías
+        b.update(next_seq=self._tensor(st.windows(rows, ends, self.window)),
+                 next_exclude=self._tensor(st.history_mask(rows, ends)),
+                 done=self._tensor(done),
+                 relistens=self._tensor(self.rel[sel].astype(np.int64)))
+        return b

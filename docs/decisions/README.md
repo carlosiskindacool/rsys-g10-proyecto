@@ -31,6 +31,22 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ## Bitácora
 
+### 2026-11-04
+
+**Transiciones offline (F6.1)**
+
+- `TransitionLoader` (`src/models/sequential/data.py`) extiende `TrainLoader`: una transición por descubrimiento
+  de train, con `seq/target/exclude` iguales y además `next_seq`, `next_exclude`, `done` y `relistens`.
+  `s_{t+1}` es la ventana de los últimos W eventos antes del siguiente descubrimiento (incluye a_t y las
+  re-escuchas de entremedio); el último descubrimiento de train de cada usuario es terminal (`done`, ventana
+  y máscara vacías). `next_exclude` es el historial completo antes del siguiente descubrimiento: el `max` del
+  objetivo TD de F6.2 se toma fuera de esa máscara.
+- La recompensa **no** se define aquí (F6.3 fija los valores). `relistens` entrega el insumo: veces que el
+  usuario volvió a escuchar a_t, contadas solo con eventos de train (`pos < train_end`). Cuenta todas las
+  re-escuchas hasta el final de train, no solo las anteriores al siguiente descubrimiento; F6.3 puede acotarlo.
+- Con los 10.000 usuarios de entrenamiento: 3,49M transiciones, 10.000 terminales; 52 % de los descubrimientos
+  se re-escucha al menos una vez. Armar un batch cuesta ~2× el de `TrainLoader` (15 ms contra 8 ms con batch 512).
+
 ### 2026-11-03
 
 **Evaluación completa de SASRec (F5.4)**

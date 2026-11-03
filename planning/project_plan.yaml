@@ -713,7 +713,7 @@ phases:
   - id: F6
     issue: 38
     name: "SQN estándar sobre el mismo encoder"
-    status: backlog
+    status: in_progress
     milestone: H2
     track: Reinforcement Learning
     team_track: B
@@ -730,7 +730,7 @@ phases:
       - id: F6.1
         issue: 39
         name: "Transiciones offline (s_t, a_t, r_t, s_{t+1}) y pipeline de batches"
-        status: ready
+        status: done
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool

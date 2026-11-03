@@ -624,7 +624,7 @@ phases:
   - id: F5
     issue: 33
     name: "Baseline secuencial Deep Learning"
-    status: backlog
+    status: in_progress
     milestone: H2
     track: Deep Learning
     team_track: B
@@ -641,7 +641,7 @@ phases:
       - id: F5.1
         issue: 34
         name: "Implementar el encoder secuencial elegido en PyTorch"
-        status: ready
+        status: done
         track: Deep Learning
         team_track: B
         owner: carlosiskindacool
@@ -657,7 +657,7 @@ phases:
       - id: F5.2
         issue: 35
         name: "Ventanas de contexto, muestreo de usuarios y candidate generation"
-        status: ready
+        status: in_progress
         track: Deep Learning
         team_track: B
         owner: carlosiskindacool
@@ -745,7 +745,7 @@ phases:
       - id: F6.2
         issue: 40
         name: "Q-head, TD loss con Double Q-learning y tests del target"
-        status: backlog
+        status: ready
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool

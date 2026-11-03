@@ -31,6 +31,19 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ## Bitácora
 
+### 2026-11-02
+
+**SASRec y dataloader (F5.1, F5.2 parcial)**
+
+- `src/models/sequential/`: la red (`SASRec`), el adaptador a `Recommender` (`SASRecRecommender`) y la capa
+  de datos (`SequenceStore`, `TrainLoader`). Ver `docs/data_layer.md` §6 para las reglas que implementa.
+- El store guarda cada trayectoria solo hasta `val_end`: no contiene eventos de test por construcción.
+- El adaptador aún no entrena (F5.3): sin `checkpoint` emite un warning y deja pesos aleatorios.
+- Falta de F5.2: configuración de ventana/muestreo en `config/`, costo de cómputo medido y la decisión sobre
+  candidatos.
+- `.venv/bin/pip` apunta a Python 3.12 pero `.venv/bin/python` es 3.14; instala con
+  `.venv/bin/python -m pip`.
+
 ### 2026-11-01
 
 **Organización**

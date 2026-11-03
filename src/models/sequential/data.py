@@ -31,19 +31,28 @@ from .sasrec import PAD
 CUTS = ("val", "test")
 
 
-def sample_users(cfg=None):
-    """`user_idx` de los usuarios de entrenamiento: `sequential.n_users` elegibles al azar (`seed`).
-
-    `n_users: null` usa todos los elegibles. Es independiente de `sample.n_users`, que submuestrea el
-    dataset completo y reconstruye las tablas globales.
-    """
-    cfg = cfg or load_config()
-    seq = cfg["sequential"]
+def pick_users(cfg, n, seed):
+    """`n` usuarios elegibles al azar (`seed`), ordenados. `n=None` o `n >= elegibles` devuelve todos."""
     *_, bnd = load_temporal_split(cfg)
     users = np.sort(bnd.user_idx.to_numpy())
-    if seq["n_users"] is None or seq["n_users"] >= len(users):
+    if n is None or n >= len(users):
         return users
-    return np.sort(np.random.default_rng(seq["seed"]).choice(users, seq["n_users"], replace=False))
+    return np.sort(np.random.default_rng(seed).choice(users, n, replace=False))
+
+
+def sample_users(cfg=None):
+    """Usuarios de entrenamiento: `sequential.n_users` elegibles al azar. `null` usa todos.
+
+    Es independiente de `sample.n_users`, que submuestrea el dataset completo y reconstruye las tablas.
+    """
+    cfg = cfg or load_config()
+    return pick_users(cfg, cfg["sequential"]["n_users"], cfg["sequential"]["seed"])
+
+
+def sample_val_users(cfg=None, n=None):
+    """Muestra FIJA de usuarios para validar (`sequential.val_users`): la misma para todo modelo (ADR-007)."""
+    cfg = cfg or load_config()
+    return pick_users(cfg, cfg["sequential"]["val_users"] if n is None else n, cfg["sequential"]["seed"] + 1)
 
 
 class SequenceStore:

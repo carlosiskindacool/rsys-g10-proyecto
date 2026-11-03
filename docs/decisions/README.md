@@ -31,6 +31,22 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ## Bitácora
 
+### 2026-11-03
+
+**Entrenamiento de SASRec (F5.3)**
+
+- Pérdida: cross-entropy sobre los 56.512 ítems con lo escuchado oculto (`next_item_loss`). Bucle en
+  `src/models/sequential/train.py`, invocado por `SASRecRecommender.fit`; SQN (F6.3) lo reutiliza pasando otro
+  `step_loss`. Optimizador Adam (lr fijo, sin weight decay), máximo 10 épocas, validación cada época con
+  nDCG@10 sobre 5.000 usuarios fijos de val, parada tras 3 validaciones sin mejora, se restaura el mejor modelo.
+- Búsqueda de un factor a la vez con 1.000 usuarios (`reports/sasrec_hparams.md`): todas las configuraciones
+  quedan entre 0,148 y 0,155 de nDCG@10, dentro del ruido de la muestra de val (~2 %); ninguna mejora de forma
+  clara a la base. Se elige batch 512 (0,1550); **W = 50 definitiva** (W=100: −0,2 %, W=200: −1,8 % y 3,5× más caro).
+- Modelo final con 10.000 usuarios (mejor época 8, 97 min en MPS): val nDCG@10 0,2049 y Recall@10 0,1031, frente a
+  0,0902 / 0,0571 de ItemKNN y 0,0213 / 0,0070 de MostPopular sobre los mismos usuarios.
+- Los tiempos de la tabla de búsqueda no son comparables entre filas: variaron 4–21 min para configuraciones de
+  costo similar (causa no investigada).
+
 ### 2026-11-02
 
 **SASRec y dataloader (F5.1, F5.2 parcial)**

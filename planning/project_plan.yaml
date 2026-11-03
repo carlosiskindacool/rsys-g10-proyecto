@@ -678,7 +678,7 @@ phases:
       - id: F5.3
         issue: 36
         name: "Entrenamiento next-item e hiperparámetros sobre validation"
-        status: ready
+        status: done
         track: Experiments
         team_track: B
         owner: carlosiskindacool
@@ -695,7 +695,7 @@ phases:
       - id: F5.4
         issue: 37
         name: "Checkpoints, curvas y evaluación Top-K con la API común"
-        status: backlog
+        status: ready
         track: Evaluation
         team_track: B
         owner: carlosiskindacool

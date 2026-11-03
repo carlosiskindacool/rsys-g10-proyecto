@@ -695,7 +695,7 @@ phases:
       - id: F5.4
         issue: 37
         name: "Checkpoints, curvas y evaluación Top-K con la API común"
-        status: ready
+        status: done
         track: Evaluation
         team_track: B
         owner: carlosiskindacool

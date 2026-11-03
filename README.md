@@ -70,8 +70,9 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |
 | [reports/sasrec_cost.md](reports/sasrec_cost.md) | F5.2: costo de SASRec (`python -m src.report.sequential_cost`), memoria del store y decisión de candidatos |
 | [reports/sasrec_hparams.md](reports/sasrec_hparams.md) | F5.3: búsqueda de hiperparámetros de SASRec en val y comparación con MostPopular / ItemKNN (`python -m src.report.sasrec_hparams`) |
+| [reports/sasrec_eval.md](reports/sasrec_eval.md) | F5.4: SASRec con los 115.779 usuarios (val y test) frente a los baselines; curvas de entrenamiento (`python -m src.report.sasrec_eval`, figuras con `sasrec_curves`) |
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
-| `reports/figures/` | figuras (`fig1`…`fig9`; `fig6`–`fig9` son del split temporal) |
+| `reports/figures/` | figuras (`fig1`…`fig11`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec) |
 
 Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
 
@@ -172,7 +173,7 @@ src/data/                 download, raw, build, split, loader, audit, sequences,
 src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader), train (bucle)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

@@ -47,7 +47,7 @@ def _sources(cfg):
            {m: h1 / f"eval_k10_{m}.parquet" for m in MODELS})
     tdir = runs_dir(cfg) / "test"
     yield ("Split temporal, corte test", pd.read_parquet(temporal_split_dir(cfg) / "user_profiles.parquet"),
-           {m: tdir / m / "per_user.parquet" for m in MODELS})
+           {m: tdir / m / "per_user.parquet" for m in (*MODELS, "SASRec")})
 
 
 def run(cfg=None):
@@ -64,6 +64,7 @@ def run(cfg=None):
       "historial). Que el desplazamiento sea mayor para niche que para mainstream es una consecuencia de la "
       "definición, no un hallazgo sobre el modelo.\n")
     for title, prof, files in _sources(cfg):
+        files = {m: f for m, f in files.items() if m in MODELS or f.exists()}   # SASRec solo si ya se evaluó
         if not all(f.exists() for f in files.values()):
             w(f"## {title}\n\n_Sin evaluaciones disponibles: correr primero la evaluación correspondiente._\n")
             continue
@@ -71,7 +72,7 @@ def run(cfg=None):
         lens = prof.groupby("user_group").n_items.median().reindex(GROUPS)
         w("Ítems distintos en train (mediana) por grupo: " +
           ", ".join(f"{g} {v:,.0f}" for g, v in lens.items()) + ".\n")
-        for m in MODELS:
+        for m in files:
             df = stratify(pd.read_parquet(files[m]), prof)
             ndcg, dmed = group_tables(df)
             gap_raw = df.groupby("user_group").ndcg.mean().reindex(GROUPS)

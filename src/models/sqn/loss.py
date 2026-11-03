@@ -42,7 +42,12 @@ def sqn_step_loss(model, target, batch, gamma):
     scores, q = model.heads(batch["seq"], batch["exclude"])
     l_s = next_item_loss(scores, batch["target"])
     with torch.no_grad():
-        q_next_online = model.q_values(batch["next_seq"])
+        was = model.training
+        model.eval()                                  # a* sin dropout (y MPS no admite dropout en SDPA sin grad)
+        try:
+            q_next_online = model.q_values(batch["next_seq"])
+        finally:
+            model.train(was)
         q_next_target = target.q_values(batch["next_seq"])
     l_q = td_loss(q, batch["target"], batch["reward"], q_next_online, q_next_target,
                   batch["done"], gamma, batch["next_exclude"])

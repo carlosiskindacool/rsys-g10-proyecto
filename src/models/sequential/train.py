@@ -90,7 +90,9 @@ def run_config(rec, data, tcfg):
             "params_fit_on": "train", "split_fingerprint": data.split_fingerprint, "protocol": "ADR-007",
             "users": int(len(val_u)), "users_md5": _md5(val_u),
             "arch": {"n_items": int(len(data.items)), "window": rec.window, **rec.arch},
-            "train": {**tcfg, "train_users_md5": _md5(train_u), "loss": "next_item_cross_entropy"},
+            "train": {**tcfg, "train_users_md5": _md5(train_u),
+                      "loss": getattr(rec, "loss_name", "next_item_cross_entropy"),
+                      **getattr(rec, "train_extra", {})},
             "checkpoint": CKPT}
 
 
@@ -107,10 +109,12 @@ def validate(rec, data, users):
     return per_user, recs, aggregate(per_user, K)
 
 
-def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True):
+def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, loader_cls=TrainLoader):
     """Entrena `rec.model` con los puntos de decisión de train y devuelve el historial.
 
     Requiere `rec.store` con los usuarios de validación y el corte `val` (ADR-007: el test no se mira).
+    `loader_cls(store, window, batch_size, seed=, limit=, device=)` arma los batches; SQN pasa uno que
+    agrega las claves de la transición (F6.2/F6.3). Por defecto, `TrainLoader`.
     """
     if data.cut != "val":
         raise ValueError("el entrenamiento se valida y se elige en el corte 'val' (ADR-007)")
@@ -120,8 +124,8 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True):
     config = run_config(rec, data, tcfg)
     torch.manual_seed(tcfg["seed"])
     np.random.seed(tcfg["seed"])
-    loader = TrainLoader(SequenceStore.load(cfg, users=train_u), rec.window, tcfg["batch_size"],
-                         seed=tcfg["seed"], limit=tcfg["limit"], device=rec.device)
+    loader = loader_cls(SequenceStore.load(cfg, users=train_u), rec.window, tcfg["batch_size"],
+                        seed=tcfg["seed"], limit=tcfg["limit"], device=rec.device)
     opt = torch.optim.Adam(model.parameters(), lr=tcfg["lr"])
     hist = {"status": "ok", "log": [], "epochs": [], "best_epoch": None}
     best, best_state, bad, t0 = -1.0, None, 0, time.time()

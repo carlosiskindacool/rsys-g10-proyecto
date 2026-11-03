@@ -24,13 +24,20 @@ import torch
 
 from ...data.config import load_config
 from ..base import Recommender
-from .data import SequenceStore
+from .data import SequenceStore, TrainLoader
 from .sasrec import SASRec
 from .train import CKPT, resolve_device, samples, train_loop
 
 
 class SASRecRecommender(Recommender):
     name = "SASRec"
+    model_cls = SASRec                         # SQN lo reemplaza (mismos argumentos de construcción)
+    loss_name = "next_item_cross_entropy"
+    train_extra = {}                           # parámetros propios de la pérdida, para config.json
+
+    def training_setup(self):
+        """(step_loss, loader_cls) de `train_loop`; se llama con `self.model` ya construido."""
+        return self.step_loss, TrainLoader
 
     def __init__(self, window=None, d=None, heads=None, layers=None, dropout=None, seed=None,
                  device="cpu", checkpoint=None, store=None, train=None, run_dir=None, step_loss=None,
@@ -79,11 +86,12 @@ class SASRecRecommender(Recommender):
             users = samples(data.cfg, self.train)[1] if training else data.eval_user_idx
             self.store = SequenceStore.load(data.cfg, users=users)
         torch.manual_seed(self.seed)
-        self.model = SASRec(self.n_items, max_len=self.window, **self.arch).to(self.device)
+        self.model = self.model_cls(self.n_items, max_len=self.window, **self.arch).to(self.device)
         if self.checkpoint is not None:
             self.model.load_state_dict(torch.load(self.checkpoint, map_location=self.device, weights_only=True))
         elif self.train is not None:
-            self.history = train_loop(self, data, self.train, self.step_loss, self.run_dir, self.verbose)
+            step_loss, loader_cls = self.training_setup()
+            self.history = train_loop(self, data, self.train, step_loss, self.run_dir, self.verbose, loader_cls)
         else:
             warnings.warn("SASRec sin entrenar: pesos aleatorios (pasa `train=` o `checkpoint=`)")
         return self

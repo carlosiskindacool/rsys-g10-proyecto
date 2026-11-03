@@ -776,7 +776,7 @@ phases:
       - id: F6.3
         issue: 42
         name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"
-        status: backlog
+        status: in_progress
         track: Experiments
         team_track: B
         owner: carlosiskindacool

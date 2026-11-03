@@ -157,3 +157,36 @@ def test_real_paso_con_transition_loader():
     assert torch.isfinite(loss)
     loss.backward()
     assert m.q_head.weight.grad.abs().sum() > 0
+
+
+# --- recompensa provisoria y conexión con el bucle de F5.3 ------------------------------------------
+def test_recompensa_provisoria():
+    from src.models.sqn import reward_from_relistens
+    r = reward_from_relistens(torch.tensor([0, 1, 7]), 1.0, 5.0)
+    assert r.tolist() == [1.0, 5.0, 5.0]
+
+
+def test_loss_en_modo_train_no_usa_dropout_en_el_siguiente_estado():
+    """El argmax del estado siguiente se calcula sin dropout y deja el modelo en el modo en que estaba."""
+    m = SQN(N, max_len=W, d=D, heads=2, layers=1, dropout=0.5).train()
+    b = toy_batch()
+    t = copy.deepcopy(m).eval()
+    a = sqn_step_loss(m, t, b, 0.5)
+    assert m.training and torch.isfinite(a)
+
+
+def test_sqn_recommender_entrena_unos_pasos_con_el_bucle_de_f5_3(tmp_path):
+    import json
+    from src.data.loader import load_temporal_dataset
+    from src.models.sequential.train import train_config
+    from src.models.sqn import RewardLoader, SQNRecommender
+    d = load_temporal_dataset("val")
+    t = train_config(d.cfg, n_train_users=30, n_val_users=60, limit=96, batch_size=32, max_epochs=1)
+    rec = SQNRecommender(train=t, run_dir=tmp_path, gamma=0.5, target_every=2).fit(d)
+    assert isinstance(rec.model, SQN) and rec.history["status"] == "ok" and len(rec.history["log"]) == 0
+    cfg = json.loads((tmp_path / "config.json").read_text())
+    assert cfg["model"] == "SQN" and cfg["train"]["gamma"] == 0.5 and cfg["train"]["target_every"] == 2
+    assert cfg["train"]["reward"] == d.cfg["sequential"]["sqn"]["reward"]
+    again = SQNRecommender.from_run(tmp_path).fit(d)           # el checkpoint con q_head se recarga
+    assert torch.equal(again.model.q_head.weight, rec.model.q_head.weight)
+    assert isinstance(next(iter(RewardLoader(rec.store, 6, 4)))["reward"], torch.Tensor)

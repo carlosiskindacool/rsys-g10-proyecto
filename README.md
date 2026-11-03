@@ -164,6 +164,16 @@ store = SequenceStore.load(d.cfg, users=sample_users(d.cfg))   # usuarios de ent
 loader = TransitionLoader(store, window=50, batch_size=512)
 ```
 
+SQN (F6.2) es SASRec más un cabezal Q; recomienda con la cabeza supervisada y se entrena con L_s + L_Q:
+
+```python
+from src.models.sqn import SQNStep, sqn_from_config
+
+model = sqn_from_config(d.cfg, n_items)          # arquitectura elegida en F5.3
+step = SQNStep(model, gamma=..., every=...)      # step_loss(model, batch) con red target interna (γ y every: F6.3)
+loss = step(model, batch)                        # batch de TransitionLoader + "reward" (B,)
+```
+
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
 - Sesgo: **%ΔMedian** (principal) y **ARP@10** (secundaria). Definiciones en `src/eval/bias.py`.
@@ -175,7 +185,8 @@ config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
-src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader), train (bucle)
+src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
+src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
 src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
 src/viz/                  estilo común de las figuras

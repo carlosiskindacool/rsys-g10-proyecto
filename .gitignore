@@ -1,6 +1,19 @@
 .venv/
 data/raw/
-data/processed/
+data/processed/*
+# excepción: checkpoint del SASRec final (F5.3), 15 MB. Cada nivel se reabre porque git no entra a
+# directorios ignorados; el resto de data/processed/ (incluidas las otras corridas) sigue sin versionarse.
+!data/processed/runs/
+data/processed/runs/*
+!data/processed/runs/temporal/
+data/processed/runs/temporal/*
+!data/processed/runs/temporal/val/
+data/processed/runs/temporal/val/*
+!data/processed/runs/temporal/val/SASRec/
+data/processed/runs/temporal/val/SASRec/*
+!data/processed/runs/temporal/val/SASRec/model.pt
+!data/processed/runs/temporal/val/SASRec/config.json
+!data/processed/runs/temporal/val/SASRec/history.json
 __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/

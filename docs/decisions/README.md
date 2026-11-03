@@ -33,6 +33,13 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ### 2026-11-03
 
+**Pesos del SASRec versionados**
+
+- `.gitignore` deja pasar `data/processed/runs/temporal/val/SASRec/{model.pt,config.json,history.json}` (15 MB):
+  el checkpoint del SASRec final de F5.3, para que F5.4 y SQN partan de los mismos pesos sin reentrenar (97 min).
+  El resto de `data/processed/` (incluidas las otras corridas de la búsqueda y las listas Top-K) sigue sin
+  versionarse. Si el modelo se reentrena, el checkpoint cambia y hay que subirlo de nuevo en el PR que lo cambie.
+
 **Entrenamiento de SASRec (F5.3)**
 
 - Pérdida: cross-entropy sobre los 56.512 ítems con lo escuchado oculto (`next_item_loss`). Bucle en

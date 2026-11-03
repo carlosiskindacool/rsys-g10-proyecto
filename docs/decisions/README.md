@@ -39,8 +39,13 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   de datos (`SequenceStore`, `TrainLoader`). Ver `docs/data_layer.md` §6 para las reglas que implementa.
 - El store guarda cada trayectoria solo hasta `val_end`: no contiene eventos de test por construcción.
 - El adaptador aún no entrena (F5.3): sin `checkpoint` emite un warning y deja pesos aleatorios.
-- Falta de F5.2: configuración de ventana/muestreo en `config/`, costo de cómputo medido y la decisión sobre
-  candidatos.
+- **F5.2 cerrada.** `config/data.yaml` ahora tiene `sequential:` (W provisoria = 50, 10.000 usuarios de
+  entrenamiento, batch 256). Costo medido en CPU con pesos aleatorios (`reports/sasrec_cost.md`): paso de
+  79 ms (W=50) y 356 ms (W=200); época de 0,3 h y 1,3 h con 10k usuarios.
+- **Candidatos: no se usan, medido.** El softmax sobre los 56.512 ítems cabe en memoria (pico < 2 GB) y la salida
+  es 26 % (W=50) y 6 % (W=200) del paso; muestrear 1.000 negativos casi no cambia el tiempo. Vale para el
+  baseline y para SQN. Los tiempos son de CPU: en GPU hay que volver a correr el script (en MPS, 2,3× más
+  rápido, la regla de la muestra habría elegido 20k).
 - `.venv/bin/pip` apunta a Python 3.12 pero `.venv/bin/python` es 3.14; instala con
   `.venv/bin/python -m pip`.
 

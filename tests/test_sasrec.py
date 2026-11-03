@@ -151,3 +151,22 @@ def test_adaptador_con_evaluate(cut, sample):
         assert not set(row.tolist()) & set(m._seen(u).tolist())
     per_user, recs2 = evaluate(m, d, k=10)
     assert (recs2 == recs).all() and len(per_user) == len(sample)
+
+
+def test_candidate_scores_coincide_con_el_catalogo_completo(model):
+    seq = pad_windows([[1, 2, 3], [7, 8]], 8)
+    h = model.state(seq)
+    cand = torch.tensor([[5, 0, 299], [10, 11, 12]])
+    assert torch.allclose(model.candidate_scores(h, cand), model.item_scores(h).gather(1, cand), atol=1e-5)
+
+
+def test_sample_users_es_reproducible_y_respeta_la_config():
+    from src.data.config import load_config
+    from src.models.sequential.data import sample_users
+    cfg = load_config()
+    cfg["sequential"] = {**cfg["sequential"], "n_users": 500}
+    a, b = sample_users(cfg), sample_users(cfg)
+    *_, bnd = load_temporal_split()
+    assert len(a) == 500 and (a == b).all() and set(a) <= set(bnd.user_idx)
+    cfg["sequential"]["n_users"] = None
+    assert len(sample_users(cfg)) == len(bnd)

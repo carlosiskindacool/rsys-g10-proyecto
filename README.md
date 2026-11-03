@@ -68,6 +68,7 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
 | [reports/sessions.md](reports/sessions.md) | F1.4: huecos entre escuchas y por qué no se usan sesiones |
 | [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |
+| [reports/sasrec_cost.md](reports/sasrec_cost.md) | F5.2: costo de SASRec (`python -m src.report.sequential_cost`), memoria del store y decisión de candidatos |
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
 | `reports/figures/` | figuras (`fig1`…`fig9`; `fig6`–`fig9` son del split temporal) |
 
@@ -171,7 +172,7 @@ src/data/                 download, raw, build, split, loader, audit, sequences,
 src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

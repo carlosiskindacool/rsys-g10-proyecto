@@ -78,3 +78,12 @@ episodes:
   # sin cortes por sesión. null = sin corte; un número = minutos de inactividad que cortarían una sesión.
   # Fuera de la huella de `sequences`: cambiarlo no reconstruye las secuencias.
   session_gap_minutes: null
+
+sequential:
+  # F5.2: ventana y muestra de usuarios del modelo secuencial (SASRec y SQN). Costo medido en
+  # reports/sasrec_cost.md (`python -m src.report.sequential_cost`). La ventana final se fija en F5.3
+  # sobre validation; el store de evaluación siempre carga todos los usuarios elegibles.
+  window: 50        # W provisoria, en eventos (ADR-003: trayectorias continuas)
+  n_users: 10000    # usuarios de entrenamiento (muestra al azar de los elegibles); null = todos
+  seed: 42
+  batch_size: 256

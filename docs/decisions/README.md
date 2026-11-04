@@ -33,6 +33,23 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ### 2026-11-04
 
+**Búsqueda de recompensa, γ y target_every lista (F6.3 parcial; aún no ejecutada)**
+
+- `python -m src.report.sqn_hparams` (→ `reports/sqn_hparams.md`): un valor a la vez respecto de los provisorios
+  (re-escucha {2, **5**, 10}, γ {**0,5**, 0,9}, `target_every` {200, **1000**, 3000}), arquitectura/lr/batch de F5.3,
+  `sequential.sqn.search` en `config/data.yaml` (1.000 usuarios, 5 épocas, ~1 h en total), reanudable. Incluye SASRec
+  con el mismo protocolo como referencia. No edita la configuración: quien la corre fija los valores en un PR.
+- **Regla de elección (decidida antes de ver resultados): estabilidad y diferencias claras, no décimas de nDCG.** Con
+  1.000 usuarios y una semilla las diferencias son pequeñas (en F5.3 las 11 configuraciones quedaron dentro de ~2 % de
+  ruido). (1) Se descarta toda configuración que diverja o cuyo Q (de la acción tomada o el máximo del siguiente estado)
+  supere `q_bound_tol` (1,5) × recompensa_max / (1 − γ), la cota teórica de Q. (2) Entre las estables, un valor distinto
+  del de partida solo se adopta si mejora el nDCG@10 de val en más de `min_rel_diff` (5 %); si no, se conserva.
+- **Hallazgo previo a la búsqueda:** con los pesos provisorios ya versionados (`SQN/model.pt`), Q ya supera la cota:
+  sobre transiciones de train, Q(s,a) medio 10,7 y máximo 18,7; Q(s') máximo 23,1, contra una cota de 10 (γ = 0,5,
+  recompensa máxima 5). Con la regla de arriba esa corrida contaría como **inestable** (sobreestimación del máximo
+  sobre 56.512 acciones). No hay divergencia de la pérdida, pero la condición «sin escalas anómalas» de F6.3 hoy no se
+  cumple con esos valores. La búsqueda debe decir si otra recompensa, γ o `target_every` lo corrige; F6.4 dará las curvas.
+
 **Entrenamiento de SQN conectado (F6.3 parcial, valores PROVISORIOS)**
 
 Para que otra persona pueda entrenar SQN mientras F6.4 (instrumentación) está en curso. F6.3 sigue

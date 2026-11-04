@@ -164,6 +164,23 @@ store = SequenceStore.load(d.cfg, users=sample_users(d.cfg))   # usuarios de ent
 loader = TransitionLoader(store, window=50, batch_size=512)
 ```
 
+SQN (F6.2) es SASRec más un cabezal Q; recomienda con la cabeza supervisada y se entrena con L_s + L_Q:
+
+```python
+from src.models.sqn import SQNRecommender
+
+m = SQNRecommender(train=train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y target_every: sequential.sqn
+```
+
+o por línea de comandos (guarda en `data/processed/runs/temporal/val/SQN/`; `--limit 2560 --max-epochs 1` para una
+prueba corta):
+
+```bash
+.venv/bin/python -m src.models.sqn.train
+```
+
+Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija.
+
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
 - Sesgo: **%ΔMedian** (principal) y **ARP@10** (secundaria). Definiciones en `src/eval/bias.py`.
@@ -175,7 +192,8 @@ config/data.yaml          decisiones ambiguas, centralizadas
 run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
-src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader), train (bucle)
+src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
+src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
 src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
 src/viz/                  estilo común de las figuras

@@ -33,6 +33,55 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
 
 ### 2026-11-04
 
+**Entrenamiento de SQN conectado (F6.3 parcial, valores PROVISORIOS)**
+
+Para que otra persona pueda entrenar SQN mientras F6.4 (instrumentación) está en curso. F6.3 sigue
+`in_progress`: los valores de abajo no son los definitivos y la comparación con SASRec no está hecha.
+
+- **Conexión (cambio mínimo en F5.3, comportamiento por defecto idéntico):** `train_loop` recibe `loader_cls`
+  (por defecto `TrainLoader`) y `SASRecRecommender` expone `model_cls`, `loss_name`, `train_extra` y
+  `training_setup()`. `SQNRecommender` (`src/models/sqn/recommender.py`) los sobrescribe: modelo `SQN`,
+  `RewardLoader` y `SQNStep`. Resuelve el pendiente anotado en F6.2. Comando: `python -m src.models.sqn.train`
+  (guarda en `runs/temporal/val/SQN/`; `--limit`/`--max-epochs` para pruebas cortas).
+- **Recompensa (`sequential.sqn.reward`):** `discover = 1` si el ítem se descubrió y no volvió a escucharse
+  dentro de train, `relisten = 5` si sí (ADR-002; análogo a click 1 / compra 5 de Xin et al. 2020). Se calcula
+  desde `relistens` sin peso extra en L_Q. Limitación: `relistens` cuenta todas las re-escuchas hasta el final de
+  train, no solo las previas al siguiente descubrimiento.
+- **γ = 0,5** (pedido). Con estas recompensas Q ≤ 5/(1-γ) = 10, y la red target se evalúa en `eval()`.
+- **`target_every = 1000`.** Prueba corta, solo para descartar inestabilidad (1.000 usuarios, 3 épocas de 600
+  pasos, una semilla): `every` 50 / 200 / 1000 no divergieron y dieron val nDCG@10 0,048 / 0,056 / 0,083. Es
+  evidencia débil (corrida corta, dominada por el aprendizaje inicial de L_s, sin Q ni L_Q por separado, que
+  llegan con F6.4); se elige 1000 por ser el más estable en principio (objetivo más quieto) y el mejor aquí.
+  F6.3 debe revisarlo con la instrumentación de F6.4.
+- **Corrida con valores provisorios y pesos versionados:** `python -m src.models.sqn.train` (10.000 usuarios,
+  10 épocas, 164 min, sin divergencia). Mejor época 9: val nDCG@10 0,1910 y Recall@10 0,0941, contra 0,2049 y
+  0,1031 de SASRec (mismos 5.000 usuarios de val). Pesos en `data/processed/runs/temporal/val/SQN/`
+  (`model.pt`, `config.json`, `history.json`; excepción en `.gitignore`). **No son definitivos:** para cerrar F6.3
+  faltan F6.4 (escala de Q, L_s y L_Q por separado), una búsqueda en val de recompensa y γ, y la tabla
+  Sequential vs SQN.
+- **Bug encontrado al conectar:** MPS no admite dropout en `scaled_dot_product_attention` sin gradiente, y el
+  argmax online del estado siguiente se calculaba en modo `train`. Ahora se calcula en `eval()` (sin dropout),
+  lo que además quita ruido a la elección de a\*. En CPU no se veía.
+
+**SQN: cabezal Q, pérdida TD y paso de entrenamiento (F6.2)**
+
+- `src/models/sqn/`: `SQN` hereda de `SASRec` y agrega `q_head` (lineal `d -> n_items`) sobre el mismo estado
+  latente; arquitectura de `sequential.selected` (`sqn_from_config`). `forward`/`recommend` siguen usando la
+  cabeza supervisada, así que el SQN se evalúa con el mismo adaptador y `evaluate` que el baseline.
+- `td_loss` es una función aparte (Double Q-learning: la red online elige a\* fuera de `next_exclude`, la
+  target lo evalúa; terminales con y = r). `sqn_step_loss` = `next_item_loss` (L_s, sin cambios) + `td_loss`
+  (L_Q) sobre las claves de `TransitionLoader`. La recompensa no se define: el batch debe traer `reward`
+  (F6.3). γ y la frecuencia de sincronización son argumentos de `SQNStep`, sin valor por defecto: se fijan en F6.3.
+- **Decisión: el bucle se reutiliza con un `step_loss` con estado.** `SQNStep(online, gamma, every)` guarda la
+  red target y un contador interno que la copia de la online cada `every` llamadas; cumple la firma
+  `step_loss(model, batch)` que `train_loop` ya acepta (F5.3). Así la lógica del bucle (optimizador, validación,
+  early stopping, checkpoint, divergencia) no se toca ni se duplica, y el estado de la red target vive en un
+  objeto en vez de repartirse por el bucle.
+- **Pendiente (resuelto en la entrada siguiente):** sin cambiar la lógica del bucle, `train_loop` aún construye
+  un `TrainLoader` (sin `next_seq`, `done`, ...) y `SASRecRecommender.fit` construye un `SASRec`. Para entrenar
+  SQN de punta a punta hace falta poder inyectar `TransitionLoader` (con `reward`) y la clase del modelo: dos
+  puntos de extensión de una línea cada uno, que no se hicieron aquí para no tocar el código de F5.3.
+
 **Transiciones offline (F6.1)**
 
 - `TransitionLoader` (`src/models/sequential/data.py`) extiende `TrainLoader`: una transición por descubrimiento

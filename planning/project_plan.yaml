@@ -745,7 +745,7 @@ phases:
       - id: F6.2
         issue: 40
         name: "Q-head, TD loss con Double Q-learning y tests del target"
-        status: ready
+        status: done
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool
@@ -761,7 +761,7 @@ phases:
       - id: F6.4
         issue: 41
         name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
-        status: backlog
+        status: ready
         track: Experiments
         team_track: C
         owner: dgolzm
@@ -776,7 +776,7 @@ phases:
       - id: F6.3
         issue: 42
         name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"
-        status: backlog
+        status: in_progress
         track: Experiments
         team_track: B
         owner: carlosiskindacool

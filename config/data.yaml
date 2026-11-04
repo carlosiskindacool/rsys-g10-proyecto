@@ -116,3 +116,11 @@ sequential:
     dropout: 0.2
     lr: 0.001
     batch_size: 512
+  sqn:
+    # F6.2/F6.3 (PROVISORIO: valores de partida para poder entrenar; F6.3 los fija con evidencia en val).
+    # Recompensa tipo Xin et al. (2020) -- click 1, compra 5 --, adaptada a ADR-002: descubrir un ítem
+    # vale `discover`; si además el usuario lo vuelve a escuchar dentro de train, vale `relisten`.
+    # Con gamma 0,5 y estas recompensas, Q <= relisten / (1 - gamma) = 10: escala acotada y comparable con L_s.
+    gamma: 0.5
+    reward: {discover: 1.0, relisten: 5.0}
+    target_every: 1000  # pasos entre copias online -> target (~7 por época con 10.000 usuarios); ver bitácora 2026-11-04

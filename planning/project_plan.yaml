@@ -624,7 +624,7 @@ phases:
   - id: F5
     issue: 33
     name: "Baseline secuencial Deep Learning"
-    status: in_progress
+    status: done
     milestone: H2
     track: Deep Learning
     team_track: B

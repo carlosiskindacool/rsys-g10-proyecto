@@ -109,12 +109,14 @@ def validate(rec, data, users):
     return per_user, recs, aggregate(per_user, K)
 
 
-def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, loader_cls=TrainLoader):
+def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, loader_cls=TrainLoader, monitor=None):
     """Entrena `rec.model` con los puntos de decisión de train y devuelve el historial.
 
     Requiere `rec.store` con los usuarios de validación y el corte `val` (ADR-007: el test no se mira).
     `loader_cls(store, window, batch_size, seed=, limit=, device=)` arma los batches; SQN pasa uno que
     agrega las claves de la transición (F6.2/F6.3). Por defecto, `TrainLoader`.
+    `monitor` (opcional, F6.4: `src/models/sqn/monitor.py`) recibe `before_backward` y `after_backward` en cada
+    paso y su `result()` se guarda en `history.json -> monitor`. Sin monitor el bucle es idéntico al de F5.3.
     """
     if data.cut != "val":
         raise ValueError("el entrenamiento se valida y se elige en el corte 'val' (ADR-007)")
@@ -143,7 +145,11 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
                 hist["status"] = "diverged"
                 hist["diverged_at"] = {"epoch": epoch, "step": step}
                 break
+            if monitor is not None:
+                monitor.before_backward(model, step_loss, epoch, step)
             loss.backward()
+            if monitor is not None:
+                monitor.after_backward(model, step_loss, epoch, step)
             opt.step()
             run, n = run + loss.item(), n + 1
             if step % tcfg["log_every"] == 0:
@@ -175,6 +181,8 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
                 hist["status"] = "early_stop"
                 break
     hist["seconds"] = time.time() - t0
+    if monitor is not None:
+        hist["monitor"] = monitor.result()
     if best_state is not None:
         model.load_state_dict(best_state)
         per_user, recs, m = validate(rec, data, val_u)

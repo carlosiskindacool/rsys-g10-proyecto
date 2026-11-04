@@ -124,3 +124,27 @@ sequential:
     gamma: 0.5
     reward: {discover: 1.0, relisten: 5.0}
     target_every: 1000  # pasos entre copias online -> target (~7 por época con 10.000 usuarios); ver bitácora 2026-11-04
+    monitor:
+      # F6.4: instrumentación de estabilidad por paso (src/models/sqn/monitor.py). No cambia el entrenamiento:
+      # registra Q, error TD, L_s y L_Q por separado y normas de gradiente en history.json -> monitor.
+      enabled: true
+      every: 25         # pasos que promedia cada registro
+      probe_every: 50   # pasos entre sondas de ∇L_s y ∇L_Q por separado (2 backward extra en ese paso)
+    reward_study:
+      # F6.4: la corrida de prueba de la instrumentación compara candidatas de recompensa
+      # (src/report/sqn_stability.py). La recompensa la decide el equipo con este reporte; se fija en F6.3.
+      # Mismo protocolo que la búsqueda de #99 (1.000 usuarios, hasta 5 épocas, patience 2, una semilla);
+      # γ y target_every son los de arriba. Diseño 2×2 + 1: razón re-escucha/descubrir {5, 2} × escala
+      # {la de #98/#99, máximo 1}, más solo-re-escucha. Var(r) ≈ p(1-p)·(relisten - discover)², con p ≈ 0,52.
+      n_users: 1000
+      max_epochs: 5
+      patience: 2
+      candidates:
+        A: {discover: 1.0, relisten: 5.0}   # provisoria de #98: razón 5, Var(r) ≈ 4
+        B: {discover: 1.0, relisten: 2.0}   # candidata de #99: razón 2, Var(r) ≈ 0,25
+        C: {discover: 0.2, relisten: 1.0}   # razón 5 (la de Xin et al. 2020, §4.1.4) con máximo 1, Var(r) ≈ 0,16
+        D: {discover: 0.5, relisten: 1.0}   # razón 2 con máximo 1, Var(r) ≈ 0,06
+        E: {discover: 0.0, relisten: 1.0}   # solo la re-escucha da recompensa, sin offset constante, Var(r) ≈ 0,25
+      # Filtro propuesto, fijado ANTES de ver resultados (el equipo decide entre las que lo pasan):
+      q_bound_tol: 1.5      # estable si el p99 de |Q| en la última época <= q_bound_tol * max(r) / (1 - γ)
+      max_ndcg_drop: 0.05   # y si el nDCG@10 de val no cae más de esto frente a SASRec con el mismo protocolo

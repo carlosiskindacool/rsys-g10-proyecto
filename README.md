@@ -72,7 +72,8 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/sasrec_hparams.md](reports/sasrec_hparams.md) | F5.3: búsqueda de hiperparámetros de SASRec en val y comparación con MostPopular / ItemKNN (`python -m src.report.sasrec_hparams`) |
 | [reports/sasrec_eval.md](reports/sasrec_eval.md) | F5.4: SASRec con los 115.779 usuarios (val y test) frente a los baselines; curvas de entrenamiento (`python -m src.report.sasrec_eval`, figuras con `sasrec_curves`) |
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
-| `reports/figures/` | figuras (`fig1`…`fig11`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec) |
+| [reports/sqn_stability.md](reports/sqn_stability.md) | F6.4: curvas de estabilidad de SQN (Q, error TD, L_s / L_Q, gradientes) y candidatas de recompensa (`python -m src.report.sqn_stability`, ~1 h, reanudable) |
+| `reports/figures/` | figuras (`fig1`…`fig15`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN) |
 
 Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
 
@@ -181,6 +182,12 @@ prueba corta):
 
 Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija.
 
+Todo entrenamiento de SQN guarda la instrumentación de estabilidad (F6.4) en `history.json -> monitor`: cada
+`sequential.sqn.monitor.every` pasos, Q(s,a), Q_target(s', a*), error TD, L_s y L_Q por separado y normas de
+gradiente; cada `probe_every` pasos, ‖∇L_s‖, ‖∇L_Q‖ y su coseno sobre el codificador compartido. No cambia el
+entrenamiento. Para otro `step_loss` (F7, F9, F10), pasa un `StabilityMonitor` a `train_loop(..., monitor=)`;
+lee `step_loss.terms` y `step_loss.aux` si existen.
+
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
 - Sesgo: **%ΔMedian** (principal) y **ARP@10** (secundaria). Definiciones en `src/eval/bias.py`.
@@ -193,9 +200,9 @@ run_h1.py                 pipeline completo de H1
 src/data/                 download, raw, build, split, loader, audit, sequences, temporal, temporal_split
 src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
-src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI)
+src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI), monitor (F6.4)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_stability
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

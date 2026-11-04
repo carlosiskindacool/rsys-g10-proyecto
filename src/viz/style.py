@@ -22,9 +22,9 @@ SERIES = ["#2a78d6", "#eb6834", "#1baf7a"]
 FIGDIR = ROOT / load_config()["paths"]["figures"]
 
 
-def new_fig(w=7.2, h=4.2, ncols=1, **kw):
-    fig, ax = plt.subplots(1, ncols, figsize=(w, h), facecolor=SURFACE, **kw)
-    for a in ([ax] if ncols == 1 else ax):
+def new_fig(w=7.2, h=4.2, ncols=1, nrows=1, **kw):
+    fig, ax = plt.subplots(nrows, ncols, figsize=(w, h), facecolor=SURFACE, **kw)
+    for a in np.atleast_1d(ax).ravel():
         a.set_facecolor(SURFACE)
         a.grid(True, color=GRID, lw=0.6, zorder=0)
         a.set_axisbelow(True)

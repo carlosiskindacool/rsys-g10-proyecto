@@ -39,6 +39,10 @@ class SASRecRecommender(Recommender):
         """(step_loss, loader_cls) de `train_loop`; se llama con `self.model` ya construido."""
         return self.step_loss, TrainLoader
 
+    def make_monitor(self):
+        """Instrumentación de estabilidad para `train_loop` (F6.4); SASRec no la usa por defecto."""
+        return None
+
     def __init__(self, window=None, d=None, heads=None, layers=None, dropout=None, seed=None,
                  device="cpu", checkpoint=None, store=None, train=None, run_dir=None, step_loss=None,
                  verbose=False):
@@ -91,7 +95,8 @@ class SASRecRecommender(Recommender):
             self.model.load_state_dict(torch.load(self.checkpoint, map_location=self.device, weights_only=True))
         elif self.train is not None:
             step_loss, loader_cls = self.training_setup()
-            self.history = train_loop(self, data, self.train, step_loss, self.run_dir, self.verbose, loader_cls)
+            self.history = train_loop(self, data, self.train, step_loss, self.run_dir, self.verbose, loader_cls,
+                                      monitor=self.make_monitor())
         else:
             warnings.warn("SASRec sin entrenar: pesos aleatorios (pasa `train=` o `checkpoint=`)")
         return self

@@ -761,10 +761,10 @@ phases:
       - id: F6.4
         issue: 41
         name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
-        status: ready
+        status: in_progress
         track: Experiments
         team_track: C
-        owner: dgolzm
+        owner: eayaach
         priority: high
         effort: 2
         blocked_by: [F6.2]

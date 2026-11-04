@@ -44,6 +44,25 @@ No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señ
   ruido). (1) Se descarta toda configuración que diverja o cuyo Q (de la acción tomada o el máximo del siguiente estado)
   supere `q_bound_tol` (1,5) × recompensa_max / (1 − γ), la cota teórica de Q. (2) Entre las estables, un valor distinto
   del de partida solo se adopta si mejora el nDCG@10 de val en más de `min_rel_diff` (5 %); si no, se conserva.
+- **Ronda 1 (ejecutada, `reports/sqn_hparams_ronda1.md`, conservada):** ninguna configuración con γ = 0,5 pasó el
+  criterio (el máximo de Q quedó entre 1,6 y 2,2 veces la cota), y la regla sin ajustar habría adoptado γ = 0,9, que
+  empeora el nDCG@10 en 18 %: solo «pasaba» porque su cota es más holgada. Re-escucha 2 (la menor probada) fue la mejor
+  en nDCG, en el borde de la grilla.
+- **Ronda 2 (ajuste hecho después de ver la ronda 1, con los mismos umbrales):** la escala de Q se mide con el
+  percentil 99 de |Q| (el máximo sobre 56.512 acciones sobreestima por construcción; el máximo sigue en la tabla),
+  se agrega re-escucha 1, y cuando el valor de partida es inestable solo se adopta una alternativa estable si no
+  empeora el nDCG@10 más del umbral (si no, la salida dice «REQUIERE DECISIÓN»). Las corridas de la ronda 1 se
+  reutilizaron. Resultado en `reports/sqn_hparams.md`.
+- **Lectura de los resultados (val, 1.000 usuarios, una semilla; SASRec con el mismo protocolo: 0,1550):**
+  - La recompensa domina: nDCG@10 monótono decreciente con su tamaño (1: 0,1557; 2: 0,1536; 5: 0,1236; 10: 0,0402).
+    Con 1 y 2 SQN iguala a SASRec; con 5 y 10, L_Q desplaza a L_s en el codificador compartido. 1 y 2 no se distinguen
+    (1 %, dentro del ruido). Re-escucha 1 hace constante la recompensa y borra la distinción descubrir/re-escuchar de
+    ADR-002, así que **2 es el candidato conservador**.
+  - γ = 0,9 y `target_every` = 200 empeoran (−18 % y −12 %); `target_every` = 3000 mejora +5,3 %, en el umbral y
+    dentro del ruido.
+  - **Q sigue sobre la cota con γ = 0,5 incluso con p99** (p99/cota: 2,9 con recompensa 1; 1,9 con 2; 1,8 con 5; 1,6
+    con 10). No sé si es sobreestimación por el máximo, poco entrenamiento (5 épocas, 1.000 usuarios) o un sesgo
+    constante; la instrumentación de F6.4 debe aclararlo. Por eso **ningún valor queda fijado todavía**.
 - **Hallazgo previo a la búsqueda:** con los pesos provisorios ya versionados (`SQN/model.pt`), Q ya supera la cota:
   sobre transiciones de train, Q(s,a) medio 10,7 y máximo 18,7; Q(s') máximo 23,1, contra una cota de 10 (γ = 0,5,
   recompensa máxima 5). Con la regla de arriba esa corrida contaría como **inestable** (sobreestimación del máximo

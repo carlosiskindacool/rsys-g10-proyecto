@@ -27,9 +27,10 @@ def test_cota_de_q():
 
 def test_estabilidad():
     p = {"discover": 1.0, "relisten": 5.0, "gamma": 0.5}                # cota 10
-    ok = {"q_sa_max": 9.0, "q_next_max": 14.0, "L_s": 8.0, "L_Q": 1.0}
-    assert H.is_stable("ok", ok, p, 1.5)
-    assert not H.is_stable("ok", {**ok, "q_next_max": 16.0}, p, 1.5)    # 16 > 1,5 * 10
+    ok = {"q_sa_p99": 8.0, "q_next_p99": 12.0, "q_sa_max": 9.0, "q_next_max": 25.0, "L_s": 8.0, "L_Q": 1.0}
+    assert H.is_stable("ok", ok, p, 1.5)                                # p99: 12 <= 15
+    assert not H.is_stable("ok", ok, p, 1.5, stat="max")                # máx: 25 > 15
+    assert not H.is_stable("ok", {**ok, "q_next_p99": 16.0}, p, 1.5)    # 16 > 1,5 * 10
     assert not H.is_stable("diverged", ok, p, 1.5)
     assert not H.is_stable("ok", {**ok, "L_Q": math.nan}, p, 1.5)
 
@@ -56,6 +57,12 @@ def test_los_inestables_no_se_eligen_aunque_ganen():
     assert H.decide(r, 0.05)["gamma"][0] == 0.5
 
 
+def test_base_inestable_no_adopta_una_alternativa_mucho_peor():
+    r = rows([("base", None, 0.100, False), ("gamma", 0.9, 0.080, True)])
+    v, why = H.decide(r, 0.05)["gamma"]
+    assert v == 0.5 and "REQUIERE DECISIÓN" in why
+
+
 def test_si_la_base_es_inestable_se_pasa_a_la_mejor_estable():
     r = rows([("base", None, 0.100, False), ("relisten", 2, 0.101, True), ("relisten", 10, 0.099, True)])
     v, why = H.decide(r, 0.05)["relisten"]
@@ -71,6 +78,7 @@ def test_diagnostico_de_q_sobre_transiciones():
     p = {"discover": 1.0, "relisten": 5.0, "gamma": 0.5}
     loader = RewardLoader(store, 6, 32, seed=0, limit=64)
     d = H.q_diagnostics(m, loader, p, n_batches=2)
-    assert set(d) == {"q_sa_mean", "q_sa_max", "q_next_mean", "q_next_max", "L_s", "L_Q"}
+    assert set(d) == {"q_sa_mean", "q_sa_p99", "q_sa_max", "q_next_mean", "q_next_p99", "q_next_max", "L_s", "L_Q"}
+    assert d["q_sa_p99"] <= d["q_sa_max"] and d["q_next_p99"] <= d["q_next_max"]
     assert all(math.isfinite(v) for v in d.values())
     assert d["L_s"] > 5                                                 # ~ln(56.512) con pesos casi aleatorios

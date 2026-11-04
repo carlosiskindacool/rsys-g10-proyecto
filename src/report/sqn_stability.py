@@ -10,6 +10,16 @@ reutiliza si su configuración no cambió y ya trae la instrumentación.
     fig13_sqn_perdidas.png     L_s, L_Q y |error TD| por paso
     fig14_sqn_gradientes.png   ‖∇L_s‖ y ‖∇L_Q‖ sobre el cuerpo del codificador compartido
     fig15_sqn_coseno.png       coseno entre ∇L_s y ∇L_Q (negativo = las pérdidas compiten)
+    fig16_sqn_atribucion.png   (F6.4.1) solapamiento con SASRec y %ΔMedian de cada candidata, su placebo y SASRec
+                               con otra semilla
+
+ATRIBUCIÓN (F6.4.1). Que el SQN cambie el Top-K de SASRec no prueba que lo cambie la recompensa: dos SASRec
+con distinta semilla tampoco coinciden, y una L_Q ruidosa puede degradar el codificador sin importar qué
+premia. Por eso cada candidata se compara con (a) SASRec con otra semilla (`noise_seed`): ruido de
+entrenamiento, y (b) su PLACEBO (`placebo_seed`): la misma recompensa con las re-escuchas permutadas entre
+transiciones, con igual media y varianza pero sin relación con el ítem ni con su popularidad. La diferencia
+candidata − placebo estima el efecto del contenido de la recompensa; se distingue del ruido si supera la
+diferencia entre las dos semillas de SASRec (regla fijada en el config antes de ver resultados).
 
 ANÁLISIS PREVIO (sin entrenar). Con recompensa `discover` / `relisten` y una fracción p de descubrimientos que
 se re-escuchan, la recompensa tiene media d + pΔ y varianza p(1-p)Δ², con Δ = relisten - discover. Esa
@@ -33,6 +43,8 @@ import pandas as pd
 from ..data.build import processed_dir
 from ..data.config import ROOT, load_config
 from ..data.loader import load_temporal_dataset
+from ..eval.persist import load_run, load_topk
+from ..eval.runner import aggregate
 from ..models.sequential import SequenceStore
 from ..models.sequential.train import identity, resolve_device, run_config, samples, train_config
 from ..models.sqn import SQNRecommender
@@ -121,6 +133,57 @@ def summarize(name, reward, conf, hist, gamma, tol, ref_ndcg, max_drop, var):
             "records": mon["records"], "probes": mon["probes"]}
 
 
+# --- atribución (F6.4.1) --------------------------------------------------------------------------
+def gini(counts):
+    """Gini de exposición sobre todo el catálogo (ítems nunca recomendados cuentan con 0). Cálculo local hasta
+    que F4.2 formalice la métrica."""
+    x = np.sort(np.asarray(counts, dtype=float))
+    n = len(x)
+    return float((2 * np.arange(1, n + 1) - n - 1) @ x / (n * x.sum())) if x.sum() > 0 else NAN
+
+
+def overlap(a, b):
+    """(solapamiento medio del top-k, fracción de usuarios con el mismo top-1). `a`, `b`: (usuarios, k)."""
+    k = a.shape[1]
+    inter = np.array([len(set(x) & set(y)) for x, y in zip(a.tolist(), b.tolist())])
+    return float(inter.mean() / k), float((a[:, 0] == b[:, 0]).mean())
+
+
+def topk_row(label, kind, run_dir, ref_users, ref_recs, n_items):
+    """Calidad, sesgo, exposición y solapamiento con SASRec de una corrida guardada (val)."""
+    users, recs = load_topk(run_dir)
+    if not np.array_equal(users, ref_users):
+        raise ValueError(f"{run_dir.name}: no evalúa los mismos usuarios que SASRec")
+    _, per_user = load_run(run_dir)
+    a = aggregate(per_user)
+    ov, top1 = overlap(recs, ref_recs)
+    cnt = np.bincount(recs.ravel(), minlength=n_items)
+    return {"label": label, "kind": kind, "ndcg": a["nDCG@10"], "delta": a["Median %ΔMedian"], "arp": a["ARP@10"],
+            "distinct": int(np.count_nonzero(cnt)), "gini": gini(cnt), "overlap": ov, "top1": top1, "recs": recs}
+
+
+def attribution(cand, placebo, noise, ref):
+    """Por candidata: efecto del contenido (candidata − placebo) frente al ruido (SASRec otra semilla − SASRec).
+
+    `placebo`: filas por etiqueta; el placebo de la candidata `A` es `A′`. En el Top-K se compara directamente
+    la fracción del top-10 que cambia entre candidata y placebo con la que cambia entre las dos semillas de
+    SASRec. Candidata y placebo comparten semilla (diseño pareado), así que la referencia de ruido es
+    conservadora: una diferencia que la supera no es atribuible a la semilla.
+    """
+    out = []
+    noise_change = 1 - overlap(ref["recs"], noise["recs"])[0]
+    for c in cand:
+        pl = placebo[c["label"] + "′"]
+        row = {"name": c["label"], "far": c["overlap"] < noise["overlap"]}
+        for k in ("delta", "arp", "distinct"):
+            content, nz = c[k] - pl[k], noise[k] - ref[k]
+            row[k] = (content, nz, abs(content) > abs(nz))
+        change = 1 - overlap(c["recs"], pl["recs"])[0]
+        row["change"] = (change, noise_change, change > noise_change)
+        out.append(row)
+    return out
+
+
 # --- figuras --------------------------------------------------------------------------------------
 def _series(rows, k):
     return (np.array([r["t"] for r in rows], dtype=float),
@@ -196,6 +259,34 @@ def figures(summ, sub):
             _grid(summ, "fig15_sqn_coseno", "¿Compiten L_s y L_Q por el codificador?", sub, cosine, "coseno")]
 
 
+def fig_attribution(rows, sub, name="fig16_sqn_atribucion"):
+    fig, ax = new_fig(7.8, 4.8)
+    by = {r["label"]: r for r in rows}
+    ref = next(r for r in rows if r["kind"] == "ref")
+    for r in rows:
+        if r["kind"] == "cand":
+            pl = by[r["label"] + "′"]
+            ax.plot([100 * r["overlap"], 100 * pl["overlap"]], [r["delta"], pl["delta"]], color=NEUTRAL, lw=0.8,
+                    ls=":", zorder=2)
+    style = {"ref": dict(color=NEUTRAL, marker="*", ms=13), "noise": dict(color=NEUTRAL, marker="o", ms=8),
+             "cand": dict(color=SERIES[0], marker="o", ms=8), "placebo": dict(color=SERIES[1], marker="s", ms=7)}
+    names = {"ref": "SASRec (semilla base)", "noise": "SASRec (otra semilla)", "cand": "SQN candidata",
+             "placebo": "SQN placebo (re-escuchas permutadas)"}
+    seen = set()
+    for r in rows:
+        ax.plot([100 * r["overlap"]], [r["delta"]], ls="none", mec="#fcfcfb", mew=1.0, zorder=5,
+                label=names[r["kind"]] if r["kind"] not in seen else None, **style[r["kind"]])
+        seen.add(r["kind"])
+        if r["kind"] in ("cand", "placebo"):
+            ax.annotate(r["label"], (100 * r["overlap"], r["delta"]), xytext=(5, 4), textcoords="offset points",
+                        fontsize=8.5, color=TEXT)
+    ax.axhline(ref["delta"], color=NEUTRAL, lw=0.8, ls="--", zorder=1)
+    ax.set_xlabel("solapamiento del top-10 con SASRec (%)", color=TEXT2, fontsize=9)
+    ax.set_ylabel("mediana de %ΔMedian (más alto = más popular que el perfil)", color=TEXT2, fontsize=9)
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=TEXT, loc="best")
+    return finish(fig, name, "¿Cambia el Top-K por la recompensa o por el ruido?", sub)
+
+
 # --- reporte --------------------------------------------------------------------------------------
 def _f(x, fmt="{:.2f}"):
     return "—" if x is None or (isinstance(x, float) and not np.isfinite(x)) else fmt.format(x)
@@ -229,9 +320,28 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
         summ.append(summarize(a["name"], reward, conf, hist, gamma, rs["q_bound_tol"], ref, rs["max_ndcg_drop"],
                               a["var"]))
 
+    # F6.4.1: SASRec con otra semilla y placebo de cada candidata (mismo protocolo y usuarios)
+    noise_tag = ref_tag + f"_s{rs['noise_seed']}"
+    sasrec_hparams.run_or_reuse(cfg, d, sp, {**tcfg, "seed": rs["noise_seed"]}, runs / noise_tag, verbose)
+    ref_users, ref_recs = load_topk(runs / ref_tag)
+    n_items = len(d.items)
+    trows = [topk_row("SASRec", "ref", runs / ref_tag, ref_users, ref_recs, n_items),
+             topk_row(f"SASRec s{rs['noise_seed']}", "noise", runs / noise_tag, ref_users, ref_recs, n_items)]
+    for a in prior:
+        reward = {"discover": a["discover"], "relisten": a["relisten"]}
+        t = tag(a["name"], reward, gamma, every, rs["n_users"]) + ("" if limit is None else f"_lim{limit}")
+        pr = {**reward, "placebo_seed": rs["placebo_seed"]}
+        tp = tag(f"{a['name']}_placebo{rs['placebo_seed']}", reward, gamma, every, rs["n_users"]) + \
+            ("" if limit is None else f"_lim{limit}")
+        run_or_reuse(cfg, d, pr, tcfg, runs / tp, verbose)
+        trows.append(topk_row(a["name"], "cand", runs / t, ref_users, ref_recs, n_items))
+        trows.append(topk_row(a["name"] + "′", "placebo", runs / tp, ref_users, ref_recs, n_items))
+    by = {r["label"]: r for r in trows}
+    attr = attribution([r for r in trows if r["kind"] == "cand"], by, trows[1], trows[0])
+
     sub = (f"SQN W={sel['window']} d={sel['d']} · γ {gamma:g} · target_every {every} · "
            f"{rs['n_users']:,} usuarios de train, hasta {rs['max_epochs']} épocas · corte val")
-    paths = figures(summ, sub) if figs else []
+    paths = (figures(summ, sub) + [fig_attribution(trows, sub)]) if figs else []
 
     # comprobación del piso de L_Q con las corridas versionadas de 10.000 usuarios (#92, #98)
     check = None
@@ -316,6 +426,34 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
     w("- Entre las que pasan, la elección es del equipo. Lo que el reporte permite comparar: la razón entre "
       "recompensas (cuánto distingue descubrir de re-escuchar, ADR-002), cuánto pesa L_Q en el codificador "
       "(‖∇L_Q‖/‖∇L_s‖: cerca de 0, el RL casi no influye; sobre 1, domina) y si las pérdidas compiten (cos < 0).\n")
+    w("## ¿La recompensa cambia el Top-K, o es ruido? (F6.4.1)\n")
+    w(f"Cada candidata se compara con **SASRec con otra semilla** ({rs['noise_seed']}; mide el ruido de entrenamiento) "
+      f"y con su **placebo** (`′`: la misma recompensa con las re-escuchas permutadas entre transiciones con semilla "
+      f"{rs['placebo_seed']}; igual media y varianza, sin relación con el ítem ni con su popularidad). Mismos usuarios "
+      "de val y mismo protocolo. Solapamiento: fracción del top-10 compartida con SASRec, promediada por usuario.\n")
+    t = pd.DataFrame([{"Corrida": r["label"], "nDCG@10": f"{r['ndcg']:.4f}", "solapamiento con SASRec": f"{r['overlap']:.1%}",
+                       "mismo top-1": f"{r['top1']:.1%}", "%ΔMedian (mediana)": f"{r['delta']:+.1f} %",
+                       "ARP@10": f"{r['arp']:,.0f}", "ítems distintos": f"{r['distinct']:,}",
+                       "Gini exposición": f"{r['gini']:.3f}"} for r in trows]).set_index("Corrida")
+    w(_tbl(t, fmt="{}") + "\n")
+    w("**Efecto del contenido de la recompensa** (candidata − placebo) frente al **ruido** (SASRec otra semilla − "
+      "SASRec). Regla fijada en el config antes de ver resultados: el efecto se distingue del ruido si es mayor en "
+      "valor absoluto. Con una sola semilla de cada lado es una señal, no una prueba.\n")
+    t = pd.DataFrame([{"Candidata": r["name"],
+                       "se aleja de SASRec más que otra semilla": "sí" if r["far"] else "no",
+                       "top-10 que cambia vs placebo": f"{r['change'][0]:.1%} (ruido {r['change'][1]:.1%})"
+                                                        f"{' ✓' if r['change'][2] else ''}",
+                       **{lab: f"{r[k][0]:{fmt}} (ruido {r[k][1]:{fmt}}){' ✓' if r[k][2] else ''}"
+                          for k, lab, fmt in (("delta", "Δ %ΔMedian (pp)", "+.1f"), ("arp", "Δ ARP@10", "+,.0f"),
+                                              ("distinct", "Δ ítems distintos", "+,d"))}}
+                      for r in attr]).set_index("Candidata")
+    w(_tbl(t, fmt="{}") + "\n")
+    w("Lectura: `se aleja de SASRec más que otra semilla` = su solapamiento con SASRec es menor que el de SASRec con "
+      "otra semilla (la señal Q llega al Top-K más allá del ruido). `top-10 que cambia vs placebo` = fracción del "
+      "top-10 distinta entre la candidata y su placebo; el ruido es la fracción distinta entre las dos semillas de "
+      "SASRec. En las columnas Δ, candidata − placebo y, entre paréntesis, SASRec otra semilla − SASRec. `✓`: el "
+      "efecto del contenido supera al ruido. Candidata y placebo comparten semilla, así que la referencia de ruido es "
+      "conservadora: un `✓` no se explica por la semilla; su ausencia no prueba que no haya efecto.\n")
     if paths:
         w("## Figuras\n")
         for pth in paths:

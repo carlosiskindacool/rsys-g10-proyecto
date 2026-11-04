@@ -148,3 +148,8 @@ sequential:
       # Filtro propuesto, fijado ANTES de ver resultados (el equipo decide entre las que lo pasan):
       q_bound_tol: 1.5      # estable si el p99 de |Q| en la última época <= q_bound_tol * max(r) / (1 - γ)
       max_ndcg_drop: 0.05   # y si el nDCG@10 de val no cae más de esto frente a SASRec con el mismo protocolo
+      # F6.4.1: referencias para atribuir a la recompensa el cambio del Top-K frente a SASRec
+      noise_seed: 43        # SASRec con otra semilla (la base usa sequential.seed): ruido de entrenamiento
+      placebo_seed: 0       # cada candidata se repite con las re-escuchas permutadas entre transiciones
+      # El efecto del contenido de la recompensa se distingue del ruido si |métrica(candidata) - métrica(placebo)|
+      # supera |métrica(SASRec otra semilla) - métrica(SASRec)| (fijado antes de ver resultados; una semilla).

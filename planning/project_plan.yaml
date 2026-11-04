@@ -773,6 +773,28 @@ phases:
         description: "Registrar escala y varianza de Q, TD error, normas de gradiente y magnitudes de L_s y L_Q por paso."
         dod:
           - "Curvas generadas por código para una corrida de prueba"
+      - id: F6.4.1
+        issue: 100
+        name: "Validar que la recompensa, y no el ruido, cambia el Top-K: placebo y línea base de semilla"
+        status: in_progress
+        track: Experiments
+        team_track: C
+        owner: eayaach
+        priority: high
+        effort: 2
+        experiment: true
+        blocked_by: [F6.4]
+        deliverable: "Sección de sesgo y solapamiento en reports/sqn_stability.md (placebo + semilla)"
+        branch: f6/stability-logging
+        description: >-
+          Agregada el 2026-11-04. El SQN con recompensa 1/5 (#98) cambia el top-10 de SASRec (solapamiento 47,6 %)
+          y aumenta el sesgo (%ΔMedian +14,9 % -> +27,2 %); la re-escucha crece con la popularidad. Para atribuirlo
+          a la recompensa se compara cada candidata con SASRec de otra semilla (ruido) y con un placebo de la
+          misma recompensa con las re-escuchas permutadas (perturbación sin contenido). Evidencia preliminar
+          para F7; no cambia el protocolo ni las métricas del plan.
+        dod:
+          - "Placebo y línea base de ruido implementados, con tests"
+          - "Tabla de sesgo y solapamiento por corrida generada por código (corte val)"
       - id: F6.3
         issue: 42
         name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"

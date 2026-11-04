@@ -37,7 +37,8 @@ class SQNRecommender(SASRecRecommender):
                 f"H={self.arch['heads']}, γ={self.gamma})")
 
     def training_setup(self):
-        loader = partial(RewardLoader, discover=self.reward["discover"], relisten=self.reward["relisten"])
+        loader = partial(RewardLoader, discover=self.reward["discover"], relisten=self.reward["relisten"],
+                         placebo_seed=self.reward.get("placebo_seed"))      # F6.4.1: solo en el placebo
         return SQNStep(self.model, self.gamma, self.target_every), loader
 
     def make_monitor(self):

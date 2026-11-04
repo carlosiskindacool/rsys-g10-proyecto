@@ -174,3 +174,54 @@ def test_sqn_recommender_guarda_el_monitor_en_history(tmp_path):
     assert "monitor" not in conf["train"]                          # no cambia la identidad de la corrida
     off = SQNRecommender(train=t, monitor={"enabled": False})
     assert off.make_monitor() is None and rec.history["monitor"] == hist["monitor"]
+
+
+# --- F6.4.1: placebo y atribución -----------------------------------------------------------------
+def test_placebo_conserva_la_distribucion_y_rompe_la_relacion_con_el_item():
+    from src.data.temporal_split import load_temporal_split
+    from src.models.sequential import SequenceStore
+    from src.models.sqn import RewardLoader
+    *_, bnd = load_temporal_split()
+    store = SequenceStore.load(users=bnd.user_idx.to_numpy()[:40])
+    real = RewardLoader(store, W, batch_size=64, shuffle=False, discover=0.2, relisten=1.0)
+    plac = RewardLoader(store, W, batch_size=64, shuffle=False, discover=0.2, relisten=1.0, placebo_seed=0)
+    again = RewardLoader(store, W, batch_size=64, shuffle=False, discover=0.2, relisten=1.0, placebo_seed=0)
+    assert np.array_equal(np.sort(real.rel), np.sort(plac.rel))          # misma distribución
+    assert not np.array_equal(real.rel, plac.rel)                        # otra asignación a las transiciones
+    assert np.array_equal(plac.rel, again.rel)                           # determinista dada la semilla
+    b_real, b_plac = next(iter(real)), next(iter(plac))
+    assert torch.equal(b_real["target"], b_plac["target"]) and torch.equal(b_real["seq"], b_plac["seq"])
+    expected = torch.where(torch.from_numpy(plac.rel[:64].astype(np.int64)) > 0, 1.0, 0.2)
+    assert torch.allclose(b_plac["reward"], expected)                    # solo cambia la recompensa
+
+
+def test_placebo_cambia_la_identidad_de_la_corrida_y_las_candidatas_no():
+    from src.models.sqn import SQNRecommender
+    base = SQNRecommender(reward={"discover": 1.0, "relisten": 2.0})
+    plac = SQNRecommender(reward={"discover": 1.0, "relisten": 2.0, "placebo_seed": 0})
+    assert "placebo_seed" not in base.train_extra["reward"]
+    assert base.train_extra["reward"] != plac.train_extra["reward"]
+
+
+def test_gini_y_solapamiento_a_mano():
+    from src.report.sqn_stability import gini, overlap
+    assert gini([5, 5, 5, 5]) == pytest.approx(0.0)
+    assert gini([0, 0, 0, 12]) == pytest.approx(0.75)                     # (n-1)/n con todo en un ítem
+    a = np.array([[1, 2, 3], [4, 5, 6]])
+    b = np.array([[1, 9, 2], [7, 8, 9]])
+    ov, top1 = overlap(a, b)
+    assert ov == pytest.approx((2 / 3 + 0) / 2) and top1 == 0.5
+
+
+def test_atribucion_compara_contenido_con_ruido():
+    from src.report.sqn_stability import attribution
+    def row(lab, d, a, o, n, recs):
+        return {"label": lab, "delta": d, "arp": a, "overlap": o, "distinct": n, "recs": np.array(recs)}
+    ref = row("SASRec", 10.0, 100, 1.0, 50, [[1, 2], [3, 4]])
+    noise = row("s43", 11.0, 101, 0.75, 52, [[1, 2], [3, 9]])          # cambia 1 de 4 -> ruido 25 %
+    cand = row("A", 20.0, 130, 0.5, 40, [[1, 7], [8, 9]])
+    plac = row("A′", 12.0, 102, 0.55, 48, [[1, 2], [3, 4]])            # cambia 3 de 4 frente a la candidata
+    r = attribution([cand], {"A′": plac}, noise, ref)[0]
+    assert r["far"] is True                                             # 0,50 < 0,75
+    assert r["delta"] == (8.0, 1.0, True) and r["distinct"] == (-8, 2, True)
+    assert r["change"] == (pytest.approx(0.75), pytest.approx(0.25), True)

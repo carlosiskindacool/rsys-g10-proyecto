@@ -761,7 +761,7 @@ phases:
       - id: F6.4
         issue: 41
         name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
-        status: in_progress
+        status: done
         track: Experiments
         team_track: C
         owner: eayaach
@@ -776,7 +776,7 @@ phases:
       - id: F6.4.1
         issue: 100
         name: "Validar que la recompensa, y no el ruido, cambia el Top-K: placebo y línea base de semilla"
-        status: in_progress
+        status: done
         track: Experiments
         team_track: C
         owner: eayaach

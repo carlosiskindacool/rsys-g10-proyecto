@@ -109,11 +109,30 @@ def _mean(rows, k):
     return float(np.mean(v)) if v else NAN
 
 
-def summarize(name, reward, conf, hist, gamma, tol, ref_ndcg, max_drop, var):
+def sync_jumps(records, every):
+    """Salto de Q(s,a) medio en cada sincronización de la red target (paso múltiplo de `every`): registro
+    posterior − registro anterior, saltándose el que mezcla pasos de antes y después.
+
+    Con la target fija, la online ajusta r + γ·Q_target; si la iteración contrae, cada salto es ~γ veces el
+    anterior. Saltos que no se achican = Q sigue creciendo, aunque todavía no haya pasado la cota.
+    """
+    out = []
+    if not records:
+        return out
+    for s in range(every, records[-1]["t"], every):
+        before = [r for r in records if r["t"] < s and r.get("q_sa_mean") is not None]
+        after = [r for r in records if r["t"] > s and r.get("q_sa_mean") is not None]
+        if before and after:
+            out.append(after[0]["q_sa_mean"] - before[-1]["q_sa_mean"])
+    return out
+
+
+def summarize(name, reward, conf, hist, gamma, tol, ref_ndcg, max_drop, var, every=None):
     """Fila del reporte: calidad, escala de Q en la última época, pérdidas, gradientes y filtro."""
     mon = hist.get("monitor") or {"records": [], "probes": []}
     last, probes = _last_epoch(mon["records"]), _last_epoch(mon["probes"])
     b = q_bound(reward, gamma)
+    jumps = sync_jumps(mon["records"], every) if every else []
     q99 = max(_mean(last, "q_sa_p99"), _mean(last, "q_next_p99"))
     qmax = max((r["q_sa_max"] for r in mon["records"] if r.get("q_sa_max") is not None), default=NAN)
     best = conf.get("best") or {}
@@ -129,7 +148,10 @@ def summarize(name, reward, conf, hist, gamma, tol, ref_ndcg, max_drop, var):
             "L_s": _mean(last, "L_s"), "L_Q": _mean(last, "L_Q"), "var": var, "td": _mean(last, "td_abs_mean"),
             "grad_ratio": float(np.median(gr)) if gr else NAN,
             "cos": float(np.median([p["cos"] for p in probes])) if probes else NAN,
-            "stable": stable, "keeps": bool(keeps), "passes": bool(stable and keeps),
+            "stable": stable, "keeps": bool(keeps), "passes": bool(stable and keeps), "jumps": jumps,
+            "jump_bound": float(np.mean(jumps)) / b if jumps else NAN,
+            "jump_ratio": jumps[-1] / jumps[0] if len(jumps) > 1 and jumps[0] > 0 else NAN,
+            "q_mean_bound": _mean(last, "q_sa_mean") / b,
             "records": mon["records"], "probes": mon["probes"]}
 
 
@@ -180,6 +202,8 @@ def attribution(cand, placebo, noise, ref):
             row[k] = (content, nz, abs(content) > abs(nz))
         change = 1 - overlap(c["recs"], pl["recs"])[0]
         row["change"] = (change, noise_change, change > noise_change)
+        # cand − SASRec = (placebo − SASRec: entrenar Q con esa escala) + (cand − placebo: qué se premia)
+        row["split"] = {k: (c[k] - ref[k], pl[k] - ref[k], c[k] - pl[k]) for k in ("delta", "arp")}
         out.append(row)
     return out
 
@@ -259,31 +283,46 @@ def figures(summ, sub):
             _grid(summ, "fig15_sqn_coseno", "¿Compiten L_s y L_Q por el codificador?", sub, cosine, "coseno")]
 
 
-def fig_attribution(rows, sub, name="fig16_sqn_atribucion"):
-    fig, ax = new_fig(7.8, 4.8)
+def fig_attribution(rows, attr, sub, name="fig16_sqn_atribucion"):
+    """Izquierda: %ΔMedian de cada candidata y su placebo frente a las dos semillas de SASRec (cuánto del cambio
+    de sesgo aparece también con el placebo). Derecha: fracción del top-10 que cambia entre candidata y placebo
+    frente a la que cambia entre dos semillas de SASRec."""
+    fig, (ax, bx) = new_fig(10.5, 3.9, ncols=2, gridspec_kw={"width_ratios": [1.35, 1]})
     by = {r["label"]: r for r in rows}
     ref = next(r for r in rows if r["kind"] == "ref")
-    for r in rows:
-        if r["kind"] == "cand":
-            pl = by[r["label"] + "′"]
-            ax.plot([100 * r["overlap"], 100 * pl["overlap"]], [r["delta"], pl["delta"]], color=NEUTRAL, lw=0.8,
-                    ls=":", zorder=2)
-    style = {"ref": dict(color=NEUTRAL, marker="*", ms=13), "noise": dict(color=NEUTRAL, marker="o", ms=8),
-             "cand": dict(color=SERIES[0], marker="o", ms=8), "placebo": dict(color=SERIES[1], marker="s", ms=7)}
-    names = {"ref": "SASRec (semilla base)", "noise": "SASRec (otra semilla)", "cand": "SQN candidata",
-             "placebo": "SQN placebo (re-escuchas permutadas)"}
-    seen = set()
-    for r in rows:
-        ax.plot([100 * r["overlap"]], [r["delta"]], ls="none", mec="#fcfcfb", mew=1.0, zorder=5,
-                label=names[r["kind"]] if r["kind"] not in seen else None, **style[r["kind"]])
-        seen.add(r["kind"])
-        if r["kind"] in ("cand", "placebo"):
-            ax.annotate(r["label"], (100 * r["overlap"], r["delta"]), xytext=(5, 4), textcoords="offset points",
-                        fontsize=8.5, color=TEXT)
-    ax.axhline(ref["delta"], color=NEUTRAL, lw=0.8, ls="--", zorder=1)
-    ax.set_xlabel("solapamiento del top-10 con SASRec (%)", color=TEXT2, fontsize=9)
-    ax.set_ylabel("mediana de %ΔMedian (más alto = más popular que el perfil)", color=TEXT2, fontsize=9)
-    ax.legend(frameon=False, fontsize=8.5, labelcolor=TEXT, loc="best")
+    noise = next(r for r in rows if r["kind"] == "noise")
+    cands = [r for r in rows if r["kind"] == "cand"]
+    ys = np.arange(len(cands))[::-1]
+    ax.axvline(ref["delta"], color=NEUTRAL, lw=1.2, ls="--", label="SASRec (semilla base)", zorder=1)
+    ax.axvline(noise["delta"], color=NEUTRAL, lw=1.0, ls=":", label=f"{noise['label']} (otra semilla)", zorder=1)
+    for y, c in zip(ys, cands):
+        pl = by[c["label"] + "′"]
+        ax.plot([ref["delta"], pl["delta"]], [y, y], color=SERIES[1], lw=2.2, alpha=0.35, zorder=2,
+                solid_capstyle="butt")
+        ax.plot([pl["delta"], c["delta"]], [y, y], color=SERIES[0], lw=2.2, alpha=0.55, zorder=2,
+                solid_capstyle="butt")
+        ax.plot([pl["delta"]], [y], ls="none", marker="s", ms=7, color=SERIES[1], mec="#fcfcfb", zorder=5,
+                label="placebo (re-escuchas permutadas)" if y == ys[0] else None)
+        ax.plot([c["delta"]], [y], ls="none", marker="o", ms=8, color=SERIES[0], mec="#fcfcfb", zorder=6,
+                label="candidata" if y == ys[0] else None)
+    ax.set_yticks(ys, [f"{c['label']}  ({c['label']}′)" for c in cands])
+    ax.set_xlabel("mediana de %ΔMedian (más alto = más popular que el perfil)", color=TEXT2, fontsize=9)
+    ax.set_title("Sesgo: SASRec → placebo (escala) → candidata (contenido)", color=TEXT, fontsize=9.5, loc="left")
+    ax.legend(frameon=False, fontsize=8, labelcolor=TEXT, loc="lower right")
+    ch = {r["name"]: r["change"] for r in attr}
+    bx.barh(ys, [100 * ch[c["label"]][0] for c in cands], color=SERIES[0], height=0.55, zorder=3)
+    nz = 100 * attr[0]["change"][1] if attr else NAN
+    bx.axvline(nz, color=NEUTRAL, lw=1.2, ls="--", zorder=4)
+    bx.annotate(f"ruido: dos semillas de SASRec ({nz:.0f}%)", (nz, ys[0] + 0.5), xytext=(4, 0),
+                textcoords="offset points", va="center", fontsize=8, color=TEXT2)
+    bx.set_ylim(ys[-1] - 0.5, ys[0] + 0.8)
+    for y, c in zip(ys, cands):
+        bx.annotate(f"{100 * ch[c['label']][0]:.0f}%", (100 * ch[c["label"]][0], y), xytext=(4, 0),
+                    textcoords="offset points", va="center", fontsize=8.5, color=TEXT)
+    bx.set_yticks(ys, [c["label"] for c in cands])
+    bx.set_xlim(0, 100)
+    bx.set_xlabel("% del top-10 que cambia entre candidata y su placebo", color=TEXT2, fontsize=9)
+    bx.set_title("Top-K: contenido de la recompensa vs ruido de semilla", color=TEXT, fontsize=9.5, loc="left")
     return finish(fig, name, "¿Cambia el Top-K por la recompensa o por el ruido?", sub)
 
 
@@ -318,12 +357,13 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
         t = tag(a["name"], reward, gamma, every, rs["n_users"]) + ("" if limit is None else f"_lim{limit}")
         conf, hist = run_or_reuse(cfg, d, reward, tcfg, runs / t, verbose)
         summ.append(summarize(a["name"], reward, conf, hist, gamma, rs["q_bound_tol"], ref, rs["max_ndcg_drop"],
-                              a["var"]))
+                              a["var"], every))
 
     # F6.4.1: SASRec con otra semilla y placebo de cada candidata (mismo protocolo y usuarios)
     noise_tag = ref_tag + f"_s{rs['noise_seed']}"
     sasrec_hparams.run_or_reuse(cfg, d, sp, {**tcfg, "seed": rs["noise_seed"]}, runs / noise_tag, verbose)
     ref_users, ref_recs = load_topk(runs / ref_tag)
+    pl_jumps = {}
     n_items = len(d.items)
     trows = [topk_row("SASRec", "ref", runs / ref_tag, ref_users, ref_recs, n_items),
              topk_row(f"SASRec s{rs['noise_seed']}", "noise", runs / noise_tag, ref_users, ref_recs, n_items)]
@@ -333,7 +373,8 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
         pr = {**reward, "placebo_seed": rs["placebo_seed"]}
         tp = tag(f"{a['name']}_placebo{rs['placebo_seed']}", reward, gamma, every, rs["n_users"]) + \
             ("" if limit is None else f"_lim{limit}")
-        run_or_reuse(cfg, d, pr, tcfg, runs / tp, verbose)
+        _, h_pl = run_or_reuse(cfg, d, pr, tcfg, runs / tp, verbose)
+        pl_jumps[a["name"]] = sync_jumps((h_pl.get("monitor") or {}).get("records", []), every)
         trows.append(topk_row(a["name"], "cand", runs / t, ref_users, ref_recs, n_items))
         trows.append(topk_row(a["name"] + "′", "placebo", runs / tp, ref_users, ref_recs, n_items))
     by = {r["label"]: r for r in trows}
@@ -341,7 +382,7 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
 
     sub = (f"SQN W={sel['window']} d={sel['d']} · γ {gamma:g} · target_every {every} · "
            f"{rs['n_users']:,} usuarios de train, hasta {rs['max_epochs']} épocas · corte val")
-    paths = (figures(summ, sub) + [fig_attribution(trows, sub)]) if figs else []
+    paths = (figures(summ, sub) + [fig_attribution(trows, attr, sub)]) if figs else []
 
     # comprobación del piso de L_Q con las corridas versionadas de 10.000 usuarios (#92, #98)
     check = None
@@ -403,7 +444,9 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
     t = pd.DataFrame([{
         "Candidata": s["name"], "d / re": f"{s['discover']:g} / {s['relisten']:g}", "nDCG@10": _f(s["ndcg"], "{:.4f}"),
         "vs SASRec": _f(s["ndcg"] / ref - 1 if ref else NAN, "{:+.1%}"), "Recall@10": _f(s["recall"], "{:.4f}"),
-        "Épocas": s["epochs"], "Estado": s["status"], "Q p99 / cota": _f(s["q99_ratio"]), "Q máx": _f(s["q_max"]),
+        "Épocas": s["epochs"], "Estado": s["status"], "Q p99 / cota": _f(s["q99_ratio"]),
+        "Q medio / cota": _f(s["q_mean_bound"]), "salto por sync / cota": _f(s["jump_bound"]),
+        "último / primer salto": _f(s["jump_ratio"]), "Q máx": _f(s["q_max"]),
         "gap online−target": _f(s["gap"], "{:.3f}"), "L_s": _f(s["L_s"]), "L_Q": _f(s["L_Q"], "{:.3f}"),
         "piso Var(r)": _f(s["var"], "{:.3f}"), "‖∇L_Q‖/‖∇L_s‖": _f(s["grad_ratio"], "{:.2f}"),
         "cos": _f(s["cos"], "{:+.2f}"), "Pasa": "sí" if s["passes"] else "**no**"} for s in summ]).set_index("Candidata")
@@ -411,7 +454,10 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
     w("Columnas de estabilidad: promedio de los registros de la **última época** (p99 de |Q|, L_s, L_Q, gap) o mediana "
       "de sus sondas (‖∇L_Q‖/‖∇L_s‖, cos), sobre el cuerpo del codificador (bloques, layer norm y posiciones). "
       "`Q máx` es el mayor |Q(s,a)| de toda la corrida. `gap online−target` mide cuánto sobreestima la red online "
-      "el valor que la target asigna a a*. `piso Var(r)` es el piso de L_Q predicho por el análisis previo.\n")
+      "el valor que la target asigna a a*. `piso Var(r)` es el piso de L_Q predicho por el análisis previo. "
+      f"`salto por sync / cota`: cuánto sube Q(s,a) medio en cada sincronización de la red target (cada {every} "
+      "pasos), promedio sobre las sincronizaciones y dividido por la cota. `último / primer salto`: si la iteración "
+      f"contrae, cada salto es ~γ veces el anterior, así que con n saltos este cociente debería rondar γ^(n−1).\n")
     passing = [s["name"] for s in summ if s["passes"]]
     w("## Para decidir\n")
     w(f"- **Pasan el filtro:** {', '.join(passing) if passing else 'ninguna'}.")
@@ -423,6 +469,20 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
             why.append(f"nDCG@10 {_f(s['ndcg'] / ref - 1 if ref else NAN, '{:+.1%}')} frente a SASRec")
         if why:
             w(f"- {s['name']} no pasa: {'; '.join(why)}.")
+    grow = [s for s in summ if len(s["jumps"]) > 1 and s["jump_ratio"] > 2 * gamma ** (len(s["jumps"]) - 1)]
+    if grow:
+        n = len(grow[0]["jumps"])
+        same = [k for k, v in pl_jumps.items() if len(v) == n]
+        bounds = {s["name"]: s["bound"] for s in summ}
+        w(f"- **Q no converge en {', '.join(s['name'] for s in grow)}** ({len(grow)} de {len(summ)}): en cada una de "
+          f"las {n} sincronizaciones de la target, Q(s,a) medio sube un salto que no se achica (último / primer "
+          f"salto {', '.join(_f(s['jump_ratio']) for s in grow)}; con contracción sería ~{gamma ** (n - 1):.2f}). "
+          "El filtro mira dónde está Q al final de la corrida, no si dejó de crecer: con más pasos (10.000 usuarios, "
+          "más sincronizaciones) Q seguiría subiendo. "
+          + (f"Los placebos saltan lo mismo (salto medio / cota "
+             f"{', '.join(k + '′ ' + _f(np.mean(v) / bounds[k]) for k, v in pl_jumps.items() if v)}), "
+             "así que el crecimiento no depende de qué transiciones se premian. " if same else "")
+          + "La recompensa no lo corrige; lo controlan γ y target_every, que siguen provisorios.")
     w("- Entre las que pasan, la elección es del equipo. Lo que el reporte permite comparar: la razón entre "
       "recompensas (cuánto distingue descubrir de re-escuchar, ADR-002), cuánto pesa L_Q en el codificador "
       "(‖∇L_Q‖/‖∇L_s‖: cerca de 0, el RL casi no influye; sobre 1, domina) y si las pérdidas compiten (cos < 0).\n")
@@ -454,6 +514,17 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
       "SASRec. En las columnas Δ, candidata − placebo y, entre paréntesis, SASRec otra semilla − SASRec. `✓`: el "
       "efecto del contenido supera al ruido. Candidata y placebo comparten semilla, así que la referencia de ruido es "
       "conservadora: un `✓` no se explica por la semilla; su ausencia no prueba que no haya efecto.\n")
+    w("**¿De dónde sale el cambio de sesgo frente a SASRec?** El total (candidata − SASRec) se separa en lo que "
+      "produce entrenar Q con esa escala de recompensa (placebo − SASRec) y lo que agrega qué transiciones se "
+      "premian (candidata − placebo).\n")
+    t = pd.DataFrame([{"Candidata": r["name"],
+                       **{f"{lab}: {part}": f"{r['split'][k][i]:{fmt}}"
+                          for k, lab, fmt in (("delta", "%ΔMedian (pp)", "+.1f"), ("arp", "ARP@10", "+,.0f"))
+                          for i, part in enumerate(("total", "escala (placebo)", "contenido"))}}
+                      for r in attr]).set_index("Candidata")
+    w(_tbl(t, fmt="{}") + "\n")
+    w(f"Ruido de semilla en las mismas columnas: %ΔMedian {trows[1]['delta'] - trows[0]['delta']:+.1f} pp, "
+      f"ARP@10 {trows[1]['arp'] - trows[0]['arp']:+,.0f}.\n")
     if paths:
         w("## Figuras\n")
         for pth in paths:
@@ -465,8 +536,8 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
       "usuarios (`python -m src.models.sqn.train`) y revisarse con estas mismas curvas antes de cerrar F6.3.")
     w("- El piso Var(r) es una aproximación: ignora cuánto de la re-escucha se puede anticipar desde s_t y la "
       "varianza que agrega el término γ·Q(s', a*).")
-    w("- Solo calidad y estabilidad: el efecto de la recompensa sobre el sesgo de popularidad se mide en fases "
-      "posteriores.\n")
+    w("- El sesgo y el solapamiento de F6.4.1 son evidencia preliminar (1.000 usuarios, una semilla por corrida, "
+      "corte val); la evaluación de sesgo con el protocolo completo es de F7 y F8.\n")
     out = Path(out) if out else ROOT / cfg["paths"]["reports"] / "sqn_stability.md"
     out.write_text("\n".join(L))
     return out, summ, prior

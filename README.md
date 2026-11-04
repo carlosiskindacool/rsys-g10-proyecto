@@ -72,8 +72,8 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/sasrec_hparams.md](reports/sasrec_hparams.md) | F5.3: búsqueda de hiperparámetros de SASRec en val y comparación con MostPopular / ItemKNN (`python -m src.report.sasrec_hparams`) |
 | [reports/sasrec_eval.md](reports/sasrec_eval.md) | F5.4: SASRec con los 115.779 usuarios (val y test) frente a los baselines; curvas de entrenamiento (`python -m src.report.sasrec_eval`, figuras con `sasrec_curves`) |
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
-| [reports/sqn_stability.md](reports/sqn_stability.md) | F6.4: curvas de estabilidad de SQN (Q, error TD, L_s / L_Q, gradientes) y candidatas de recompensa (`python -m src.report.sqn_stability`, ~1 h, reanudable) |
-| `reports/figures/` | figuras (`fig1`…`fig15`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN) |
+| [reports/sqn_stability.md](reports/sqn_stability.md) | F6.4: curvas de estabilidad de SQN (Q, error TD, L_s / L_Q, gradientes) y candidatas de recompensa; F6.4.1: placebo de recompensa y SASRec con otra semilla para atribuir el cambio del Top-K (`python -m src.report.sqn_stability`, ~2 h, reanudable) |
+| `reports/figures/` | figuras (`fig1`…`fig16`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN, `fig16` de la atribución recompensa vs ruido) |
 
 Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
 

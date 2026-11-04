@@ -27,11 +27,60 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-No hay decisiones bloqueantes abiertas. La próxima es ADR-004 (canal de la señal Q), que sale de F7.
+- **Recompensa, γ y target_every de SQN (F6.3, [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42)).**
+  Las candidatas y el filtro están en [`reports/sqn_stability.md`](../../reports/sqn_stability.md). Solo B
+  (descubrir 1, re-escucha 2) pasa el filtro, pero Q sigue creciendo en todas (bitácora del 2026-11-04). Lo decide
+  el equipo.
+- ADR-004 (canal de la señal Q), que sale de F7.
 
 ## Bitácora
 
 ### 2026-11-04
+
+**Estabilidad de SQN y candidatas de recompensa (F6.4, F6.4.1)**
+
+Todas las cifras salen de [`reports/sqn_stability.md`](../../reports/sqn_stability.md) (`python -m
+src.report.sqn_stability`, corte val, 1.000 usuarios, 5 épocas, una semilla). **No se elige la recompensa:** queda
+para el equipo en F6.3.
+
+- **Instrumentación:** `StabilityMonitor` (`src/models/sqn/monitor.py`) guarda en `history.json -> monitor`, cada
+  25 pasos, la escala de Q, el error TD, L_s y L_Q por separado y las normas de gradiente por grupo. Cada 50 pasos
+  agrega una sonda del gradiente de cada pérdida sobre el codificador compartido, con su coseno. Se configura en
+  `sequential.sqn.monitor`. No cambia el entrenamiento: hay un test con dropout que da los mismos pesos.
+- **Candidatas:** razón {5, 2} × escala {la de #98, máximo 1}, más una sin parte constante (A 1/5, B 1/2, C 0,2/1,
+  D 0,5/1, E 0/1). El filtro (Q p99 ≤ 1,5 × cota y nDCG@10 ≥ 95 % de SASRec) se fijó en `config/data.yaml` antes
+  de entrenar.
+- **La escala de la recompensa es lo que daña.**
+  - A pierde 20 % de nDCG@10 frente a SASRec. B a E quedan a ±1 %.
+  - El piso de L_Q ≈ Var(r) = p(1−p)Δ² se confirma: en la corrida versionada de 10.000 usuarios la brecha de
+    pérdida SQN − SASRec es 4,34 y el piso predicho, 4,0.
+  - El placebo de A (mismas recompensas permutadas) también pierde 15 %, así que el daño viene de la escala y
+    la varianza, no de qué se premia.
+- **Q no converge en ninguna candidata.**
+  - Q(s,a) medio sube en escalón en cada sincronización de la target (fig12), y los saltos no se achican: el
+    cociente último / primer salto da 0,86–1,28, cuando con γ = 0,5 debería rondar 0,25. Los placebos saltan igual.
+  - Por el filtro solo pasa B, pero porque en 5 épocas hubo 3 sincronizaciones. C, D y E fallan con Q p99 ≈ 2,15 ×
+    cota y valores absolutos menores que los de B.
+  - El crecimiento no lo corrige la recompensa: lo controlan γ y target_every, que siguen provisorios.
+  - No se cambió el filtro después de ver los resultados. Queda para el equipo si F6.3 ajusta target_every / γ
+    antes de elegir la recompensa, o junto con eso.
+- **El Top-K de SASRec es muy sensible a la semilla.** Dos SASRec con semillas 42 y 43 comparten solo 41,5 % del
+  top-10.
+  - Con escala ≤ 2 (B a E), el SQN no se aleja de SASRec más que otra semilla. Además, el top-10 que cambia entre
+    candidata y placebo (35–44 %) queda bajo el ruido de semilla (59 %).
+  - Solo A cambia el Top-K más allá del ruido.
+- **El aumento de popularidad del SQN frente a SASRec viene sobre todo de entrenar Q a esa escala, no de qué se
+  premia.**
+  - En A, %ΔMedian sube +57,7 pp: +51,5 aparecen ya con el placebo y +6,3 son del contenido.
+  - En B a E, el placebo aporta entre +5 y +13 pp y el contenido entre −6 y +2,5 pp. El ruido de semilla es
+    +2,7 pp.
+  - Esto corrige la lectura de que la correlación re-escucha–popularidad explicaba el sesgo del SQN versionado:
+    la correlación existe, pero explica poco.
+  - Es una sola semilla por corrida. El ruido de ARP@10 (+14) seguramente está subestimado, así que los ✓ de esa
+    columna son débiles.
+- **Implicancia para r_bias (H1, F8.2):** si a escala ~1 el contenido de la recompensa apenas mueve el Top-K, un
+  r_bias de escala parecida podría no moverlo tampoco. Subir la escala degrada nDCG@10 y agrega popularidad por el
+  solo efecto de escala. Conviene medir r_bias contra su propio placebo con este mismo protocolo.
 
 **Entrenamiento de SQN conectado (F6.3 parcial, valores PROVISORIOS)**
 

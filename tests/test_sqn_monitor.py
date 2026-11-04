@@ -225,3 +225,13 @@ def test_atribucion_compara_contenido_con_ruido():
     assert r["far"] is True                                             # 0,50 < 0,75
     assert r["delta"] == (8.0, 1.0, True) and r["distinct"] == (-8, 2, True)
     assert r["change"] == (pytest.approx(0.75), pytest.approx(0.25), True)
+    assert r["split"]["delta"] == (10.0, 2.0, 8.0)                     # total = escala (placebo) + contenido
+
+
+def test_saltos_de_q_en_cada_sincronizacion():
+    from src.report.sqn_stability import sync_jumps
+    # Q medio constante dentro de cada tramo de 100 pasos y un escalón en cada sincronización
+    recs = [{"t": t, "q_sa_mean": 1.0 + (t - 1) // 100 * 0.5} for t in range(25, 301, 25)]
+    recs[2]["q_sa_mean"] = None                                         # registros sin Q se saltan
+    assert sync_jumps(recs, 100) == pytest.approx([0.5, 0.5])          # en t=100 y t=200 (t=300 es el final)
+    assert sync_jumps([], 100) == []

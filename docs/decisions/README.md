@@ -53,6 +53,12 @@ Para que otra persona pueda entrenar SQN mientras F6.4 (instrumentación) está 
   evidencia débil (corrida corta, dominada por el aprendizaje inicial de L_s, sin Q ni L_Q por separado, que
   llegan con F6.4); se elige 1000 por ser el más estable en principio (objetivo más quieto) y el mejor aquí.
   F6.3 debe revisarlo con la instrumentación de F6.4.
+- **Corrida con valores provisorios y pesos versionados:** `python -m src.models.sqn.train` (10.000 usuarios,
+  10 épocas, 164 min, sin divergencia). Mejor época 9: val nDCG@10 0,1910 y Recall@10 0,0941, contra 0,2049 y
+  0,1031 de SASRec (mismos 5.000 usuarios de val). Pesos en `data/processed/runs/temporal/val/SQN/`
+  (`model.pt`, `config.json`, `history.json`; excepción en `.gitignore`). **No son definitivos:** para cerrar F6.3
+  faltan F6.4 (escala de Q, L_s y L_Q por separado), una búsqueda en val de recompensa y γ, y la tabla
+  Sequential vs SQN.
 - **Bug encontrado al conectar:** MPS no admite dropout en `scaled_dot_product_attention` sin gradiente, y el
   argmax online del estado siguiente se calculaba en modo `train`. Ahora se calcula en `eval()` (sin dropout),
   lo que además quita ruido a la elección de a\*. En CPU no se veía.

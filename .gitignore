@@ -14,6 +14,12 @@ data/processed/runs/temporal/val/SASRec/*
 !data/processed/runs/temporal/val/SASRec/model.pt
 !data/processed/runs/temporal/val/SASRec/config.json
 !data/processed/runs/temporal/val/SASRec/history.json
+# excepción: checkpoint del SQN con valores PROVISORIOS (F6.3 parcial), 30 MB (SASRec + cabezal Q)
+!data/processed/runs/temporal/val/SQN/
+data/processed/runs/temporal/val/SQN/*
+!data/processed/runs/temporal/val/SQN/model.pt
+!data/processed/runs/temporal/val/SQN/config.json
+!data/processed/runs/temporal/val/SQN/history.json
 __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/

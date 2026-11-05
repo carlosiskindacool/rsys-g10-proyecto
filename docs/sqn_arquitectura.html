@@ -1,0 +1,321 @@
+<title>Arquitectura del SQN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: documento de una columna (~68ch) con diagramas más anchos; el color codifica el papel de cada pieza
+   (verde azulado = cabeza supervisada, ámbar = cabeza Q, neutro = codificador compartido). */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #17201f; --muted: #56625f; --line: #cfd8d6;
+  --sup: #0f7d73; --sup-soft: #dcefec; --q: #b5650d; --q-soft: #f7e8d6; --enc: #4a5a70; --enc-soft: #e4e9f0;
+  --bad: #b23a3a;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121817; --surface: #1a2221; --fg: #e3ebe9; --muted: #9aa8a5; --line: #33403e;
+  --sup: #4cc3b6; --sup-soft: #173a36; --q: #e9a352; --q-soft: #3d2c17; --enc: #9fb2cc; --enc-soft: #243042;
+  --bad: #ec7b7b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121817; --surface: #1a2221; --fg: #e3ebe9; --muted: #9aa8a5; --line: #33403e;
+  --sup: #4cc3b6; --sup-soft: #173a36; --q: #e9a352; --q-soft: #3d2c17; --enc: #9fb2cc; --enc-soft: #243042;
+  --bad: #ec7b7b; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px; }
+main { max-width: 960px; margin: 0 auto; display: grid; gap: 56px; }
+.prose { max-width: 68ch; display: grid; gap: 14px; }
+header { display: grid; gap: 12px; max-width: 68ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.25em; display: grid; gap: 6px; }
+.lede { font-size: 1.12rem; color: var(--muted); }
+code, .m { font-family: var(--f-mono); font-size: .9em; }
+.formula { font-family: var(--f-mono); font-size: .98rem; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
+.sup { color: var(--sup); font-weight: 600; } .q { color: var(--q); font-weight: 600; } .enc { color: var(--enc); font-weight: 600; }
+.fig { display: grid; gap: 10px; }
+.fig .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.fig figcaption { font-size: .9rem; color: var(--muted); max-width: 68ch; }
+svg text { font-family: var(--f-body); fill: var(--fg); }
+svg .mono { font-family: var(--f-mono); }
+svg .muted { fill: var(--muted); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; min-width: 640px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--f-display); font-weight: 600; font-size: .95rem; }
+thead th { border-bottom: 2px solid var(--fg); }
+td:first-child { white-space: nowrap; font-weight: 500; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.callout { border-left: 3px solid var(--q); padding: 4px 0 4px 16px; display: grid; gap: 8px; max-width: 68ch; }
+.callout.ok { border-left-color: var(--sup); }
+a { color: var(--sup); }
+a:focus-visible { outline: 2px solid var(--sup); outline-offset: 2px; }
+.files { display: grid; gap: 0; }
+.files div { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.files div > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .files div { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">IIC3633 · Grupo 10 · F6 · SQN sobre Music4All-Onion</span>
+    <h1>Arquitectura del SQN</h1>
+    <p class="lede">Qué datos entran, qué hace cada cabeza de la red, cómo se calcula el objetivo TD y por qué hoy Q no converge. Incluye las dos variantes del objetivo TD que estamos probando.</p>
+  </header>
+
+  <section class="prose">
+    <h2>La idea en una frase</h2>
+    <p>El SQN (Xin et al., 2020) es un <span class="enc">SASRec</span> con <strong>dos cabezas sobre el mismo estado</strong>. La <span class="sup">cabeza supervisada</span> aprende a predecir qué canción descubre el usuario y es la que recomienda. La <span class="q">cabeza Q</span> aprende cuánta recompensa trae cada canción. Q nunca recomienda: influye en la recomendación solo porque sus gradientes también entrenan el codificador compartido.</p>
+  </section>
+
+  <section class="fig">
+    <h2>1. De la trayectoria a una transición</h2>
+    <div class="prose">
+      <p>Cada usuario tiene una trayectoria continua, sin cortes de sesión (ADR-003). Solo los <strong>descubrimientos</strong> son decisiones; las re-escuchas son contexto y dan la recompensa (ADR-002). <code>TransitionLoader</code> arma una transición por descubrimiento de train:</p>
+    </div>
+    <div class="scroll">
+      <svg viewBox="0 0 880 240" role="img" aria-label="Trayectoria de un usuario con la ventana s_t, la acción a_t, el estado siguiente y la recompensa">
+        <defs>
+          <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--muted)"/></marker>
+        </defs>
+        <!-- s_t -->
+        <path d="M20 70 V62 H254 V70" style="fill:none; stroke: var(--enc); stroke-width:1.5"/>
+        <text x="20" y="50" font-size="13" style="fill: var(--enc)">s_t: ventana antes de C</text>
+        <text x="301" y="50" font-size="13" text-anchor="middle" style="fill: var(--sup); font-weight:600">a_t = C</text>
+        <!-- tokens -->
+        <g font-size="14" text-anchor="middle">
+          <rect x="20" y="80" width="70" height="44" rx="6" style="fill: var(--sup-soft); stroke: var(--sup)"/><text x="55" y="107">A</text>
+          <rect x="102" y="80" width="70" height="44" rx="6" style="fill: var(--sup-soft); stroke: var(--sup)"/><text x="137" y="107">B</text>
+          <rect x="184" y="80" width="70" height="44" rx="6" style="fill: var(--surface); stroke: var(--line)"/><text x="219" y="107">A</text>
+          <rect x="266" y="80" width="70" height="44" rx="6" style="fill: var(--sup-soft); stroke: var(--sup); stroke-width:2.5"/><text x="301" y="107" style="font-weight:600">C</text>
+          <rect x="348" y="80" width="70" height="44" rx="6" style="fill: var(--q-soft); stroke: var(--q)"/><text x="383" y="107">C</text>
+          <rect x="430" y="80" width="70" height="44" rx="6" style="fill: var(--surface); stroke: var(--line)"/><text x="465" y="107">B</text>
+          <rect x="512" y="80" width="70" height="44" rx="6" style="fill: var(--sup-soft); stroke: var(--sup)"/><text x="547" y="107">E</text>
+          <text x="620" y="107" class="muted">…</text>
+        </g>
+        <!-- s_{t+1} -->
+        <path d="M20 134 V142 H500 V134" style="fill:none; stroke: var(--enc); stroke-width:1.5"/>
+        <text x="20" y="162" font-size="13" style="fill: var(--enc)">s_{t+1}: todo hasta antes del siguiente descubrimiento (E), incluida C</text>
+        <!-- recompensa -->
+        <path d="M383 128 V188" style="stroke: var(--q); stroke-width:1.5" marker-end="url(#ar1)"/>
+        <text x="395" y="202" font-size="13" style="fill: var(--q)">C se vuelve a escuchar → r_t = relisten (si no, discover)</text>
+        <!-- leyenda -->
+        <g font-size="12">
+          <rect x="660" y="84" width="16" height="12" rx="3" style="fill: var(--sup-soft); stroke: var(--sup)"/><text x="684" y="94" class="muted">descubrimiento</text>
+          <rect x="660" y="104" width="16" height="12" rx="3" style="fill: var(--surface); stroke: var(--line)"/><text x="684" y="114" class="muted">re-escucha (contexto)</text>
+          <rect x="660" y="124" width="16" height="12" rx="3" style="fill: var(--q-soft); stroke: var(--q)"/><text x="684" y="134" class="muted">re-escucha de a_t</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Una transición es (s_t, a_t, r_t, s_{t+1}). La recompensa vale <code>discover</code> si el ítem descubierto no se vuelve a escuchar dentro de train y <code>relisten</code> si sí. El último descubrimiento de cada usuario es terminal: no hay s_{t+1} y el objetivo es solo r_t.</figcaption>
+  </section>
+
+  <section class="fig">
+    <h2>2. La red: un codificador, dos cabezas</h2>
+    <div class="scroll">
+      <svg viewBox="0 0 900 360" role="img" aria-label="Codificador SASRec compartido con cabeza supervisada y cabeza Q">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--fg)"/></marker>
+          <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--sup)"/></marker>
+          <marker id="arQ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--q)"/></marker>
+        </defs>
+        <!-- codificador -->
+        <rect x="14" y="146" width="132" height="66" rx="8" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="80" y="175" font-size="14" text-anchor="middle">s_t</text>
+        <text x="80" y="195" font-size="12" text-anchor="middle" class="muted">hasta 50 ítems</text>
+        <rect x="176" y="146" width="148" height="66" rx="8" style="fill: var(--enc-soft); stroke: var(--enc)"/>
+        <text x="250" y="175" font-size="14" text-anchor="middle">Embeddings</text>
+        <text x="250" y="195" font-size="12" text-anchor="middle" class="muted">ítem + posición</text>
+        <rect x="354" y="146" width="160" height="66" rx="8" style="fill: var(--enc-soft); stroke: var(--enc)"/>
+        <text x="434" y="175" font-size="14" text-anchor="middle">2 bloques Transformer</text>
+        <text x="434" y="195" font-size="12" text-anchor="middle" class="muted">atención causal</text>
+        <rect x="544" y="154" width="84" height="50" rx="25" style="fill: var(--enc-soft); stroke: var(--enc); stroke-width:2"/>
+        <text x="586" y="176" font-size="14" text-anchor="middle" class="mono">h_t</text>
+        <text x="586" y="193" font-size="11" text-anchor="middle" class="muted">d = 64</text>
+        <path d="M146 179 H172" style="stroke: var(--fg); stroke-width:1.5" marker-end="url(#ar2)"/>
+        <path d="M324 179 H350" style="stroke: var(--fg); stroke-width:1.5" marker-end="url(#ar2)"/>
+        <path d="M514 179 H540" style="stroke: var(--fg); stroke-width:1.5" marker-end="url(#ar2)"/>
+        <text x="264" y="128" font-size="12" text-anchor="middle" class="muted">codificador compartido (SASRec)</text>
+        <path d="M176 136 H514" style="stroke: var(--enc); stroke-width:1; stroke-dasharray: 2 3"/>
+        <!-- cabezas -->
+        <path d="M628 170 C 645 120, 650 90, 668 88" style="fill:none; stroke: var(--sup); stroke-width:1.8" marker-end="url(#arS)"/>
+        <path d="M628 188 C 645 240, 650 270, 668 272" style="fill:none; stroke: var(--q); stroke-width:1.8" marker-end="url(#arQ)"/>
+        <rect x="672" y="30" width="214" height="118" rx="8" style="fill: var(--sup-soft); stroke: var(--sup); stroke-width:1.5"/>
+        <text x="686" y="56" font-size="15" style="fill: var(--sup); font-weight:600">Cabeza supervisada</text>
+        <text x="686" y="80" font-size="13" class="mono">score(i) = h_t · e_i</text>
+        <text x="686" y="104" font-size="13">→ recomienda el Top-10</text>
+        <text x="686" y="126" font-size="13">→ L_s: cross-entropy</text>
+        <rect x="672" y="214" width="214" height="118" rx="8" style="fill: var(--q-soft); stroke: var(--q); stroke-width:1.5"/>
+        <text x="686" y="240" font-size="15" style="fill: var(--q); font-weight:600">Cabeza Q</text>
+        <text x="686" y="264" font-size="13" class="mono">Q(s_t, i) = W_q h_t + b_q</text>
+        <text x="686" y="288" font-size="13">→ no recomienda</text>
+        <text x="686" y="310" font-size="13">→ L_Q: error TD²</text>
+        <!-- gradientes -->
+        <path d="M672 64 H434 V142" style="fill:none; stroke: var(--sup); stroke-width:1.3; stroke-dasharray: 5 4" marker-end="url(#arS)"/>
+        <text x="452" y="56" font-size="12" style="fill: var(--sup)">gradiente de L_s</text>
+        <path d="M672 300 H434 V216" style="fill:none; stroke: var(--q); stroke-width:1.3; stroke-dasharray: 5 4" marker-end="url(#arQ)"/>
+        <text x="452" y="320" font-size="12" style="fill: var(--q)">gradiente de L_Q</text>
+      </svg>
+    </div>
+    <figcaption>Se entrena con <span class="m">L = L_s + L_Q</span>. Las líneas punteadas son los gradientes: ambos llegan al mismo codificador. Los scores supervisados usan los mismos vectores <span class="m">e_i</span> que los embeddings de entrada (pesos atados). Q tiene 56.512 salidas, una por canción del catálogo.</figcaption>
+  </section>
+
+  <section class="prose">
+    <h2>3. El objetivo TD</h2>
+    <p>La cabeza Q aprende a acercar Q(s_t, a_t) a un objetivo <span class="m">y</span> que se arma con la recompensa de ahora y con lo que vale el estado siguiente:</p>
+    <div class="formula">y = r_t + γ · Q<sub>evalúa</sub>(s_{t+1}, a*) &nbsp;&nbsp; con &nbsp;&nbsp; a* = argmax<sub>i no escuchado</sub> Q<sub>elige</sub>(s_{t+1}, i) &nbsp;&nbsp;·&nbsp;&nbsp; γ = 0,5</div>
+    <p>Es <strong>Double Q-learning</strong>: una red elige la mejor acción siguiente (a*) y <em>otra</em> la evalúa. Se separan porque el máximo entre muchos valores con ruido casi siempre cae en uno inflado por el ruido. Si la misma red elige y evalúa, ese error entra completo al objetivo. Con una red evaluadora independiente, el error no se repite.</p>
+    <p>Si Q estuviera bien estimado, nunca pasaría de su cota <span class="m">r_max / (1 − γ)</span>: es lo máximo que se puede juntar si todas las recompensas fueran la mayor.</p>
+  </section>
+
+  <section class="fig">
+    <h2>4. Tres formas de armar el objetivo</h2>
+    <div class="prose">
+      <p>Lo que cambia entre variantes es <strong>qué red elige a*, qué red lo evalúa y entre qué ítems se busca</strong>. El resto (datos, codificador, cabezas, recompensas, evaluación) es igual. Se elige con <code>sequential.sqn.double_q</code> y <code>sequential.sqn.next_topk</code> en <code>config/data.yaml</code>.</p>
+    </div>
+    <div class="scroll">
+      <svg viewBox="0 0 900 250" role="img" aria-label="Las tres variantes del objetivo TD: actual, paper y top-10">
+        <defs>
+          <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--muted)"/></marker>
+        </defs>
+        <!-- actual -->
+        <text x="20" y="28" font-size="15" style="font-weight:600">actual (F6.2)</text>
+        <rect x="20" y="52" width="118" height="58" rx="8" style="fill: var(--q-soft); stroke: var(--q)"/>
+        <text x="79" y="77" font-size="13" text-anchor="middle">online</text>
+        <text x="79" y="96" font-size="11" text-anchor="middle" class="muted">aprende y elige</text>
+        <rect x="160" y="52" width="118" height="58" rx="8" style="fill: var(--surface); stroke: var(--muted); stroke-dasharray: 4 3"/>
+        <text x="219" y="77" font-size="13" text-anchor="middle">copia congelada</text>
+        <text x="219" y="96" font-size="11" text-anchor="middle" class="muted">solo evalúa</text>
+        <path d="M100 116 C 120 150, 200 150, 216 118" style="fill:none; stroke: var(--bad); stroke-width:1.5" marker-end="url(#ar3)"/>
+        <text x="149" y="166" font-size="12" text-anchor="middle" style="fill: var(--bad)">se copia cada 1000 pasos</text>
+        <text x="20" y="200" font-size="12" class="muted">a* entre ~56k ítems</text>
+        <text x="20" y="220" font-size="12" class="muted">tras cada copia, elige y evalúa</text>
+        <text x="20" y="238" font-size="12" class="muted">la misma red: error inflado</text>
+        <!-- paper -->
+        <text x="320" y="28" font-size="15" style="font-weight:600">paper (Xin et al. 2020, Alg. 1)</text>
+        <rect x="320" y="52" width="104" height="58" rx="8" style="fill: var(--q-soft); stroke: var(--q)"/>
+        <text x="372" y="77" font-size="13" text-anchor="middle">red a</text>
+        <text x="372" y="96" font-size="11" text-anchor="middle" class="muted">aprende</text>
+        <rect x="474" y="52" width="104" height="58" rx="8" style="fill: var(--q-soft); stroke: var(--q)"/>
+        <text x="526" y="77" font-size="13" text-anchor="middle">red b</text>
+        <text x="526" y="96" font-size="11" text-anchor="middle" class="muted">aprende</text>
+        <circle cx="449" cy="81" r="15" style="fill: var(--surface); stroke: var(--fg)"/>
+        <text x="449" y="86" font-size="12" text-anchor="middle">½</text>
+        <text x="449" y="140" font-size="12" text-anchor="middle">moneda en cada paso:</text>
+        <text x="449" y="158" font-size="12" text-anchor="middle">una aprende y elige, la otra evalúa</text>
+        <text x="320" y="200" font-size="12" class="muted">a* entre ~56k ítems</text>
+        <text x="320" y="220" font-size="12" class="muted">nunca se copian: errores</text>
+        <text x="320" y="238" font-size="12" class="muted">independientes</text>
+        <!-- top10 -->
+        <text x="620" y="28" font-size="15" style="font-weight:600">top-10</text>
+        <rect x="620" y="52" width="118" height="58" rx="8" style="fill: var(--q-soft); stroke: var(--q)"/>
+        <text x="679" y="77" font-size="13" text-anchor="middle">online</text>
+        <text x="679" y="96" font-size="11" text-anchor="middle" class="muted">aprende y elige</text>
+        <rect x="760" y="52" width="118" height="58" rx="8" style="fill: var(--surface); stroke: var(--muted); stroke-dasharray: 4 3"/>
+        <text x="819" y="77" font-size="13" text-anchor="middle">copia congelada</text>
+        <text x="819" y="96" font-size="11" text-anchor="middle" class="muted">solo evalúa</text>
+        <rect x="620" y="128" width="258" height="40" rx="8" style="fill: var(--sup-soft); stroke: var(--sup)"/>
+        <text x="749" y="153" font-size="12" text-anchor="middle">a* solo entre el top-10 supervisado en s_{t+1}</text>
+        <text x="620" y="200" font-size="12" class="muted">el max ya no puede caer en ítems</text>
+        <text x="620" y="220" font-size="12" class="muted">cuyo Q casi no se entrenó</text>
+        <text x="620" y="238" font-size="12" class="muted">(idea de discrete BCQ)</text>
+      </svg>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>Elige a*</th><th>Evalúa a*</th><th>Busca a* entre</th><th>Costo y riesgo</th></tr></thead>
+        <tbody>
+          <tr><td>actual <span class="m">double_q: target</span></td><td>la red que aprende</td><td>una copia que vuelve a ser igual cada 1000 pasos</td><td>todo lo no escuchado (~56k)</td><td>Es lo que hay hoy. Q sube un escalón en cada copia y no converge.</td></tr>
+          <tr><td>paper <span class="m">double_q: swap</span></td><td>la red que aprende ese paso (a o b, al azar)</td><td>la otra red, que también aprende</td><td>todo lo no escuchado</td><td>Es el Algoritmo 1 del paper. Doble de parámetros, mismo cómputo por paso, y cada red recibe ~la mitad de las actualizaciones. Recomienda la red a.</td></tr>
+          <tr><td>top-10 <span class="m">next_topk: 10</span></td><td>la red que aprende</td><td>la copia, como hoy</td><td>los 10 que recomendaría la cabeza supervisada</td><td>Se aparta del paper y agrega un hiperparámetro (k). Usa una pieza que el SQN ya tiene.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>5. Por qué hoy Q no converge</h2>
+    <p>En F6.4 medimos Q durante el entrenamiento (<code>reports/sqn_stability.md</code>, figura 12):</p>
+    <ul>
+      <li>Q(s,a) medio sube un escalón cada vez que se copia la red target, y los escalones no se achican. Con γ = 0,5, cada salto debería ser la mitad del anterior: el último debería valer ~0,25 veces el primero, y vale entre 0,86 y 1,28 según la recompensa.</li>
+      <li>Pasa con las cinco recompensas candidatas y también con sus placebos, que tienen las recompensas desordenadas. No depende de qué se premia.</li>
+      <li>Con recompensas de escala 1, Q termina con su percentil 99 en ~2,15 veces la cota: un valor imposible si estuviera bien estimado.</li>
+    </ul>
+    <p>La explicación: justo después de cada copia, la red que evalúa a* es idéntica a la que lo eligió, así que el error del máximo entra completo al objetivo. Ese objetivo inflado entrena la red, la red se vuelve a copiar, y el ciclo se repite. En una exploración aparte (no versionada) vimos además que a* casi nunca está entre lo que recomendaría el modelo y cae en canciones que fueron acción en train la mitad de veces que lo típico. Las dos variantes atacan cada una de estas causas.</p>
+  </section>
+
+  <section class="prose" id="resultados">
+    <h2>6. Resultados de las variantes</h2>
+    <p>Cifras de <code>reports/sqn_td_variants.md</code> (<code>python -m src.report.sqn_td_variants</code>, figura 17): corte val, 1.000 usuarios, una semilla por corrida y el mismo protocolo que F6.4. Recompensas B (descubrir 1, re-escucha 2) y C (0,2 y 1). SASRec con el mismo protocolo: nDCG@10 0,1550.</p>
+  </section>
+
+  <section class="fig">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variante</th><th>Q en la última época (B / C)</th><th>Q p99 / cota (B / C)</th><th>nDCG@10 vs SASRec (B / C)</th><th>Cumple las tres condiciones</th></tr></thead>
+        <tbody>
+          <tr><td>actual, 5 épocas</td><td>+17,0 % / +20,9 %</td><td>1,43 / <span style="color: var(--bad)">2,15</span></td><td>−0,9 % / +0,2 %</td><td>ninguna</td></tr>
+          <tr><td>paper, 5 épocas</td><td>+0,7 % / +2,1 %</td><td>1,21 / 1,48</td><td><span style="color: var(--bad)">−17,9 % / −11,3 %</span></td><td>ninguna (degrada)</td></tr>
+          <tr><td>paper, 10 épocas</td><td>−2,6 % / −1,5 %</td><td>1,26 / 1,49</td><td>−3,8 % / −2,7 %</td><td><span class="sup">B y C</span></td></tr>
+          <tr><td>top-10, 5 épocas</td><td>+11,9 % / +14,8 %</td><td>1,26 / <span style="color: var(--bad)">1,61</span></td><td>−0,8 % / +1,1 %</td><td>ninguna</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Las tres condiciones se fijaron en <code>config/data.yaml</code> antes de entrenar: Q sube menos de 5 % en la última época; Q p99 ≤ 1,5 × cota; nDCG@10 ≥ 95 % del de SASRec.</figcaption>
+  </section>
+
+  <section class="prose">
+    <ul>
+      <li><strong>Solo el paper frena el crecimiento de Q.</strong> Q se aplana cerca de E[r]/(1 − γ), que es lo que predecía el análisis de F6.4, y no hay escalones porque nunca se copia una red sobre la otra.</li>
+      <li><strong>El paper cuesta épocas, no calidad.</strong> Cada red recibe la mitad de las actualizaciones. Con 5 épocas pierde 11–18 % de nDCG; con 10 queda a 3–4 % de SASRec y sigue cumpliendo las tres condiciones. Ojo: SASRec se entrenó con 5 épocas.</li>
+      <li><strong>top-10 achica los escalones pero no los elimina.</strong> Los saltos en cada copia bajan (0,68 → 0,58 → 0,47 con B) y la calidad queda igual a SASRec, pero Q sigue subiendo 12–15 % en la última época.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h3>¿La recompensa cambia lo que se recomienda?</h3>
+    <p>Con un solo par de semillas parecía que el contenido de la recompensa bajaba la popularidad del Top-K ~5 puntos. Para saber si eso era ruido se entrenaron 5 semillas de SASRec y 3 placebos (recompensas desordenadas) por candidata:</p>
+    <ul>
+      <li>Entre semillas de SASRec, %ΔMedian varía con una desviación estándar de <strong>4,1 pp</strong> (de +11,7 a +22,5), y cambia el 58,6 % del top-10.</li>
+      <li>El efecto del contenido (candidata − media de sus placebos) es −4,6 pp en B y −2,9 pp en C, por debajo del umbral de 8,1 pp (2 × desviación estándar). <strong>No se distingue del ruido.</strong></li>
+      <li>Frente a su placebo, el top-10 cambia entre 41 % y 48 % según la variante: menos que entre dos semillas de SASRec.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Lo que esto significa:</strong> estabilizar Q es necesario, pero no basta. En el SQN la cabeza Q no recomienda; solo empuja el codificador compartido. A esta escala ese empujón no mueve el Top-K más que cambiar la semilla. Que la señal de Q llegue a la recomendación es la pregunta de ADR-004 (F7).</p>
+    </div>
+    <p>La ruta la decide el equipo en F6.3 (<a href="https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42">#42</a>). La que se adopte va en un ADR, y la contradicción entre el plan y el Algoritmo 1 del paper está registrada como D9 en <code>planning/project_plan.yaml</code>.</p>
+  </section>
+
+  <section class="prose">
+    <h2>Dónde vive cada pieza</h2>
+    <div class="files">
+      <div><code>src/models/sequential/data.py</code><span><code>TransitionLoader</code>: transiciones (s_t, a_t, s_{t+1}, done) desde las trayectorias.</span></div>
+      <div><code>src/models/sqn/data.py</code><span><code>RewardLoader</code>: agrega la recompensa (y el placebo con <code>placebo_seed</code>).</span></div>
+      <div><code>src/models/sqn/model.py</code><span><code>SQN</code> (SASRec + cabeza Q) y <code>DoubleSQN</code> (las dos redes del paper).</span></div>
+      <div><code>src/models/sqn/loss.py</code><span><code>td_terms</code> (objetivo TD, con top-k opcional), <code>SQNStep</code> (copia sincronizada) y <code>SwapStep</code> (moneda).</span></div>
+      <div><code>src/models/sqn/recommender.py</code><span><code>SQNRecommender</code>: elige modelo y paso según <code>double_q</code> y <code>next_topk</code>.</span></div>
+      <div><code>src/models/sqn/monitor.py</code><span><code>StabilityMonitor</code>: Q, error TD, L_s, L_Q y gradientes en <code>history.json</code>.</span></div>
+      <div><code>src/report/sqn_stability.py</code><span>Estudio de recompensas, placebo y ruido de semilla (F6.4, F6.4.1).</span></div>
+      <div><code>src/report/sqn_td_variants.py</code><span>Comparación de las tres variantes del objetivo TD.</span></div>
+      <div><code>config/data.yaml</code><span><code>sequential.sqn</code>: γ, recompensa, <code>target_every</code>, <code>double_q</code>, <code>next_topk</code> y los protocolos de los estudios.</span></div>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>Referencias</h2>
+    <ul>
+      <li>Xin, Karatzoglou, Arapakis y Jose (2020). <a href="https://arxiv.org/abs/2006.05779">Self-Supervised Reinforcement Learning for Recommender Systems</a>. SIGIR. Algoritmo 1: Double Q con dos redes alternadas.</li>
+      <li>van Hasselt (2010). Double Q-learning. NeurIPS.</li>
+      <li>Fujimoto, Conti, Ghavamzadeh y Pineau (2019). <a href="https://arxiv.org/abs/1910.01708">Benchmarking Batch Deep Reinforcement Learning Algorithms</a>. Discrete BCQ: restringir el max a acciones plausibles según los datos.</li>
+      <li>Xin et al. (2022). <a href="https://arxiv.org/abs/2111.03474">Supervised Advantage Actor-Critic for Recommender Systems</a>. WSDM. Los mismos autores notan que Q se sesga hacia valores positivos sin señales negativas.</li>
+    </ul>
+  </section>
+</main>

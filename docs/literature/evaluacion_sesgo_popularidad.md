@@ -1,7 +1,7 @@
 # Evaluación offline bajo sesgo de popularidad
 
-Referencias para la pendiente "Cómo evaluar si los ítems de nicho que se recomiendan le gustarían al usuario" de
-[`docs/decisions/README.md`](../decisions/README.md). Se agregaron el 2026-11-05. Las citas se verificaron contra
+Referencias para [ADR-009](../decisions/ADR-009-evaluacion-nicho.md) (cómo evaluar si la cola larga recomendada
+es relevante). Se agregaron el 2026-11-05. Las citas se verificaron contra
 Crossref, DBLP o la página del editor; el resumen de cada una dice lo que se usa de ella aquí y no reemplaza
 leerla antes de citarla en el informe.
 
@@ -29,7 +29,7 @@ nDCG sin ser peor.
     (*sparsity*) y el de popularidad.
   - Analiza cómo distorsionan la medición y propone dos diseños experimentales para reducirlos.
   - Es la cita para "el nDCG offline está sesgado hacia lo popular", y el lugar donde buscar diseños de test
-    alternativos (opción 1 de la pendiente).
+    alternativos (opción 1 de ADR-009).
 
 - **Yang, L., Cui, Y., Xuan, Y., Wang, C., Belongie, S. y Estrin, D. (2018).** Unbiased offline recommender
   evaluation for missing-not-at-random implicit feedback. En *Proceedings of the 12th ACM Conference on
@@ -39,5 +39,5 @@ nDCG sin ser peor.
   - Sostiene que, por el sesgo de popularidad de las plataformas, los datos implícitos registrados son MNAR.
   - Propone un evaluador offline con *inverse propensity scoring* (IPS), donde la propensión se estima a partir
     de la popularidad del ítem.
-  - Es la base de la opción 2 de la pendiente: un nDCG con pesos por propensión.
+  - Es la base de la opción 2 de ADR-009: un nDCG con pesos por propensión.
   - Nota: DBLP lista a Wang antes que a Xuan; el orden de arriba es el del PDF del paper.

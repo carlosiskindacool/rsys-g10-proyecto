@@ -21,6 +21,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
+| [009](ADR-009-evaluacion-nicho.md) | Cómo evaluar si la cola larga recomendada es relevante (acierto por grupo, IPS) | Propuesta — antes de F8 | F4 / F8 |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -31,33 +32,12 @@ siguen desde 006.
 - ADR-004 (canal de la señal Q), que sale de F7. Con la cabeza Q solo en el codificador compartido, el SQN final
   recomienda ítems algo **más** populares que SASRec (bitácora del 2026-11-05): F7 tiene que decidir cómo usar Q
   en la recomendación si se quiere mitigar el sesgo.
-- **Cómo evaluar si los ítems de nicho que se recomiendan le gustarían al usuario (antes de F8).**
-  - **El problema.** nDCG y Recall premian acertar lo que el usuario escuchó después. Esas escuchas vienen de un
-    mundo donde la exposición ya estaba sesgada hacia lo popular (feedback *missing-not-at-random*), así que el
-    test sobrerrepresenta ítems populares. Un modelo anti-sesgo puede bajar el nDCG aunque sus recomendaciones
-    de nicho fueran buenas para el usuario (Steck 2011; Bellogín, Castells y Cantador 2017; Yang et al. 2018;
-    citas completas en [`docs/literature/evaluacion_sesgo_popularidad.md`](../literature/evaluacion_sesgo_popularidad.md)).
-  - **El riesgo contrario.** Una baja de nDCG también puede ser una pérdida real: Random tiene poco sesgo y nDCG
-    casi nulo. Hay que distinguir "de nicho y plausible" de "de nicho y al azar". APLT, Coverage y Gini (F4.1–F4.2)
-    miden exposición, no si el ítem le gustaría al usuario.
-  - **Lo que hoy no podemos medir:** si un ítem de nicho que el usuario no escuchó le habría gustado. No hay
-    estudio con usuarios ni evaluación online.
-  - **Opciones con los datos que ya tenemos**, sin decidir. Cualquiera de ellas cambia el protocolo, así que va
-    en un ADR y en `config/data.yaml`:
-    1. **Acierto por grupo de popularidad.** nDCG y Recall solo sobre las escuchas futuras de ítems `tail` y
-       `mid` (`item_group`, con popularidad de train). Responde si el modelo acierta más de los descubrimientos de
-       nicho que el usuario de verdad hizo. Es la evidencia más directa disponible.
-    2. **nDCG con pesos por propensión** (IPS, Yang et al. 2018). Cada acierto pesa 1/P(i)^β, con P(i) de train.
-       Corrige que el test sobrerrepresente lo popular. Cuidado: β es una decisión, y los ítems muy raros
-       agregan varianza.
-    3. **Plausibilidad por contenido.** Similitud de géneros (`id_genres_tf-idf.tsv` de Music4All-Onion, ya
-       descargado) entre los ítems de nicho recomendados y el perfil del usuario en train. No es relevancia
-       observada, pero separa "nicho coherente con sus gustos" de "nicho al azar".
-    4. **Curva calidad–sesgo y tolerancia fijada de antemano.** La pregunta de investigación dice "sin degradar
-       de forma significativa"; falta fijar cuánto nDCG se acepta perder antes de ver los resultados de F8.
-       F6.4 usó 95 % de SASRec como filtro de estabilidad, no como criterio de la pregunta.
-  - **Propuesta:** decidir en equipo antes de F8. Las opciones 1 y 2 serían tareas de la suite de métricas (F4),
-    y la 3 una métrica de apoyo. Contexto en la bitácora del 2026-11-05.
+- **Cómo evaluar si la cola larga recomendada le gustaría al usuario: [ADR-009](ADR-009-evaluacion-nicho.md)
+  (propuesta).** El nDCG se mide contra un test sesgado hacia lo popular, así que un modelo anti-sesgo puede
+  bajarlo sin ser peor. El ADR compara dos opciones con cifras de
+  [`reports/niche_eval.md`](../../reports/niche_eval.md): acierto por grupo de popularidad, e nDCG con pesos por
+  propensión (IPS). Propone la primera como principal. Hay que decidirlo en equipo antes de F8, junto con cuánto
+  nDCG se acepta perder.
 
 ## Bitácora
 
@@ -134,7 +114,7 @@ no está medido.
     cuesta ~+2 % de popularidad.
   - **La evaluación.** Si F8 baja el sesgo, probablemente baje el nDCG medido contra un test sesgado hacia lo
     popular. Eso no es necesariamente malo si los ítems de nicho recomendados le gustarían al usuario, y hoy no
-    tenemos cómo medirlo. Se registra como pendiente ("Pendientes para discutir").
+    tenemos cómo medirlo. Propuesta en [ADR-009](ADR-009-evaluacion-nicho.md).
 
 ### 2026-11-04
 

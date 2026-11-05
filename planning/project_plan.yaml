@@ -1406,3 +1406,7 @@ discrepancies:
     topic: "Estructura del archivo de eventos (descubierta en F1.1)"
     plan: "reports/rl_feasibility.md (H1) dice que el archivo viene agrupado por usuario y que no hace falta un sort global."
     repo: "Falso: los usuarios aparecen intercalados en tramos cortos (en las primeras 2M filas, ~2.000 usuarios en ~63.000 tramos). Los conteos de empates (95.915) y de eventos fuera de orden (2.361.732) de ese reporte comparan solo filas adyacentes, así que no son exactos. Sí son correctas las estadísticas por usuario (n_events, primera y última escucha). src/data/temporal.py ordena en dos pasadas; el conteo exacto de empates es 404.713 (0,16%, en data/processed/sequences/info.json). El reporte de H1 no se modifica: es un resultado entregado."
+  - id: D9
+    topic: "Double Q-learning del SQN (F6.2)"
+    plan: "F6.2: 'TD loss con red target/copia según Xin et al. (2020)'."
+    repo: "El Algoritmo 1 de Xin et al. (2020) usa dos redes que aprenden y se alternan con una moneda en cada paso, sin sincronizarse (van Hasselt 2010). F6.2 implementó una copia congelada que se sincroniza cada target_every pasos (estilo DQN). En F6.4 Q sube un escalón en cada sincronización y no converge con ninguna recompensa ni con el placebo. src/report/sqn_td_variants.py compara la variante del paper (double_q: swap) y un max restringido al top-10 supervisado (next_topk: 10) con la actual; la ruta la decide el equipo en F6.3 y va en un ADR."

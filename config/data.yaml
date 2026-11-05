@@ -124,6 +124,12 @@ sequential:
     gamma: 0.5
     reward: {discover: 1.0, relisten: 5.0}
     target_every: 1000  # pasos entre copias online -> target (~7 por época con 10.000 usuarios); ver bitácora 2026-11-04
+    # Objetivo TD (variantes posteriores a F6.4; los valores por defecto son los de F6.2):
+    double_q: target    # target: copia congelada que se sincroniza cada target_every (F6.2)
+                        # swap: dos redes que aprenden y se alternan con una moneda, sin sincronizar
+                        #       (Xin et al. 2020, Algoritmo 1); target_every no se usa
+    next_topk: null     # null: a* = argmax de Q sobre todo lo no escuchado; k: solo entre el top-k de la
+                        # cabeza supervisada en s' (idea de discrete BCQ, Fujimoto et al. 2019)
     monitor:
       # F6.4: instrumentación de estabilidad por paso (src/models/sqn/monitor.py). No cambia el entrenamiento:
       # registra Q, error TD, L_s y L_Q por separado y normas de gradiente en history.json -> monitor.
@@ -153,3 +159,26 @@ sequential:
       placebo_seed: 0       # cada candidata se repite con las re-escuchas permutadas entre transiciones
       # El efecto del contenido de la recompensa se distingue del ruido si |métrica(candidata) - métrica(placebo)|
       # supera |métrica(SASRec otra semilla) - métrica(SASRec)| (fijado antes de ver resultados; una semilla).
+    td_study:
+      # ¿El crecimiento de Q de F6.4 se corrige con el objetivo TD? (src/report/sqn_td_variants.py). Mismo
+      # protocolo, SASRec de referencia y placebo que reward_study; candidatas B y C de reward_study.
+      candidates: [B, C]
+      variants:
+        actual: {double_q: target, next_topk: null}       # F6.2 (corridas de F6.4, se reutilizan)
+        paper: {double_q: swap, next_topk: null}          # Xin et al. 2020, Algoritmo 1
+        top10: {double_q: target, next_topk: 10}          # max restringido al top-10 supervisado
+      # Con "swap" cada red recibe ~la mitad de las actualizaciones: se repite con el doble de épocas para
+      # separar ese efecto (solo candidatas, sin placebo).
+      double_epochs: [paper]
+      # Lectura fijada ANTES de ver resultados (la ruta la decide el equipo):
+      max_last_growth: 0.05   # Q dejó de crecer si Q(s,a) medio sube < 5 % en la última época
+      # Estable = además Q p99 <= reward_study.q_bound_tol × cota; no degrada = reward_study.max_ndcg_drop.
+      # Efecto de la recompensa: top-10 que cambia vs su placebo y Δ %ΔMedian frente al ruido de semilla.
+      # Dispersión del ruido. Se agregó el 2026-11-04, después de ver ~-5 pp de contenido en %ΔMedian con B y C
+      # pero antes de correr estas semillas: con un solo par de semillas no se sabe cuánto es ruido.
+      noise_seeds: [43, 44, 45, 46]   # SASRec con estas semillas, además de la base
+      placebo_seeds: [0, 1, 2]        # placebos de cada candidata (variante actual) con otras permutaciones
+      # Regla (fijada antes de ver estas corridas): el desplazamiento de %ΔMedian por el contenido es
+      # distinguible del ruido si |candidata - media de sus placebos| > noise_sd_mult × desviación estándar de
+      # %ΔMedian entre semillas de SASRec, y la candidata queda fuera del rango de sus placebos.
+      noise_sd_mult: 2

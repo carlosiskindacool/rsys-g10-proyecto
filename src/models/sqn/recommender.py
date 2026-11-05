@@ -6,14 +6,19 @@ cambian el modelo (`SQN`), el loader (`RewardLoader`) y el paso (`SQNStep`):
     d = load_temporal_dataset("val")
     m = SQNRecommender(train=train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y target_every: config
 """
+import json
 from functools import partial
+from pathlib import Path
 
 from ...data.config import load_config
 from ..sequential.recommender import SASRecRecommender
 from .data import RewardLoader
-from .loss import SQNStep
+from .loss import SQNStep, SwapStep
 from .monitor import StabilityMonitor
-from .model import SQN
+from .model import SQN, DoubleSQN
+
+_CFG = object()                 # "tomar de config": permite pasar next_topk=None explícito
+DOUBLE_Q = ("target", "swap")
 
 
 class SQNRecommender(SASRecRecommender):
@@ -21,13 +26,27 @@ class SQNRecommender(SASRecRecommender):
     model_cls = SQN
     loss_name = "sqn_next_item_cross_entropy+td"
 
-    def __init__(self, *args, gamma=None, target_every=None, reward=None, monitor=None, **kw):
+    def __init__(self, *args, gamma=None, target_every=None, reward=None, monitor=None, double_q=None,
+                 next_topk=_CFG, **kw):
         super().__init__(*args, **kw)
         c = load_config()["sequential"]["sqn"]
         self.gamma = c["gamma"] if gamma is None else gamma
         self.target_every = c["target_every"] if target_every is None else target_every
         self.reward = c["reward"] if reward is None else reward
+        self.double_q = c.get("double_q", "target") if double_q is None else double_q
+        self.next_topk = c.get("next_topk") if next_topk is _CFG else next_topk
+        if self.double_q not in DOUBLE_Q:
+            raise ValueError(f"double_q debe ser uno de {DOUBLE_Q}, no {self.double_q!r}")
+        if self.next_topk is not None and self.next_topk < 1:
+            raise ValueError("next_topk debe ser >= 1 o None")
         self.train_extra = {"gamma": self.gamma, "target_every": self.target_every, "reward": self.reward}
+        # variantes del objetivo TD: solo entran a la identidad si no son las de F6.2 (las corridas previas se
+        # siguen reutilizando). Con "swap", target_every no se usa.
+        if self.double_q != "target":
+            self.train_extra["double_q"] = self.double_q
+        if self.next_topk is not None:
+            self.train_extra["next_topk"] = self.next_topk
+        self.model_cls = DoubleSQN if self.double_q == "swap" else SQN
         # F6.4: instrumentación por paso (no cambia el entrenamiento, por eso no entra en `train_extra`)
         self.monitor_cfg = c["monitor"] if monitor is None else monitor
 
@@ -36,10 +55,19 @@ class SQNRecommender(SASRecRecommender):
         return (f"SQN(W={self.window}, d={self.arch['d']}, L={self.arch['layers']}, "
                 f"H={self.arch['heads']}, γ={self.gamma})")
 
+    @classmethod
+    def from_run(cls, run_dir, **kw):
+        """Como el de SASRec, con la clase del modelo de la corrida (`DoubleSQN` si se entrenó con "swap")."""
+        t = json.loads((Path(run_dir) / "config.json").read_text())["train"]
+        kw.setdefault("double_q", t.get("double_q", "target"))
+        return super().from_run(run_dir, **kw)
+
     def training_setup(self):
         loader = partial(RewardLoader, discover=self.reward["discover"], relisten=self.reward["relisten"],
                          placebo_seed=self.reward.get("placebo_seed"))      # F6.4.1: solo en el placebo
-        return SQNStep(self.model, self.gamma, self.target_every), loader
+        if self.double_q == "swap":
+            return SwapStep(self.gamma, seed=self.seed, topk=self.next_topk), loader
+        return SQNStep(self.model, self.gamma, self.target_every, topk=self.next_topk), loader
 
     def make_monitor(self):
         m = self.monitor_cfg

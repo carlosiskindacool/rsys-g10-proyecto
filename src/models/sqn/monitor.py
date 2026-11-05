@@ -36,8 +36,14 @@ PROBE_PARAMS = ("blocks", "ln", "pos_emb")     # cuerpo del codificador comparti
 MAX_KEYS = ("q_sa_max",)
 
 
+def _part(name):
+    """Componente del SQN al que pertenece un parámetro, también dentro de `DoubleSQN` (`a.blocks...`)."""
+    parts = name.split(".")
+    return parts[1] if parts[0] in ("a", "b") and len(parts) > 1 else parts[0]
+
+
 def _group(name):
-    top = name.split(".")[0]
+    top = _part(name)
     return top if top in ("q_head", "item_emb") else "encoder"
 
 
@@ -87,7 +93,7 @@ def grad_norms(model):
 
 def loss_probe(model, terms, params=PROBE_PARAMS):
     """(‖∇L_s‖, ‖∇L_Q‖, cos) sobre los parámetros cuyo nombre empieza por `params`. No toca `.grad`."""
-    ps = [p for n, p in model.named_parameters() if p.requires_grad and n.split(".")[0] in params]
+    ps = [p for n, p in model.named_parameters() if p.requires_grad and _part(n) in params]
     flat = []
     for t in terms:
         gs = torch.autograd.grad(t, ps, retain_graph=True, allow_unused=True)

@@ -15,24 +15,38 @@ sobre la transición (s_t, a_t, r_t, s_{t+1}) que arma el `TransitionLoader` (F6
 
 `SQNStep` es el `step_loss(model, batch)` que espera `train_loop` (F5.3): guarda la red target y un
 contador interno para sincronizarla cada `every` pasos, así el bucle no necesita saber de SQN.
+
+Variantes del objetivo TD (experimento posterior a F6.4; ver `sequential.sqn` en `config/data.yaml`):
+
+- `SwapStep`: Double Q como en Xin et al. (2020, Algoritmo 1; van Hasselt 2010). Hay dos redes que aprenden, y
+  en cada paso una moneda decide cuál aprende y elige a*; la otra lo evalúa. Nunca se sincronizan: sus errores
+  quedan independientes. `SQNStep`, en cambio, usa una copia congelada que cada `every` pasos vuelve a ser igual
+  a la online, y justo después de copiar la que evalúa a* tiene el mismo error que la que lo eligió.
+- `topk`: a* se busca solo entre los k ítems que la cabeza supervisada recomendaría en s_{t+1}, no entre todo
+  el catálogo (idea de discrete BCQ, Fujimoto et al. 2019). Así se evita elegir ítems cuyo Q casi no se entrenó.
 """
 import copy
 
+import numpy as np
 import torch
 
 from ..sequential.train import next_item_loss
 
 
-def td_terms(q, action, reward, q_next_online, q_next_target, done, gamma, next_exclude=None):
-    """(Q(s_t, a_t), objetivo y, Q_target(s_{t+1}, a*), max_i Q_online(s_{t+1}, i)), todos (B,).
+def td_terms(q, action, reward, q_next_online, q_next_target, done, gamma, next_exclude=None, candidates=None):
+    """(Q(s_t, a_t), objetivo y, Q_target(s_{t+1}, a*), max Q_online(s_{t+1}, ·)), todos (B,).
 
     Double Q-learning: `q_next_online` elige a* (fuera de `next_exclude`) y `q_next_target` lo evalúa. Solo
     Q(s_t, a_t) lleva gradiente. Los dos últimos valen 0 en las filas terminales (no entran al objetivo).
+    `candidates` (B, k), opcional: a* se elige solo entre esos ítems (variante `topk`).
     """
     q_sa = q.gather(1, action[:, None]).squeeze(1)
     with torch.no_grad():
         online = q_next_online if next_exclude is None else q_next_online.masked_fill(next_exclude, float("-inf"))
-        best = online.argmax(1, keepdim=True)
+        if candidates is None:
+            best = online.argmax(1, keepdim=True)
+        else:
+            best = candidates.gather(1, online.gather(1, candidates).argmax(1, keepdim=True))
         live = (~done).to(q.dtype)
         q_next = q_next_target.gather(1, best).squeeze(1) * live
         online_max = online.gather(1, best).squeeze(1) * live
@@ -49,8 +63,9 @@ def td_loss(q, action, reward, q_next_online, q_next_target, done, gamma, next_e
     return torch.nn.functional.mse_loss(q_sa, y)
 
 
-def sqn_step_terms(model, target, batch, gamma):
-    """(L_s, L_Q, aux) de un batch de `TransitionLoader` + `reward`. `target` es la copia congelada del SQN.
+def sqn_step_terms(model, target, batch, gamma, topk=None):
+    """(L_s, L_Q, aux) de un batch de `TransitionLoader` + `reward`. `target` es la red que evalúa a*: la
+    copia congelada (`SQNStep`) o la otra red (`SwapStep`). Con `topk`, a* sale del top-k supervisado en s'.
 
     `aux` (sin gradiente, para la instrumentación de F6.4): `q_sa`, `y`, `q_next` (Q_target(s_{t+1}, a*)),
     `online_max` (max Q_online(s_{t+1}, ·) fuera de lo escuchado) y `done`, todos (B,).
@@ -61,12 +76,16 @@ def sqn_step_terms(model, target, batch, gamma):
         was = model.training
         model.eval()                                  # a* sin dropout (y MPS no admite dropout en SDPA sin grad)
         try:
-            q_next_online = model.q_values(batch["next_seq"])
+            if topk:
+                next_scores, q_next_online = model.heads(batch["next_seq"], batch["next_exclude"])
+                candidates = next_scores.topk(topk, dim=1).indices
+            else:
+                q_next_online, candidates = model.q_values(batch["next_seq"]), None
         finally:
             model.train(was)
         q_next_target = target.q_values(batch["next_seq"])
     q_sa, y, q_next, online_max = td_terms(q, batch["target"], batch["reward"], q_next_online, q_next_target,
-                                           batch["done"], gamma, batch["next_exclude"])
+                                           batch["done"], gamma, batch["next_exclude"], candidates)
     l_q = torch.nn.functional.mse_loss(q_sa, y)
     aux = {"q_sa": q_sa.detach(), "y": y, "q_next": q_next, "online_max": online_max, "done": batch["done"],
            "reward": batch["reward"]}
@@ -87,8 +106,9 @@ class SQNStep:
     `StabilityMonitor` (F6.4). No cambian la pérdida ni el entrenamiento.
     """
 
-    def __init__(self, online, gamma, every):
+    def __init__(self, online, gamma, every, topk=None):
         self.target, self.gamma, self.every, self.n = copy.deepcopy(online), gamma, every, 0
+        self.topk = topk
         self.target.eval().requires_grad_(False)    # sin dropout ni gradiente: es solo el objetivo
         self.terms, self.aux = None, None
 
@@ -96,6 +116,33 @@ class SQNStep:
         self.n += 1
         if self.n % self.every == 0:
             self.target.load_state_dict(model.state_dict())
-        l_s, l_q, self.aux = sqn_step_terms(model, self.target, batch, self.gamma)
+        l_s, l_q, self.aux = sqn_step_terms(model, self.target, batch, self.gamma, self.topk)
+        self.terms = (l_s, l_q)
+        return l_s + l_q
+
+
+class SwapStep:
+    """`step_loss` de Double Q con dos redes, como en Xin et al. (2020, Algoritmo 1). `model` es un `DoubleSQN`.
+
+    En cada paso, con probabilidad 1/2, la red `a` aprende (L_s + L_Q) y elige a*, y `b` lo evalúa; si no, al
+    revés. La que evalúa no lleva gradiente en ese paso y se usa sin dropout. Las redes nunca se copian.
+    El optimizador de `train_loop` cubre las dos: la que no aprende queda sin `.grad` y Adam no la toca.
+    Cada red recibe así ~la mitad de las actualizaciones. La moneda usa su propio generador (`seed`).
+    """
+
+    def __init__(self, gamma, seed=0, topk=None):
+        self.gamma, self.topk, self.rng = gamma, topk, np.random.default_rng(seed)
+        self.terms, self.aux, self.learner = None, None, None
+
+    def __call__(self, model, batch):
+        first = self.rng.random() < 0.5
+        learner, other = (model.a, model.b) if first else (model.b, model.a)
+        self.learner = "a" if first else "b"
+        was = other.training
+        other.eval()
+        try:
+            l_s, l_q, self.aux = sqn_step_terms(learner, other, batch, self.gamma, self.topk)
+        finally:
+            other.train(was)
         self.terms = (l_s, l_q)
         return l_s + l_q

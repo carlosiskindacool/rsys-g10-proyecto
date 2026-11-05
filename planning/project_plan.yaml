@@ -601,7 +601,7 @@ phases:
       - id: F4.4
         issue: 79
         name: "Intervalos de confianza y test pareado por usuario para comparar modelos"
-        status: ready
+        status: done
         track: Evaluation
         team_track: C
         owner: dgolzm

@@ -30,7 +30,8 @@ siguen desde 006.
 
 - **Recompensa y γ de SQN (F6.3, [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42)).**
   Las candidatas y el filtro están en [`reports/sqn_stability.md`](../../reports/sqn_stability.md). Solo B
-  (descubrir 1, re-escucha 2) pasa el filtro, pero Q sigue creciendo en todas (bitácora del 2026-11-04). Lo decide
+  (descubrir 1, re-escucha 2) pasa el filtro, la búsqueda de #99 ([`reports/sqn_hparams.md`](../../reports/sqn_hparams.md))
+  también deja re-escucha 2 como candidato conservador, pero Q sigue creciendo en todas (bitácora del 2026-11-04). Lo decide
   el equipo, ahora con el objetivo TD ya fijo ([ADR-008](ADR-008-double-q-sqn.md): las dos redes del paper, que
   frenan el crecimiento de Q).
 - ADR-004 (canal de la señal Q), que sale de F7.
@@ -70,6 +71,9 @@ equipo en F6.3 (#42), y la que se adopte va en un ADR. Explicación visual en
   - SQN se entrena con el doble de épocas y de paciencia que SASRec (`sequential.sqn.train`).
   - Los estudios de F6.4 y de variantes fijan F6.2 en su código, así que sus reportes no cambian.
   - Pendiente: reentrenar el SQN de 10.000 usuarios con el nuevo objetivo.
+- **Responde la duda de la búsqueda de #99** (entrada siguiente): Q quedaba sobre la cota con γ = 0,5 incluso
+  con p99. Es el sesgo de la copia sincronizada de F6.2, no la recompensa ni el poco entrenamiento. Por eso la
+  elección de recompensa y γ se repite con el objetivo de ADR-008.
 - **Implicancia para F6.3 y F7:** estabilizar Q no basta para que la recompensa mueva la recomendación. En el SQN
   la cabeza Q solo actúa a través del codificador compartido, y a esta escala no mueve el Top-K más que la
   semilla. Eso pesa en ADR-004 (canal de la señal Q).
@@ -118,6 +122,42 @@ para el equipo en F6.3.
 - **Implicancia para r_bias (H1, F8.2):** si a escala ~1 el contenido de la recompensa apenas mueve el Top-K, un
   r_bias de escala parecida podría no moverlo tampoco. Subir la escala degrada nDCG@10 y agrega popularidad por el
   solo efecto de escala. Conviene medir r_bias contra su propio placebo con este mismo protocolo.
+
+**Búsqueda de recompensa, γ y target_every lista (F6.3 parcial; aún no ejecutada)**
+
+- `python -m src.report.sqn_hparams` (→ `reports/sqn_hparams.md`): un valor a la vez respecto de los provisorios
+  (re-escucha {2, **5**, 10}, γ {**0,5**, 0,9}, `target_every` {200, **1000**, 3000}), arquitectura/lr/batch de F5.3,
+  `sequential.sqn.search` en `config/data.yaml` (1.000 usuarios, 5 épocas, ~1 h en total), reanudable. Incluye SASRec
+  con el mismo protocolo como referencia. No edita la configuración: quien la corre fija los valores en un PR.
+- **Regla de elección (decidida antes de ver resultados): estabilidad y diferencias claras, no décimas de nDCG.** Con
+  1.000 usuarios y una semilla las diferencias son pequeñas (en F5.3 las 11 configuraciones quedaron dentro de ~2 % de
+  ruido). (1) Se descarta toda configuración que diverja o cuyo Q (de la acción tomada o el máximo del siguiente estado)
+  supere `q_bound_tol` (1,5) × recompensa_max / (1 − γ), la cota teórica de Q. (2) Entre las estables, un valor distinto
+  del de partida solo se adopta si mejora el nDCG@10 de val en más de `min_rel_diff` (5 %); si no, se conserva.
+- **Ronda 1 (ejecutada, `reports/sqn_hparams_ronda1.md`, conservada):** ninguna configuración con γ = 0,5 pasó el
+  criterio (el máximo de Q quedó entre 1,6 y 2,2 veces la cota), y la regla sin ajustar habría adoptado γ = 0,9, que
+  empeora el nDCG@10 en 18 %: solo «pasaba» porque su cota es más holgada. Re-escucha 2 (la menor probada) fue la mejor
+  en nDCG, en el borde de la grilla.
+- **Ronda 2 (ajuste hecho después de ver la ronda 1, con los mismos umbrales):** la escala de Q se mide con el
+  percentil 99 de |Q| (el máximo sobre 56.512 acciones sobreestima por construcción; el máximo sigue en la tabla),
+  se agrega re-escucha 1, y cuando el valor de partida es inestable solo se adopta una alternativa estable si no
+  empeora el nDCG@10 más del umbral (si no, la salida dice «REQUIERE DECISIÓN»). Las corridas de la ronda 1 se
+  reutilizaron. Resultado en `reports/sqn_hparams.md`.
+- **Lectura de los resultados (val, 1.000 usuarios, una semilla; SASRec con el mismo protocolo: 0,1550):**
+  - La recompensa domina: nDCG@10 monótono decreciente con su tamaño (1: 0,1557; 2: 0,1536; 5: 0,1236; 10: 0,0402).
+    Con 1 y 2 SQN iguala a SASRec; con 5 y 10, L_Q desplaza a L_s en el codificador compartido. 1 y 2 no se distinguen
+    (1 %, dentro del ruido). Re-escucha 1 hace constante la recompensa y borra la distinción descubrir/re-escuchar de
+    ADR-002, así que **2 es el candidato conservador**.
+  - γ = 0,9 y `target_every` = 200 empeoran (−18 % y −12 %); `target_every` = 3000 mejora +5,3 %, en el umbral y
+    dentro del ruido.
+  - **Q sigue sobre la cota con γ = 0,5 incluso con p99** (p99/cota: 2,9 con recompensa 1; 1,9 con 2; 1,8 con 5; 1,6
+    con 10). No sé si es sobreestimación por el máximo, poco entrenamiento (5 épocas, 1.000 usuarios) o un sesgo
+    constante; la instrumentación de F6.4 debe aclararlo. Por eso **ningún valor queda fijado todavía**.
+- **Hallazgo previo a la búsqueda:** con los pesos provisorios ya versionados (`SQN/model.pt`), Q ya supera la cota:
+  sobre transiciones de train, Q(s,a) medio 10,7 y máximo 18,7; Q(s') máximo 23,1, contra una cota de 10 (γ = 0,5,
+  recompensa máxima 5). Con la regla de arriba esa corrida contaría como **inestable** (sobreestimación del máximo
+  sobre 56.512 acciones). No hay divergencia de la pérdida, pero la condición «sin escalas anómalas» de F6.3 hoy no se
+  cumple con esos valores. La búsqueda debe decir si otra recompensa, γ o `target_every` lo corrige; F6.4 dará las curvas.
 
 **Entrenamiento de SQN conectado (F6.3 parcial, valores PROVISORIOS)**
 

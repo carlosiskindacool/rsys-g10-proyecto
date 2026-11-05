@@ -191,7 +191,10 @@ alternan con una moneda (Xin et al. 2020, Algoritmo 1), sin red target que se si
 - `double_q="target"` (la copia sincronizada de F6.2, `--double-q target` en la CLI) y `next_topk` quedan solo
   para reproducir F6.4 y `reports/sqn_td_variants.md`.
 
-La recompensa y γ son **provisorios**; F6.3 los fija.
+La recompensa y γ son **provisorios**; F6.3 los fija. La búsqueda de recompensa, γ y `target_every`
+(`python -m src.report.sqn_hparams`, ~1 h, reanudable, escribe `reports/sqn_hparams.md`) se corrió con la copia de
+F6.2, antes de ADR-008. Elige por estabilidad de Q y por diferencias claras de nDCG@10 en val, no por décimas (ver
+su docstring y la bitácora).
 
 Todo entrenamiento de SQN guarda la instrumentación de estabilidad (F6.4) en `history.json -> monitor`: cada
 `sequential.sqn.monitor.every` pasos, Q(s,a), Q_target(s', a*), error TD, L_s y L_Q por separado y normas de
@@ -213,7 +216,7 @@ src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
 src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI), monitor (F6.4)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_stability, sqn_td_variants
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams, sqn_stability, sqn_td_variants
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

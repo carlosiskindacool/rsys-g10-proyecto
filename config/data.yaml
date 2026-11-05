@@ -136,6 +136,21 @@ sequential:
       # que SASRec, se duplican las épocas y la paciencia de sequential.train. Lo aplica sqn_train_config().
       max_epochs: 20
       patience: 6
+    search:
+      # F6.3: búsqueda en val de la recompensa y gamma, y revisión de target_every (src/report/sqn_hparams.py).
+      # Se corrió con la copia de F6.2 (double_q: target, fijo en el script), antes de ADR-008.
+      # Un valor a la vez respecto de los de arriba; arquitectura, lr y batch son los de `sequential.selected`.
+      n_users: 1000
+      max_epochs: 5
+      patience: 2
+      relisten: [1.0, 2.0, 10.0]   # ronda 2: la ronda 1 ({2, 10}) dejó el mejor valor, 2, en el borde de la grilla
+      gamma: [0.9]
+      target_every: [200, 3000]
+      # Con 1.000 usuarios y una semilla las diferencias son pequeñas (en F5.3 las 11 configuraciones quedaron
+      # dentro del ~2 % de ruido). Por eso se elige por ESTABILIDAD y por diferencias claras, no por décimas:
+      q_bound_tol: 1.5      # inestable si Q supera q_bound_tol * recompensa_max / (1 - gamma)
+      q_stat: p99           # ... medido con el percentil 99 de |Q| (ronda 2). Ronda 1 usó el máximo; ver la bitácora
+      min_rel_diff: 0.05    # un valor distinto del de partida solo se adopta si mejora el nDCG@10 en más de esto
     monitor:
       # F6.4: instrumentación de estabilidad por paso (src/models/sqn/monitor.py). No cambia el entrenamiento:
       # registra Q, error TD, L_s y L_Q por separado y normas de gradiente en history.json -> monitor.

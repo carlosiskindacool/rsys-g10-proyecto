@@ -53,6 +53,8 @@ KEYS = (("relisten", "recompensa re-escucha"), ("gamma", "γ"), ("target_every",
 
 def base_params(cfg):
     c = cfg["sequential"]["sqn"]
+    if "base" in c["search"]:          # los provisorios de F6.2, fijos: F6.3 cambió los de `sequential.sqn`
+        return dict(c["search"]["base"])
     return {"relisten": c["reward"]["relisten"], "discover": c["reward"]["discover"], "gamma": c["gamma"],
             "target_every": c["target_every"]}
 

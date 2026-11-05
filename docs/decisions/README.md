@@ -35,7 +35,8 @@ siguen desde 006.
   - **El problema.** nDCG y Recall premian acertar lo que el usuario escuchó después. Esas escuchas vienen de un
     mundo donde la exposición ya estaba sesgada hacia lo popular (feedback *missing-not-at-random*), así que el
     test sobrerrepresenta ítems populares. Un modelo anti-sesgo puede bajar el nDCG aunque sus recomendaciones
-    de nicho fueran buenas para el usuario (Steck 2011; Bellogín, Castells y Cantador 2017; Yang et al. 2018).
+    de nicho fueran buenas para el usuario (Steck 2011; Bellogín, Castells y Cantador 2017; Yang et al. 2018;
+    citas completas en [`docs/literature/evaluacion_sesgo_popularidad.md`](../literature/evaluacion_sesgo_popularidad.md)).
   - **El riesgo contrario.** Una baja de nDCG también puede ser una pérdida real: Random tiene poco sesgo y nDCG
     casi nulo. Hay que distinguir "de nicho y plausible" de "de nicho y al azar". APLT, Coverage y Gini (F4.1–F4.2)
     miden exposición, no si el ítem le gustaría al usuario.

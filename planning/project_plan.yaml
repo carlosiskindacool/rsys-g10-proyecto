@@ -553,7 +553,7 @@ phases:
       - id: F4.1
         issue: 30
         name: "Implementar APLT@K (exposición long-tail) con tests"
-        status: ready
+        status: done
         track: Evaluation
         team_track: C
         owner: dgolzm
@@ -569,7 +569,7 @@ phases:
       - id: F4.2
         issue: 31
         name: "Implementar Catalog Coverage y Gini de exposición con tests"
-        status: ready
+        status: done
         track: Evaluation
         team_track: C
         owner: dgolzm
@@ -585,7 +585,7 @@ phases:
       - id: F4.3
         issue: 32
         name: "Definiciones formales de la suite de métricas (incluye ARP@K)"
-        status: backlog
+        status: ready
         track: Writing
         team_track: C
         owner: dgolzm

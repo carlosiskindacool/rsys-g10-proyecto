@@ -4,10 +4,15 @@ No corre ningún modelo: lee `topk.parquet` de cada corrida en data/processed/ru
 (F3.1) y calcula la exposición con los grupos de ítem del train temporal (F1.6). Así cualquier modelo que
 use `save_run` (baselines, SASRec, SQN) entra solo a la tabla.
 
+Solo entran las corridas evaluadas sobre TODOS los usuarios evaluables del corte. En `val/` también viven
+las corridas de entrenamiento y de búsqueda de hiperparámetros (SASRec, SQN), que usan una muestra fija de
+usuarios: Coverage y Gini dependen de cuántas listas hay, así que mezclarlas no sería comparable.
+
     python -m src.report.exposure
 """
 import json
 
+import numpy as np
 import pandas as pd
 
 from ..data.config import ROOT, load_config
@@ -16,9 +21,6 @@ from ..eval.exposure import exposure_summary, long_tail_mask, LONG_TAIL_GROUPS
 from ..eval.persist import load_topk
 from .baselines_temporal import CUTS, K, runs_dir
 
-# En val, `SASRec/` guarda la muestra de validación del entrenamiento (otros usuarios); la evaluación
-# comparable con los baselines está en `SASRec_eval/` (ver src/report/sasrec_eval.py).
-SKIP = {("val", "SASRec")}
 NAMES = {"SASRec_eval": "SASRec", "ItemKNN_k50": "ItemKNN(k=50)"}
 
 
@@ -28,24 +30,29 @@ def collect(cfg=None):
     out = {}
     for cut in CUTS:
         base = runs_dir(cfg) / cut
-        runs = sorted(p.parent for p in base.glob("*/topk.parquet")
-                      if (cut, p.parent.name) not in SKIP)
+        runs = sorted(p.parent for p in base.glob("*/topk.parquet"))
         if not runs:
             continue
         d = load_temporal_dataset(cut, cfg)
         items = d.items.sort_values("item_idx")
         is_lt = long_tail_mask(items.item_group)
-        rows = {}
+        eval_users = np.sort(np.asarray(d.eval_user_idx))
+        rows, skipped = {}, []
         for r in runs:
             users, recs = load_topk(r)
+            if not np.array_equal(np.sort(users), eval_users):     # muestra de entrenamiento o búsqueda
+                skipped.append(r.name)
+                continue
             row = exposure_summary(recs, len(items), is_lt)
             row["usuarios"] = int(len(users))
             rows[NAMES.get(r.name, r.name)] = row
+        if not rows:
+            continue
         df = pd.DataFrame(rows).T
         df.index.name = "Modelo"
         out[cut] = df
         out[f"{cut}_catalog"] = {"n_items": int(len(items)),
-                                 "long_tail_items": int(is_lt.sum()),
+                                 "long_tail_items": int(is_lt.sum()), "skipped": skipped,
                                  "by_group": {k: int(v) for k, v in items.item_group.value_counts().items()}}
     return out
 
@@ -86,6 +93,9 @@ def run(cfg=None):
         w(f"Catálogo: {cat['n_items']:,} ítems, de los cuales {cat['long_tail_items']:,} son cola larga "
           f"({cat['long_tail_items'] / cat['n_items']:.1%}).\n")
         w(_tbl(res[cut]) + "\n")
+        if cat["skipped"]:
+            w(f"Se omitieron {len(cat['skipped'])} corridas que no evalúan a todos los usuarios del corte "
+              "(entrenamiento o búsqueda de hiperparámetros).\n")
     out = ROOT / cfg["paths"]["reports"] / "exposure.md"
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     (runs_dir(cfg) / "exposure.json").write_text(json.dumps(

@@ -108,17 +108,17 @@ def test_item_similarity_trunca_a_topk():
 GRUPOS = ["head", "head", "middle", "tail", "tail", "unseen"]
 
 
-def test_long_tail_incluye_tail_y_unseen():
-    assert long_tail_mask(GRUPOS).tolist() == [False, False, False, True, True, True]
+def test_long_tail_es_solo_tail():
+    assert long_tail_mask(GRUPOS).tolist() == [False, False, False, True, True, False]
 
 
 def test_aplt_a_mano():
     lt = long_tail_mask(GRUPOS)
     recs = np.array([[0, 1, 2, 3],      # 1 de 4 en la cola        -> 0.25
-                     [3, 4, 5, 0],      # 3 de 4 (unseen cuenta)   -> 0.75
+                     [3, 4, 5, 0],      # 2 de 4 (unseen no cuenta) -> 0.5
                      [0, 1, 2, 0]])     # nada de cola             -> 0.0
-    assert aplt(recs, lt) == pytest.approx([0.25, 0.75, 0.0])
-    assert exposure_summary(recs, 6, lt)["APLT@4"] == pytest.approx((0.25 + 0.75 + 0.0) / 3)
+    assert aplt(recs, lt) == pytest.approx([0.25, 0.5, 0.0])
+    assert exposure_summary(recs, 6, lt)["APLT@4"] == pytest.approx((0.25 + 0.5 + 0.0) / 3)
 
 
 def test_item_exposure_y_coverage_a_mano():
@@ -162,7 +162,7 @@ def test_mostpopular_vs_personalizado():
     a, b = exposure_summary(todos_igual, 6, lt), exposure_summary(variado, 6, lt)
     assert a["Coverage@2"] == pytest.approx(2 / 6) and b["Coverage@2"] == pytest.approx(1.0)
     assert a["Gini@2"] > b["Gini@2"] == pytest.approx(0.0)
-    assert a["APLT@2"] == 0.0 and b["APLT@2"] == pytest.approx(0.5)
+    assert a["APLT@2"] == 0.0 and b["APLT@2"] == pytest.approx((0.5 + 0.5 + 0.0) / 3)   # 5 es unseen
 
 
 def test_aggregate_incluye_aplt_solo_si_existe():

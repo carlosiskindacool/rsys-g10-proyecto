@@ -11,8 +11,8 @@ Por usuario (F4.1):
     Fracción de la lista de u que es cola larga (Abdollahpouri et al., 2019, "Managing Popularity Bias in
     Recommender Systems with Personalized Re-ranking"). Se agrega con la media entre usuarios.
     El grupo de cada ítem es el `item_group` calculado solo con train (head / middle / tail / unseen).
-    Cuenta como cola larga `tail` y también `unseen`: un ítem sin ninguna escucha en train es aún menos
-    popular que uno de la cola, y dejarlo fuera premiaría al modelo que no lo recomienda.
+    Cuenta como cola larga solo `tail`, como define la issue F4.1. Los ítems `unseen` (0 escuchas en
+    train) no cuentan: si se quisiera incluirlos, basta con agregarlos a LONG_TAIL_GROUPS.
 
 Sobre todas las listas (F4.2):
 
@@ -27,7 +27,7 @@ Sobre todas las listas (F4.2):
 """
 import numpy as np
 
-LONG_TAIL_GROUPS = ("tail", "unseen")
+LONG_TAIL_GROUPS = ("tail",)
 
 
 def long_tail_mask(item_group, groups=LONG_TAIL_GROUPS):

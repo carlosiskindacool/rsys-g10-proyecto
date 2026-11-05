@@ -179,7 +179,9 @@ prueba corta):
 .venv/bin/python -m src.models.sqn.train
 ```
 
-Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija.
+Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija. La búsqueda
+que los fija está lista (`python -m src.report.sqn_hparams`, ~1 h, reanudable, escribe `reports/sqn_hparams.md`):
+elige por estabilidad de Q y por diferencias claras de nDCG@10 en val, no por décimas (ver su docstring y la bitácora).
 
 - Calidad: **nDCG@10**, **Recall@10**. Ranking sobre todo el catálogo menos lo visto en train
   (*all-unrated-items*, sin muestreo de negativos).
@@ -195,7 +197,7 @@ src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
 src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

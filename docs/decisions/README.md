@@ -21,6 +21,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
+| [009](ADR-009-evaluacion-nicho.md) | Cómo evaluar si la cola larga recomendada es relevante (acierto por grupo, IPS) | Propuesta — antes de F8 | F4 / F8 |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -31,6 +32,12 @@ siguen desde 006.
 - ADR-004 (canal de la señal Q), que sale de F7. Con la cabeza Q solo en el codificador compartido, el SQN final
   recomienda ítems algo **más** populares que SASRec (bitácora del 2026-11-05): F7 tiene que decidir cómo usar Q
   en la recomendación si se quiere mitigar el sesgo.
+- **Cómo evaluar si la cola larga recomendada le gustaría al usuario: [ADR-009](ADR-009-evaluacion-nicho.md)
+  (propuesta).** El nDCG se mide contra un test sesgado hacia lo popular, así que un modelo anti-sesgo puede
+  bajarlo sin ser peor. El ADR compara dos opciones con cifras de
+  [`reports/niche_eval.md`](../../reports/niche_eval.md): acierto por grupo de popularidad, e nDCG con pesos por
+  propensión (IPS). Propone la primera como principal. Hay que decidirlo en equipo antes de F8, junto con cuánto
+  nDCG se acepta perder.
 
 ## Bitácora
 
@@ -57,6 +64,57 @@ ADR-008. Cifras de [`reports/sqn_eval.md`](../../reports/sqn_eval.md) y
 - **Para regenerar `reports/sqn_stability.md` (F6.4 original):** su comprobación del piso de L_Q leía el SQN
   versionado de F6.2, que ya no está; al regenerarlo ese párrafo desaparece. Los pesos de F6.2 siguen en el commit
   `746859d`.
+
+**Lectura de F6 para F7–F10 (hallazgos a tener presentes)**
+
+Interpretación de los resultados anteriores. Las cifras salen de los mismos reportes; lo marcado como hipótesis
+no está medido.
+
+- **Qué quedó establecido**
+  - **El Double Q del paper estabiliza Q.** La inestabilidad de F6.4 venía de la copia sincronizada de F6.2,
+    no de la recompensa. Cuesta el doble de épocas: 5,4 h por semilla con 10.000 usuarios.
+  - **Agregar RL no degrada la calidad.** nDCG@10 +0,8 % en test frente a SASRec. Con una semilla, y con
+    diferencias de ~2 % entre configuraciones en F5.3, la lectura justa es "no pierde", no "es mejor".
+  - **Agregar RL sube un poco el sesgo de popularidad.** Pasa en test (+2 % de ARP@10, +3,3 pp de
+    %ΔMedian), en los tres terciles y en todas las candidatas de F6.4 rehecho. Cada cifra por separado está
+    dentro del ruido de semilla, pero todas apuntan en la misma dirección.
+- **Lo que mueve el sesgo es la escala de la recompensa, no su contenido.** El placebo (misma media y varianza,
+  re-escuchas permutadas) sube la popularidad igual o más que la candidata: B +21,0 pp por escala y −7,1 pp por
+  contenido. Entrenar una cabeza Q con recompensa positiva empuja el codificador hacia lo popular.
+- **El contenido de B ya apunta en la dirección anti-sesgo** (−7,1 pp frente a su placebo), sin penalización
+  explícita. Todavía no se distingue del ruido (2 × sd = 8,1 pp).
+- **La señal Q llega débil al Top-K.** Frente a su placebo, B, C y E cambian el 35–43 % del top-10, menos que
+  dos semillas de SASRec (58 %).
+  - Solo A, con una recompensa grande, supera ese ruido: cambia el 73 % del top-10, pero pierde 27 % de nDCG
+    y se vuelve mucho más popular.
+  - Lectura preliminar para F7.4 y ADR-004: hoy Q actúa más como regularizador del codificador que como señal
+    de ranking. El canal existe, pero responde al tamaño de la recompensa más que a lo que premia.
+- **Hipótesis del mecanismo, por verificar en F7.1 y F7.3.** El objetivo TD toma el máximo de Q(s', ·) sobre
+  todo el catálogo. Los ítems populares aparecen más como acción, así que sus Q están mejor estimados. Con
+  recompensa positiva, valer mucho se parece a ser popular.
+  - F7.1 lo confirma si Q se correlaciona positivamente con P(i).
+  - F7.3 lo confirma si las representaciones del codificador se acercan a los ítems populares.
+- **Consecuencias para lo que viene**
+  - **F7.2.** Usar una recompensa artificial dirigida a la popularidad y verificar que el ranking se mueve en
+    la dirección esperada a igual escala. Si no se puede sin perder calidad, eso apoya que Q actúe directo en
+    el ranking (las variantes de F10) y responde la subpregunta de arquitectura.
+  - **F8, escala contra contenido.** Una recompensa anti-sesgo de escala moderada puede no mover el Top-K, y
+    una grande degrada nDCG.
+    - Toda recompensa de F8 se compara con un placebo de igual media y varianza, y se reporta su escala.
+    - Separar escala de contenido es lo que hace F9, que el plan pone después de F8. Conviene discutir si
+      F9 va en paralelo; cambiar el orden del plan lo decide el equipo.
+  - **F8, el signo.** Las recompensas de F8.2 penalizan, así que tienen media negativa e invierten el efecto de
+    escala. Si bajan el sesgo, hay que separar si fue por su contenido o solo por el signo: un placebo de media
+    cero lo responde barato.
+  - **F8, semillas.** Los efectos buscados (3–7 pp) son del orden del ruido de semilla (sd 4,1 pp).
+    - Primero se filtra con el protocolo de 1.000 usuarios.
+    - Las finalistas se corren con 3–5 semillas y se comparan con el test pareado de F4.4.
+  - **La línea base del sesgo.** Un SQN anti-sesgo tiene que superar a SASRec y al SQN de F6.3, que parte un poco
+    más sesgado. Es el principio del plan (secuencial → SQN → SQN + recompensa): "agregar RL" por sí solo
+    cuesta ~+2 % de popularidad.
+  - **La evaluación.** Si F8 baja el sesgo, probablemente baje el nDCG medido contra un test sesgado hacia lo
+    popular. Eso no es necesariamente malo si los ítems de nicho recomendados le gustarían al usuario, y hoy no
+    tenemos cómo medirlo. Propuesta en [ADR-009](ADR-009-evaluacion-nicho.md).
 
 ### 2026-11-04
 

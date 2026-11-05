@@ -57,6 +57,12 @@ user_profiles:
 evaluation:
   k: 10
   exclude_seen: true
+  # Propuesta ADR-009 (no es protocolo oficial): cómo evaluar si la cola larga recomendada es relevante.
+  # Solo la usa src/report/niche_eval.py. β = 0 es el nDCG@K del protocolo.
+  niche:
+    groups: [head, middle, tail]
+    ips_betas: [0.0, 0.5, 1.0]
+    ips_pop_floor: 1.0   # P(i) mínima para el peso; evita dividir por 0 en ítems sin escuchas en train
 
 temporal_split:
   # F1.5 (ADR-006): split temporal por usuario sobre los descubrimientos (primeras escuchas, ADR-002).

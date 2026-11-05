@@ -1,0 +1,451 @@
+% Informe Midterm (H2), grupo 10. BORRADOR para editar.
+% Toda cifra viene de generado/cifras.tex y generado/tabla_*.tex (python -m src.report.midterm).
+% Las cifras de la Entrega 1 vienen de reports/h1_draft.md (python run_h1.py).
+% Compilar desde reports/entrega_2/:  tectonic midterm.tex   (o pdflatex midterm.tex dos veces)
+\documentclass[12pt]{article}
+
+% Márgenes
+\usepackage{fullpage}
+
+% Imágenes
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+
+% Matemáticas
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{mathtools}
+
+% Tablas
+\usepackage{booktabs}
+
+% Español y UTF-8
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% Desactivar separación de palabras
+\usepackage[none]{hyphenat}
+\emergencystretch=3em   % sin guiones: deja estirar espacios para no salirse del margen
+
+% Párrafos sin sangría
+\usepackage{parskip}
+
+% Enlaces
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue!60!black,
+    citecolor=black
+}
+
+% Encabezados
+\usepackage{fancyhdr}
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+\pagestyle{fancy}
+
+% Comillas
+\usepackage{dirtytalk}
+
+% Cajas de colores
+\usepackage[most]{tcolorbox}
+\tcbset{
+    colframe=black,
+    colback=blue!10,
+    boxrule=0.25mm,
+    arc=1mm,
+    breakable
+}
+
+% Comandos adicionales
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\lb}{\\~\\}
+\newcommand{\eop}{_{\square}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\leftrightarrow}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dmed}{\%\Delta\operatorname{Median}}
+
+% Cifras generadas por el código del repo
+\input{generado/cifras}
+
+% Encabezado
+\rhead{\footnotesize Informe intermedio (H2) --- Grupo 10}
+\lhead{}
+
+\begin{document}
+\thispagestyle{empty}
+
+% --------------------------------------------------
+% Membrete institucional
+% --------------------------------------------------
+
+\noindent
+\begin{minipage}{2.3cm}
+    \IfFileExists{logo.pdf}{
+        \includegraphics[width=2cm]{logo.pdf}
+    }{
+        \rule{2cm}{0pt}
+    }
+\end{minipage}
+\begin{minipage}{0.73\linewidth}
+    \raggedright
+    \textsc{
+        \footnotesize
+        Pontificia Universidad Católica de Chile \\
+        Departamento de Ciencia de la Computación \\
+        IIC3633 Sistemas Recomendadores --- Proyecto de Investigación
+    }
+\end{minipage}
+
+% --------------------------------------------------
+% Título
+% --------------------------------------------------
+
+\begin{center}
+    \vspace{0.5cm}
+
+    {\Large\bfseries
+    Análisis y mitigación del sesgo de popularidad
+    en sistemas de recomendación musical mediante
+    aprendizaje reforzado auto-supervisado
+    }
+
+    \vspace{0.3cm}
+
+    {\large Informe intermedio (H2)}
+
+    \vspace{0.2cm}
+
+    % TODO: confirmar nombres y orden
+    Carlos Rupallán \quad Diego Lizama \quad Elias Ayaach
+
+    \vspace{0.3cm}
+
+    \rule{\textwidth}{0.05mm}
+\end{center}
+
+\begin{tcolorbox}
+\textbf{Resumen.}
+Construimos la base experimental completa del proyecto: un protocolo de evaluación temporal, un
+recomendador secuencial (SASRec) y SQN sobre el mismo codificador. Verificamos que la señal de
+aprendizaje reforzado modifica el comportamiento del recomendador. Con la recompensa de relevancia
+actual lo hace hacia contenido más popular, lo esperable sin un término de sesgo. En el camino
+encontramos que los propios datos de evaluación están sesgados hacia lo popular, por lo que
+estamos evaluando métricas que premien el descubrimiento de contenido de nicho aunque se pierda algo
+de nDCG.
+\end{tcolorbox}
+
+% --------------------------------------------------
+\section*{1. De la Entrega 1 al Midterm}
+% --------------------------------------------------
+
+En la Entrega 1 caracterizamos el sesgo de popularidad de tres modelos de referencia
+(\textit{Random}, \textit{Most Popular} e \textit{ItemKNN}) sobre Music4All-Onion~\cite{moscati2022}:
+119.140 usuarios, 56.512 canciones y 253 millones de escuchas. Siguiendo a
+Lesota et al.~\cite{lesota2021}, medimos cuánto se desplaza la popularidad de las recomendaciones
+respecto del historial de cada usuario ($\dmed$). El sesgo es visible antes de entrenar: el 10\% de
+las canciones concentra el 50,1\% de las reproducciones. Encontramos además que no hay un
+\textit{trade-off} simple entre calidad y sesgo, y que el sesgo afecta de forma distinta a usuarios
+\textit{niche}, \textit{middle} y \textit{mainstream}.
+
+La última pregunta de esa entrega sigue siendo nuestro foco:
+\say{¿Puede una variante de \textit{Self-Supervised Q-learning} (SQN)~\cite{xin2020} con una
+recompensa sensible al sesgo reducirlo manteniendo una calidad competitiva?}
+
+Este informe cubre la primera mitad de ese camino: construir la base experimental y comprobar que la
+señal de RL puede modificar el comportamiento del recomendador \emph{antes} de diseñar una recompensa
+anti-sesgo. Seguimos un principio: agregar una idea a la vez (secuencial $\ra$ SQN $\ra$ SQN con
+recompensa anti-sesgo $\ra$ variantes), para poder atribuir cada efecto a su causa.
+
+% --------------------------------------------------
+\section*{2. Progreso en la solución}
+% --------------------------------------------------
+
+\paragraph{Protocolo temporal: qué es.}
+Para cada usuario ordenamos en el tiempo sus \emph{descubrimientos} (la primera escucha de cada
+canción) y los dividimos 80/10/10 en entrenamiento, validación y prueba. En cada corte el modelo recibe
+todo lo que el usuario escuchó antes (incluidas las re-escuchas) y debe predecir las canciones que
+descubrió después. La popularidad, los perfiles de usuario y los grupos \textit{head}, \textit{middle}
+y \textit{tail} se calculan solo con entrenamiento. Validación se usa para elegir hiperparámetros y
+recompensas; prueba se corre una sola vez, con todo ya fijado.
+
+\paragraph{Por qué tenía que ser así.}
+La Entrega 1 usó un split aleatorio por usuario, que basta para medir sesgo pero no para nuestra
+extensión. Hay tres razones:
+\begin{itemize}
+    \item SQN es secuencial: necesita estados ordenados y transiciones $(s_t, a_t, s_{t+1})$, que un
+    split aleatorio no define.
+    \item Un split aleatorio deja escuchas futuras en entrenamiento e infla los resultados. ItemKNN pasa
+    de un nDCG@10 de \ndcgKnnHUno{} en la Entrega 1 a \ndcgKnnTemporal{} con el protocolo temporal.
+    \item Es la tarea realista: recomendar lo que el usuario todavía no ha descubierto.
+\end{itemize}
+Construirlo no fue un riesgo, porque la Entrega 1 ya había verificado que era factible: el dataset trae
+el \textit{timestamp} de cada escucha, y los 252.984.396 eventos cuadran exactamente con los conteos de
+reproducciones. Dos decisiones lo completan: las re-escuchas son contexto, pero el objetivo y la
+evaluación usan solo descubrimientos, y cada usuario es una trayectoria continua, sin cortes por
+sesión.
+
+\paragraph{Métricas.}
+Medimos calidad (nDCG@10, Recall@10), sesgo respecto del perfil ($\dmed$, ARP@10) y exposición del
+catálogo: APLT@10 (fracción de cola larga en la lista), Coverage y Gini. Las definiciones formales están
+en el Anexo~A.
+
+\paragraph{Del recomendador secuencial a SQN.}
+El codificador compartido es SASRec~\cite{kang2018}, un \textit{transformer} con atención causal, que
+también es nuestro baseline secuencial. SQN le agrega una cabeza Q y se entrena con
+$L = L_s + L_Q$: la cabeza supervisada recomienda y la cabeza Q aprende con una recompensa por
+diferencias temporales. Lo implementamos en dos pasos:
+\begin{itemize}
+    \item \textbf{SQN v1, una versión simplificada.} Para partir de algo sencillo y observar el
+    comportamiento antes de implementar la versión completa, usamos una red objetivo que se sincroniza
+    cada 1.000 pasos, al estilo DQN. Mostró que Q sube un escalón en cada sincronización y no converge
+    con ninguna recompensa: crece \vUnoCreceB{} y \vUnoCreceC{} en la última época, incluso con un
+    placebo.
+    \item \textbf{SQN v2, el Double Q del paper.} Con ese diagnóstico adoptamos el \textit{Double
+    Q-learning}~\cite{vanhasselt2010} del Algoritmo~1 de Xin et al.~\cite{xin2020}. Dos redes se
+    alternan al azar, la que aprende elige la acción y la otra la evalúa, y nunca se copian. Q se
+    estabiliza cerca de su valor teórico ($\qMedio$ frente a $\mathbb{E}[r]/(1-\gamma) \approx \qEsperado$).
+    El costo es el doble de épocas.
+\end{itemize}
+El modelo final se entrenó con \sqnUsuarios{} usuarios, una recompensa de \sqnRDesc{} por descubrir y
+\sqnRReesc{} si además se re-escucha, y $\gamma = \sqnGamma$ (\sqnEpocas{} épocas, \sqnHoras{}~h).
+
+% --------------------------------------------------
+\section*{3. Experimentación y evaluación intermedia}
+% --------------------------------------------------
+
+La Tabla~\ref{tab:resultados} compara todos los modelos en el corte de prueba, con los mismos
+\nUsuariosEval{} usuarios. SQN cumple el criterio de estabilidad: el p99 de Q queda en
+\qPNoventaNueve{}$\times$ su cota teórica (límite \qTol{}) y Q cambia \qCrece{} en la última época
+(límite \qMaxCrece{}). La Figura~\ref{fig:sqn} muestra cómo Q se estabiliza mientras la calidad iguala
+a la de SASRec.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generado/tabla_resultados}
+\caption{Corte de prueba, \nUsuariosEval{} usuarios, $K=10$. $\dmed$: mediana entre usuarios del
+desplazamiento de popularidad respecto del historial (positivo = más popular). ARP: popularidad media de
+la lista. APLT: fracción de cola larga en la lista.}
+\label{tab:resultados}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig18_sqn_final.png}
+\caption{SQN v2. Izquierda: escala de Q durante el entrenamiento frente a su cota. Derecha: nDCG@10 de
+validación frente a SASRec, a igual número de actualizaciones por red.}
+\label{fig:sqn}
+\end{figure}
+
+Antes de fijar la recompensa probamos cinco candidatas con \estUsuarios{} usuarios y \estEpocas{}
+épocas (Tabla~\ref{tab:recompensas}). Cada una se compara con un \emph{placebo}: la misma recompensa
+con las re-escuchas permutadas entre transiciones, que conserva su media y su varianza pero no dice
+nada sobre qué ítem se premia. Así separamos el efecto de la \emph{escala} de la recompensa
+(placebo $-$ SASRec) del efecto de su \emph{contenido} (candidata $-$ placebo). Pasan el filtro de
+estabilidad y calidad \estPasan.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{generado/tabla_recompensas}
+\caption{Estudio de recompensas (validación, \estUsuarios{} usuarios, una semilla). Pasa: Q estable
+(p99 $\le$ \qTol{}$\times$ cota y Q crece menos de \qMaxCrece{} en la última época) y nDCG@10 $\ge$ 95\%
+del de SASRec. La desviación estándar de $\dmed$ entre cinco semillas de SASRec es \seedSD.}
+\label{tab:recompensas}
+\end{table}
+
+% --------------------------------------------------
+\section*{4. Análisis preliminar}
+% --------------------------------------------------
+
+\paragraph{SQN modifica el recomendador.}
+Ese era el objetivo de esta etapa, y se cumple. Por usuario, SQN cambia el nDCG@10 en \dNdcgRel{}
+(IC 95\% \dNdcgCI) y el ARP@10 en \dArpRel{} (IC \dArpCI); ambos intervalos excluyen el cero.
+La cobertura del catálogo baja de \covSASRec{} a \covSQN{} y APLT de \apltSASRec{} a \apltSQN.
+
+\paragraph{Por ahora en sentido negativo, como era esperable.}
+La recompensa actual solo premia la relevancia; todavía no tiene un término de sesgo, porque
+primero había que comprobar que el canal de RL funciona. El estudio de recompensas muestra de dónde
+viene el empuje hacia lo popular. En la candidata elegida (B), el desplazamiento total frente a SASRec
+es \bTotal: la escala aporta \bEscala{} y el contenido \bContenido. Es decir, el contenido ya apunta en
+la dirección correcta, aunque todavía no se distingue del ruido de semilla (umbral \seedUmbral). Lo que
+empuja hacia lo popular es la escala.
+
+\paragraph{El efecto llega a recomendaciones puntuales más que a la lista.}
+Con recompensas moderadas, cambiar la recompensa por su placebo modifica entre \bcCambiaMin{} y
+\bcCambiaMax{} del top-10, menos que dos semillas de SASRec (\ruidoCambia). Con una recompensa grande
+(A), el top-10 cambia un \aCambia, así que el canal existe, pero a costa de \aNdcg{} de nDCG. Q mueve
+ítems individuales, no la composición de la lista de forma controlable.
+
+% --------------------------------------------------
+\section*{5. Problemas identificados y aprendizajes}
+% --------------------------------------------------
+
+\paragraph{SQN v1 no convergía.}
+La versión simplificada cumplió su propósito: mostró un modo de falla concreto (Q crece con cada
+sincronización), que nos llevó a la versión del paper (Sección~2).
+
+\paragraph{El sesgo se mide sobre listas, pero SQN optimiza ítems.}
+Al analizar el problema notamos que todas nuestras métricas de sesgo se calculan sobre la lista
+completa, mientras que SQN decide ítem por ítem. Por eso incorporamos al plan una variante a nivel de
+lista inspirada en SlateQ~\cite{ie2019}, que descompone el valor de una lista en el de sus ítems. Los
+resultados de la Sección~4 refuerzan esa decisión: Q cambia ítems puntuales, pero no la composición
+del top-10. No será una réplica de SlateQ, porque el dataset no contiene las listas que se le mostraron
+a cada usuario.
+
+\paragraph{Los datos de evaluación ya están sesgados.}
+Las escuchas reflejan lo que la plataforma mostraba: los ítems populares tienen más oportunidades de
+ser escuchados, así que el feedback es \textit{missing-not-at-random}~\cite{steck2011,bellogin2017,yang2018}.
+En nuestro corte de prueba, los ítems \textit{head} son el \headCatalogo{} del catálogo pero el
+\headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}). En consecuencia, el nDCG premia acertar
+lo popular, y un modelo anti-sesgo puede bajarlo aunque recomiende canciones de nicho que al usuario le
+gustarían. Hay mucho margen: la cola larga es el \tailDescubre{} de los descubrimientos y SASRec acierta
+solo el \aciertaTailSASRec{} de ellos, frente al \aciertaHeadSASRec{} en \textit{head}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\input{generado/tabla_nicho}
+\caption{Corte de prueba. \emph{Acierta}: fracción de los descubrimientos del grupo que el modelo puso
+en su top-10, sumando todos los usuarios. Grupos calculados con la popularidad de entrenamiento.}
+\label{tab:nicho}
+\end{table}
+
+\paragraph{Otros problemas.}
+El ruido entre semillas es del mismo orden que los efectos que buscamos (desviación estándar de
+\seedSD{} en $\dmed$) y entrenar SQN toma \sqnHoras{}~h, así que las conclusiones finales requerirán
+varias semillas. El análisis por grupo de usuario de la Entrega 1 estaba confundido con el largo del
+historial: los grupos difieren también en cuántas canciones escuchó cada usuario, y lo corregimos
+comparando dentro de quintiles de historial.
+
+% --------------------------------------------------
+\section*{6. Revisión del plan y próximos pasos}
+% --------------------------------------------------
+
+\paragraph{Una base sólida para lo que queda.}
+Lo que sigue es el mismo procedimiento con ajustes acotados. Se reutilizan los datos, el protocolo, el
+codificador, el entrenamiento, la instrumentación de estabilidad, la evaluación y la metodología de
+placebo:
+\begin{itemize}
+    \item \textbf{Validar el canal de Q.} Medir la correlación entre Q y la popularidad, aplicar
+    perturbaciones controladas de la recompensa y comparar las representaciones del codificador.
+    \item \textbf{Recompensas anti-sesgo.} Solo cambia la función de recompensa, que se elige por
+    configuración: desviación respecto del perfil (asimétrica, la candidata de la Entrega 1, y
+    simétrica), recompensa por percentil de popularidad y calibración \textit{head}/\textit{middle}/\textit{tail}.
+    Cada una con su placebo, controlando su escala y su signo, que hoy dominan el efecto.
+    \item \textbf{Ajustes de arquitectura}, si Q sigue actuando solo como regularizador del codificador.
+    \item \textbf{Variante a nivel de lista (SlateQ)}, construida sobre la mejor variante anti-sesgo.
+\end{itemize}
+
+\paragraph{Evaluación.}
+Estamos evaluando dos métricas que premien el descubrimiento de nicho, para decidir cuál usar antes del
+estudio de recompensas:
+\begin{itemize}
+    \item \textbf{Acierto por grupo de popularidad}, como en la Tabla~\ref{tab:nicho}: si un modelo
+    anti-sesgo recomienda más cola larga y además acierta más descubrimientos de cola larga, esa cola
+    larga no es al azar.
+    \item \textbf{nDCG con pesos por propensión} (IPS)~\cite{yang2018}: cada acierto pesa
+    $P(i)^{-\beta}$. Un acierto \textit{tail} típico pesa \ipsRatioMedio{} uno \textit{head} con
+    $\beta = 0{,}5$ y \ipsRatioUno{} con $\beta = 1$.
+\end{itemize}
+Además fijaremos de antemano cuánto nDCG estamos dispuestos a perder, que es lo que pide \say{manteniendo
+una calidad competitiva}.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{p{0.27\textwidth}p{0.3\textwidth}p{0.36\textwidth}}
+\toprule
+Plan original & Ajuste & Por qué \\
+\midrule
+Split aleatorio (Entrega 1) & Protocolo temporal por usuario & SQN necesita transiciones; el split aleatorio infla la calidad \\
+Implementar SQN completo & v1 simplificada, luego el Double Q del paper & Partir de algo sencillo; v1 no convergía \\
+Recompensa anti-sesgo desde el inicio & Primero validar el canal de RL con una recompensa de relevancia & Atribuir cada efecto a una sola idea \\
+Recompensas comparadas solo entre sí & Cada una contra un placebo, reportando su escala & La escala domina el efecto sobre la popularidad \\
+Optimización ítem a ítem & Variante a nivel de lista (SlateQ) & El sesgo se mide sobre la lista completa \\
+nDCG como métrica de calidad & Evaluando acierto por grupo e IPS & Los datos de prueba están sesgados hacia lo popular \\
+Una semilla por modelo & Varias semillas en la comparación final & El ruido de semilla es del tamaño de los efectos \\
+\bottomrule
+\end{tabular}
+\caption{Ajustes al plan de la Entrega 1.}
+\label{tab:plan}
+\end{table}
+
+% --------------------------------------------------
+% Referencias
+% --------------------------------------------------
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt}
+
+\bibitem{bellogin2017}
+A.~Bellogín, P.~Castells e I.~Cantador (2017).
+Statistical biases in Information Retrieval metrics for recommender systems.
+\textit{Information Retrieval Journal}, 20(6), 606--634.
+\url{https://doi.org/10.1007/s10791-017-9312-z}.
+
+\bibitem{ie2019}
+E.~Ie, V.~Jain, J.~Wang, S.~Narvekar, R.~Agarwal, R.~Wu, H.-T.~Cheng, T.~Chandra y C.~Boutilier (2019).
+SlateQ: A tractable decomposition for reinforcement learning with recommendation sets.
+\textit{IJCAI-19}, 2592--2599.
+\url{https://doi.org/10.24963/ijcai.2019/360}.
+
+\bibitem{kang2018}
+W.-C.~Kang y J.~McAuley (2018).
+Self-attentive sequential recommendation.
+\textit{IEEE ICDM 2018}.
+
+\bibitem{lesota2021}
+O.~Lesota et al. (2021).
+Analyzing item popularity bias of music recommender systems: Are different genders equally affected?
+\textit{RecSys '21}.
+\url{https://arxiv.org/abs/2108.06973}.
+
+\bibitem{moscati2022}
+M.~Moscati et al. (2022).
+Music4All-Onion: A large-scale multi-faceted content-centric music recommendation dataset.
+\textit{CIKM '22}.
+
+\bibitem{steck2011}
+H.~Steck (2011).
+Item popularity and recommendation accuracy.
+\textit{RecSys '11}, 125--132.
+\url{https://doi.org/10.1145/2043932.2043957}.
+
+\bibitem{vanhasselt2010}
+H.~van Hasselt (2010).
+Double Q-learning.
+\textit{Advances in Neural Information Processing Systems 23}.
+
+\bibitem{xin2020}
+X.~Xin, A.~Karatzoglou, I.~Arapakis y J.~M.~Jose (2020).
+Self-supervised reinforcement learning for recommender systems.
+\textit{SIGIR '20}.
+\url{https://doi.org/10.1145/3397271.3401147}.
+
+\bibitem{yang2018}
+L.~Yang, Y.~Cui, Y.~Xuan, C.~Wang, S.~Belongie y D.~Estrin (2018).
+Unbiased offline recommender evaluation for missing-not-at-random implicit feedback.
+\textit{RecSys '18}, 279--287.
+\url{https://doi.org/10.1145/3240323.3240355}.
+
+\end{thebibliography}
+
+% --------------------------------------------------
+% Anexo
+% --------------------------------------------------
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{A}
+\input{metricas}
+
+\end{document}

@@ -78,6 +78,7 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/sqn_stability_paper.md](reports/sqn_stability_paper.md) | F6.4 rehecho con el Double Q del paper (ADR-008): candidatas de recompensa A–E y placebos con 1.000 usuarios y 10 épocas (`python -m src.report.sqn_stability --double-q swap`, ~2 h, reanudable) |
 | [reports/sqn_eval.md](reports/sqn_eval.md) | F6.3: SQN final (Double Q del paper, descubrir 1 / re-escucha 2, γ 0,5) frente a SASRec en val y test con los 115.779 usuarios: estabilidad de Q, métricas, diferencia pareada y terciles (`python -m src.report.sqn_eval`; reutiliza el checkpoint versionado) |
 | [reports/niche_eval.md](reports/niche_eval.md) | Propuesta ADR-009: acierto por grupo de popularidad (head/middle/tail) y nDCG@10 con pesos por propensión (IPS), desde las listas persistidas (`python -m src.report.niche_eval`, ~30 s) |
+| [reports/entrega_2/midterm.tex](reports/entrega_2/midterm.tex) | Borrador del informe Midterm (H2). Las cifras y tablas salen de `python -m src.report.midterm` (escribe `reports/entrega_2/generado/`); compilar con `tectonic midterm.tex` desde `reports/entrega_2/` |
 | [docs/sqn_arquitectura.html](docs/sqn_arquitectura.html) | Explicación visual de la arquitectura del SQN, el objetivo TD y sus variantes, con los resultados (abrir en el navegador) |
 | `reports/figures/` | figuras (`fig1`…`fig18`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN, `fig16` de la atribución recompensa vs ruido, `fig17` de las variantes del objetivo TD, `fig18` del SQN final; el sufijo `_paper` es F6.4 rehecho con ADR-008) |
 
@@ -222,7 +223,7 @@ src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
 src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI), monitor (F6.4)
 src/eval/                 accuracy, bias, exposure (F4.1–F4.2), niche (propuesta ADR-009), runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams, sqn_stability, sqn_td_variants, sqn_eval, niche_eval
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams, sqn_stability, sqn_td_variants, sqn_eval, niche_eval, midterm
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

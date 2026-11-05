@@ -761,10 +761,10 @@ phases:
       - id: F6.4
         issue: 41
         name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
-        status: ready
+        status: done
         track: Experiments
         team_track: C
-        owner: dgolzm
+        owner: eayaach
         priority: high
         effort: 2
         blocked_by: [F6.2]
@@ -773,6 +773,28 @@ phases:
         description: "Registrar escala y varianza de Q, TD error, normas de gradiente y magnitudes de L_s y L_Q por paso."
         dod:
           - "Curvas generadas por código para una corrida de prueba"
+      - id: F6.4.1
+        issue: 100
+        name: "Validar que la recompensa, y no el ruido, cambia el Top-K: placebo y línea base de semilla"
+        status: done
+        track: Experiments
+        team_track: C
+        owner: eayaach
+        priority: high
+        effort: 2
+        experiment: true
+        blocked_by: [F6.4]
+        deliverable: "Sección de sesgo y solapamiento en reports/sqn_stability.md (placebo + semilla)"
+        branch: f6/stability-logging
+        description: >-
+          Agregada el 2026-11-04. El SQN con recompensa 1/5 (#98) cambia el top-10 de SASRec (solapamiento 47,6 %)
+          y aumenta el sesgo (%ΔMedian +14,9 % -> +27,2 %); la re-escucha crece con la popularidad. Para atribuirlo
+          a la recompensa se compara cada candidata con SASRec de otra semilla (ruido) y con un placebo de la
+          misma recompensa con las re-escuchas permutadas (perturbación sin contenido). Evidencia preliminar
+          para F7; no cambia el protocolo ni las métricas del plan.
+        dod:
+          - "Placebo y línea base de ruido implementados, con tests"
+          - "Tabla de sesgo y solapamiento por corrida generada por código (corte val)"
       - id: F6.3
         issue: 42
         name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"
@@ -1384,3 +1406,8 @@ discrepancies:
     topic: "Estructura del archivo de eventos (descubierta en F1.1)"
     plan: "reports/rl_feasibility.md (H1) dice que el archivo viene agrupado por usuario y que no hace falta un sort global."
     repo: "Falso: los usuarios aparecen intercalados en tramos cortos (en las primeras 2M filas, ~2.000 usuarios en ~63.000 tramos). Los conteos de empates (95.915) y de eventos fuera de orden (2.361.732) de ese reporte comparan solo filas adyacentes, así que no son exactos. Sí son correctas las estadísticas por usuario (n_events, primera y última escucha). src/data/temporal.py ordena en dos pasadas; el conteo exacto de empates es 404.713 (0,16%, en data/processed/sequences/info.json). El reporte de H1 no se modifica: es un resultado entregado."
+  - id: D9
+    topic: "Double Q-learning del SQN (F6.2)"
+    plan: "F6.2: 'TD loss con red target/copia según Xin et al. (2020)'."
+    repo: "El Algoritmo 1 de Xin et al. (2020) usa dos redes que aprenden y se alternan con una moneda en cada paso, sin sincronizarse (van Hasselt 2010). F6.2 implementó una copia congelada que se sincroniza cada target_every pasos (estilo DQN). En F6.4 Q sube un escalón en cada sincronización y no converge con ninguna recompensa ni con el placebo. src/report/sqn_td_variants.py compara la variante del paper (double_q: swap) y un max restringido al top-10 supervisado (next_topk: 10) con la actual; la ruta la decide el equipo en F6.3 y va en un ADR."
+    resolution: "Resuelta el 2026-11-04 con ADR-008: SQN usa el Double Q del Algoritmo 1 (double_q: swap) con el doble de épocas y paciencia que SASRec (sequential.sqn.train). La copia sincronizada de F6.2 queda solo para reproducir F6.4 y reports/sqn_td_variants.md."

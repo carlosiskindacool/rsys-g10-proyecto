@@ -152,7 +152,8 @@ def run_or_reuse(cfg, d, p, tcfg, run_dir, verbose=True):
     rec = SQNRecommender(window=sel["window"], d=sel["d"], heads=sel["heads"], layers=sel["layers"],
                          dropout=sel["dropout"], device=cfg["sequential"]["train"]["device"], train=tcfg,
                          run_dir=run_dir, gamma=p["gamma"], target_every=p["target_every"],
-                         reward={"discover": p["discover"], "relisten": p["relisten"]}, verbose=verbose)
+                         reward={"discover": p["discover"], "relisten": p["relisten"]}, verbose=verbose,
+                         double_q="target", next_topk=None)   # búsqueda sobre F6.2 (antes de ADR-008): reproducible
     f = run_dir / "config.json"
     if f.exists() and (run_dir / "history.json").exists() and (run_dir / "model.pt").exists():
         saved = json.loads(f.read_text())

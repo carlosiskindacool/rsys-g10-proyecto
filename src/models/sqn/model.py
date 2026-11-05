@@ -10,6 +10,8 @@ lineal `q_head: d -> n_items` que da Q(s_t, a) para cada ítem a partir del MISM
 baseline y se evalúa con el mismo `SASRecRecommender`/`evaluate`. La cabeza Q solo interviene en el
 entrenamiento (`loss.py`), donde sus gradientes llegan al codificador compartido.
 """
+import copy
+
 import torch.nn as nn
 
 from ..sequential.sasrec import SASRec
@@ -41,6 +43,30 @@ class SQN(SASRec):
         if exclude is not None:
             scores = scores.masked_fill(exclude, float("-inf"))
         return scores, self.q_head(h)
+
+
+class DoubleSQN(nn.Module):
+    """Dos SQN que aprenden por separado para el Double Q de Xin et al. (2020, Algoritmo 1; `SwapStep`).
+
+    `b` arranca como copia de `a` ("Q′ y G′ como copias de G y Q"); después cada una aprende en los pasos que le
+    toca. Recomienda y se evalúa con `a` (el paper no dice cuál usa); el resto de atributos y métodos
+    (`recommend`, `heads`, `q_values`, ...) son los de `a`, así que el adaptador y la evaluación no cambian.
+    """
+    name = "SQN"
+
+    def __init__(self, n_items, max_len=50, d=64, heads=2, layers=2, dropout=0.2):
+        super().__init__()
+        self.a = SQN(n_items, max_len, d, heads, layers, dropout)
+        self.b = copy.deepcopy(self.a)
+
+    def forward(self, *args, **kw):
+        return self.a(*args, **kw)
+
+    def __getattr__(self, name):
+        try:
+            return super().__getattr__(name)
+        except AttributeError:
+            return getattr(super().__getattr__("a"), name)
 
 
 def sqn_from_config(cfg, n_items, **overrides):

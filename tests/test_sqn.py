@@ -182,7 +182,7 @@ def test_sqn_recommender_entrena_unos_pasos_con_el_bucle_de_f5_3(tmp_path):
     from src.models.sqn import RewardLoader, SQNRecommender
     d = load_temporal_dataset("val")
     t = train_config(d.cfg, n_train_users=30, n_val_users=60, limit=96, batch_size=32, max_epochs=1)
-    rec = SQNRecommender(train=t, run_dir=tmp_path, gamma=0.5, target_every=2).fit(d)
+    rec = SQNRecommender(train=t, run_dir=tmp_path, gamma=0.5, target_every=2, double_q="target").fit(d)   # F6.2
     assert isinstance(rec.model, SQN) and rec.history["status"] == "ok" and len(rec.history["log"]) == 0
     cfg = json.loads((tmp_path / "config.json").read_text())
     assert cfg["model"] == "SQN" and cfg["train"]["gamma"] == 0.5 and cfg["train"]["target_every"] == 2

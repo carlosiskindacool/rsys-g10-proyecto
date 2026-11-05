@@ -20,6 +20,7 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
+| [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -27,11 +28,11 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-- **Recompensa, γ y target_every de SQN (F6.3, [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42)).**
+- **Recompensa y γ de SQN (F6.3, [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42)).**
   Las candidatas y el filtro están en [`reports/sqn_stability.md`](../../reports/sqn_stability.md). Solo B
   (descubrir 1, re-escucha 2) pasa el filtro, pero Q sigue creciendo en todas (bitácora del 2026-11-04). Lo decide
-  el equipo, junto con el objetivo TD: copia de F6.2, las dos redes del paper o el max top-10
-  ([`reports/sqn_td_variants.md`](../../reports/sqn_td_variants.md); discrepancia D9).
+  el equipo, ahora con el objetivo TD ya fijo ([ADR-008](ADR-008-double-q-sqn.md): las dos redes del paper, que
+  frenan el crecimiento de Q).
 - ADR-004 (canal de la señal Q), que sale de F7.
 
 ## Bitácora
@@ -64,6 +65,11 @@ equipo en F6.3 (#42), y la que se adopte va en un ADR. Explicación visual en
   - La sd entre semillas resultó 4,1 pp, y el contenido vale −4,6 pp en B y −2,9 pp en C.
   - **No es distinguible del ruido en ninguna.** El top-10 cambia 41–48 % frente al placebo, contra 58,6 %
     entre dos semillas de SASRec.
+- **Decisión (mismo día): se adopta la variante del paper.** Queda en [ADR-008](ADR-008-double-q-sqn.md).
+  - `double_q: swap` pasa a ser el valor por defecto.
+  - SQN se entrena con el doble de épocas y de paciencia que SASRec (`sequential.sqn.train`).
+  - Los estudios de F6.4 y de variantes fijan F6.2 en su código, así que sus reportes no cambian.
+  - Pendiente: reentrenar el SQN de 10.000 usuarios con el nuevo objetivo.
 - **Implicancia para F6.3 y F7:** estabilizar Q no basta para que la recompensa mueva la recomendación. En el SQN
   la cabeza Q solo actúa a través del codificador compartido, y a esta escala no mueve el Top-K más que la
   semilla. Eso pesa en ADR-004 (canal de la señal Q).

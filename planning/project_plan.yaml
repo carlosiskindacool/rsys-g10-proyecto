@@ -1410,3 +1410,4 @@ discrepancies:
     topic: "Double Q-learning del SQN (F6.2)"
     plan: "F6.2: 'TD loss con red target/copia según Xin et al. (2020)'."
     repo: "El Algoritmo 1 de Xin et al. (2020) usa dos redes que aprenden y se alternan con una moneda en cada paso, sin sincronizarse (van Hasselt 2010). F6.2 implementó una copia congelada que se sincroniza cada target_every pasos (estilo DQN). En F6.4 Q sube un escalón en cada sincronización y no converge con ninguna recompensa ni con el placebo. src/report/sqn_td_variants.py compara la variante del paper (double_q: swap) y un max restringido al top-10 supervisado (next_topk: 10) con la actual; la ruta la decide el equipo en F6.3 y va en un ADR."
+    resolution: "Resuelta el 2026-11-04 con ADR-008: SQN usa el Double Q del Algoritmo 1 (double_q: swap) con el doble de épocas y paciencia que SASRec (sequential.sqn.train). La copia sincronizada de F6.2 queda solo para reproducir F6.4 y reports/sqn_td_variants.md."

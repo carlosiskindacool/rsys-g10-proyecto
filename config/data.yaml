@@ -123,13 +123,19 @@ sequential:
     # Con gamma 0,5 y estas recompensas, Q <= relisten / (1 - gamma) = 10: escala acotada y comparable con L_s.
     gamma: 0.5
     reward: {discover: 1.0, relisten: 5.0}
-    target_every: 1000  # pasos entre copias online -> target (~7 por época con 10.000 usuarios); ver bitácora 2026-11-04
-    # Objetivo TD (variantes posteriores a F6.4; los valores por defecto son los de F6.2):
-    double_q: target    # target: copia congelada que se sincroniza cada target_every (F6.2)
-                        # swap: dos redes que aprenden y se alternan con una moneda, sin sincronizar
-                        #       (Xin et al. 2020, Algoritmo 1); target_every no se usa
-    next_topk: null     # null: a* = argmax de Q sobre todo lo no escuchado; k: solo entre el top-k de la
-                        # cabeza supervisada en s' (idea de discrete BCQ, Fujimoto et al. 2019)
+    # Objetivo TD: ADR-008 (decidida 2026-11-04) adopta el Double Q del paper.
+    double_q: swap      # swap: dos redes que aprenden y se alternan con una moneda, sin sincronizar
+                        #       (Xin et al. 2020, Algoritmo 1). DECIDIDO (ADR-008).
+                        # target: copia congelada que se sincroniza cada target_every (F6.2). Queda solo para
+                        #       reproducir F6.4 y reports/sqn_td_variants.md.
+    target_every: 1000  # solo con double_q: target. Pasos entre copias online -> target
+    next_topk: null     # null: a* = argmax de Q sobre todo lo no escuchado (el paper). k: solo entre el top-k de
+                        # la cabeza supervisada en s' (discrete BCQ); se probó y no se adoptó (ADR-008)
+    train:
+      # ADR-008: con "swap" cada red recibe ~la mitad de las actualizaciones. Para que cada una reciba las mismas
+      # que SASRec, se duplican las épocas y la paciencia de sequential.train. Lo aplica sqn_train_config().
+      max_epochs: 20
+      patience: 6
     monitor:
       # F6.4: instrumentación de estabilidad por paso (src/models/sqn/monitor.py). No cambia el entrenamiento:
       # registra Q, error TD, L_s y L_Q por separado y normas de gradiente en history.json -> monitor.
@@ -140,7 +146,8 @@ sequential:
       # F6.4: la corrida de prueba de la instrumentación compara candidatas de recompensa
       # (src/report/sqn_stability.py). La recompensa la decide el equipo con este reporte; se fija en F6.3.
       # Mismo protocolo que la búsqueda de #99 (1.000 usuarios, hasta 5 épocas, patience 2, una semilla);
-      # γ y target_every son los de arriba. Diseño 2×2 + 1: razón re-escucha/descubrir {5, 2} × escala
+      # γ y target_every son los de arriba; el objetivo TD es siempre el de F6.2 (double_q: target, fijo en el
+      # estudio, que se corrió antes de ADR-008). Diseño 2×2 + 1: razón re-escucha/descubrir {5, 2} × escala
       # {la de #98/#99, máximo 1}, más solo-re-escucha. Var(r) ≈ p(1-p)·(relisten - discover)², con p ≈ 0,52.
       n_users: 1000
       max_epochs: 5

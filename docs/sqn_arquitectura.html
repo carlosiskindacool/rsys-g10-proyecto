@@ -68,7 +68,7 @@ a:focus-visible { outline: 2px solid var(--sup); outline-offset: 2px; }
   <header>
     <span class="eyebrow">IIC3633 · Grupo 10 · F6 · SQN sobre Music4All-Onion</span>
     <h1>Arquitectura del SQN</h1>
-    <p class="lede">Qué datos entran, qué hace cada cabeza de la red, cómo se calcula el objetivo TD y por qué hoy Q no converge. Incluye las dos variantes del objetivo TD que estamos probando.</p>
+    <p class="lede">Qué datos entran, qué hace cada cabeza de la red, cómo se calcula el objetivo TD y por qué con la copia de F6.2 Q no convergía. Compara tres formas de armar el objetivo: el equipo adoptó la del paper (<a href="https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/main/docs/decisions/ADR-008-double-q-sqn.md">ADR-008</a>).</p>
   </header>
 
   <section class="prose">
@@ -233,16 +233,16 @@ a:focus-visible { outline: 2px solid var(--sup); outline-offset: 2px; }
       <table>
         <thead><tr><th>Variante</th><th>Elige a*</th><th>Evalúa a*</th><th>Busca a* entre</th><th>Costo y riesgo</th></tr></thead>
         <tbody>
-          <tr><td>actual <span class="m">double_q: target</span></td><td>la red que aprende</td><td>una copia que vuelve a ser igual cada 1000 pasos</td><td>todo lo no escuchado (~56k)</td><td>Es lo que hay hoy. Q sube un escalón en cada copia y no converge.</td></tr>
-          <tr><td>paper <span class="m">double_q: swap</span></td><td>la red que aprende ese paso (a o b, al azar)</td><td>la otra red, que también aprende</td><td>todo lo no escuchado</td><td>Es el Algoritmo 1 del paper. Doble de parámetros, mismo cómputo por paso, y cada red recibe ~la mitad de las actualizaciones. Recomienda la red a.</td></tr>
-          <tr><td>top-10 <span class="m">next_topk: 10</span></td><td>la red que aprende</td><td>la copia, como hoy</td><td>los 10 que recomendaría la cabeza supervisada</td><td>Se aparta del paper y agrega un hiperparámetro (k). Usa una pieza que el SQN ya tiene.</td></tr>
+          <tr><td>actual <span class="m">double_q: target</span></td><td>la red que aprende</td><td>una copia que vuelve a ser igual cada 1000 pasos</td><td>todo lo no escuchado (~56k)</td><td>Era F6.2. Q sube un escalón en cada copia y no converge. Queda solo para reproducir F6.4.</td></tr>
+          <tr><td>paper <span class="m">double_q: swap</span> <span class="tag sup">adoptada</span></td><td>la red que aprende ese paso (a o b, al azar)</td><td>la otra red, que también aprende</td><td>todo lo no escuchado</td><td>Es el Algoritmo 1 del paper. Doble de parámetros, mismo cómputo por paso, y cada red recibe ~la mitad de las actualizaciones. Recomienda la red a.</td></tr>
+          <tr><td>top-10 <span class="m">next_topk: 10</span></td><td>la red que aprende</td><td>la copia, como en F6.2</td><td>los 10 que recomendaría la cabeza supervisada</td><td>Se aparta del paper y agrega un hiperparámetro (k). Usa una pieza que el SQN ya tiene.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="prose">
-    <h2>5. Por qué hoy Q no converge</h2>
+    <h2>5. Por qué con la copia de F6.2 Q no converge</h2>
     <p>En F6.4 medimos Q durante el entrenamiento (<code>reports/sqn_stability.md</code>, figura 12):</p>
     <ul>
       <li>Q(s,a) medio sube un escalón cada vez que se copia la red target, y los escalones no se achican. Con γ = 0,5, cada salto debería ser la mitad del anterior: el último debería valer ~0,25 veces el primero, y vale entre 0,86 y 1,28 según la recompensa.</li>
@@ -291,7 +291,10 @@ a:focus-visible { outline: 2px solid var(--sup); outline-offset: 2px; }
     <div class="callout">
       <p><strong>Lo que esto significa:</strong> estabilizar Q es necesario, pero no basta. En el SQN la cabeza Q no recomienda; solo empuja el codificador compartido. A esta escala ese empujón no mueve el Top-K más que cambiar la semilla. Que la señal de Q llegue a la recomendación es la pregunta de ADR-004 (F7).</p>
     </div>
-    <p>La ruta la decide el equipo en F6.3 (<a href="https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42">#42</a>). La que se adopte va en un ADR, y la contradicción entre el plan y el Algoritmo 1 del paper está registrada como D9 en <code>planning/project_plan.yaml</code>.</p>
+    <div class="callout ok">
+      <p><strong>Decisión (2026-11-04, <a href="https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/main/docs/decisions/ADR-008-double-q-sqn.md">ADR-008</a>):</strong> el SQN usa el Double Q del paper (<code>double_q: swap</code>). Recomienda la red <code>a</code>. Se entrena con el doble de épocas y de paciencia que SASRec, para que cada red reciba las mismas actualizaciones (<code>sequential.sqn.train</code>). Con eso se resuelve la discrepancia D9.</p>
+      <p>Pendiente: reentrenar el SQN de 10.000 usuarios con este objetivo, y fijar la recompensa y γ en F6.3 (<a href="https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42">#42</a>).</p>
+    </div>
   </section>
 
   <section class="prose">

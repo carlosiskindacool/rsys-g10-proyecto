@@ -170,9 +170,9 @@ loader = TransitionLoader(store, window=50, batch_size=512)
 SQN (F6.2) es SASRec más un cabezal Q; recomienda con la cabeza supervisada y se entrena con L_s + L_Q:
 
 ```python
-from src.models.sqn import SQNRecommender
+from src.models.sqn import SQNRecommender, sqn_train_config
 
-m = SQNRecommender(train=train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y target_every: sequential.sqn
+m = SQNRecommender(train=sqn_train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y objetivo TD: sequential.sqn
 ```
 
 o por línea de comandos (guarda en `data/processed/runs/temporal/val/SQN/`; `--limit 2560 --max-epochs 1` para una
@@ -182,10 +182,16 @@ prueba corta):
 .venv/bin/python -m src.models.sqn.train
 ```
 
-Los valores de `sequential.sqn` (γ, recompensa, `target_every`) son **provisorios**; F6.3 los fija. El objetivo TD
-tiene dos variantes opcionales, con F6.2 como valor por defecto: `double_q: swap` usa dos redes que se alternan con
-una moneda (Xin et al. 2020, Algoritmo 1; `target_every` no se usa), y `next_topk: k` busca a* solo entre el top-k
-de la cabeza supervisada. También se pasan al constructor: `SQNRecommender(double_q="swap", next_topk=10)`.
+El objetivo TD es el Double Q del paper ([ADR-008](docs/decisions/ADR-008-double-q-sqn.md)): dos redes que se
+alternan con una moneda (Xin et al. 2020, Algoritmo 1), sin red target que se sincronice. Detalles:
+
+- Recomienda la red `a`.
+- Cada red recibe la mitad de las actualizaciones, así que `sqn_train_config` duplica las épocas y la paciencia
+  de `sequential.train` (`sequential.sqn.train`).
+- `double_q="target"` (la copia sincronizada de F6.2, `--double-q target` en la CLI) y `next_topk` quedan solo
+  para reproducir F6.4 y `reports/sqn_td_variants.md`.
+
+La recompensa y γ son **provisorios**; F6.3 los fija.
 
 Todo entrenamiento de SQN guarda la instrumentación de estabilidad (F6.4) en `history.json -> monitor`: cada
 `sequential.sqn.monitor.every` pasos, Q(s,a), Q_target(s', a*), error TD, L_s y L_Q por separado y normas de

@@ -133,10 +133,12 @@ def test_monitor_agrupa_y_sondea_los_parametros_de_double_sqn():
 
 
 # --- recomendador y reporte -----------------------------------------------------------------------
-def test_recommender_variante_por_defecto_no_cambia_la_identidad():
+def test_recommender_por_defecto_usa_el_double_q_del_paper_y_target_conserva_la_identidad():
     from src.models.sqn import SQNRecommender
-    r = SQNRecommender()
-    assert set(r.train_extra) == {"gamma", "target_every", "reward"} and r.model_cls is SQN
+    r = SQNRecommender()                                      # ADR-008: config adopta "swap"
+    assert r.double_q == "swap" and r.model_cls is DoubleSQN and r.train_extra["double_q"] == "swap"
+    f62 = SQNRecommender(double_q="target")                   # F6.2: misma identidad que antes de las variantes
+    assert set(f62.train_extra) == {"gamma", "target_every", "reward"} and f62.model_cls is SQN
     s = SQNRecommender(double_q="swap", next_topk=10)
     assert s.train_extra["double_q"] == "swap" and s.train_extra["next_topk"] == 10 and s.model_cls is DoubleSQN
     with pytest.raises(ValueError):
@@ -179,3 +181,16 @@ def test_prueba_de_ruido_con_varias_semillas_y_placebos():
     assert r["outside"] and r["distinct"]                     # |−5| > 4 y fuera de [24, 26]
     assert not noise_test(20.0, [25.0, 24.0, 26.0], seeds, 3)["distinct"]   # |−5| < 6
     assert not noise_test(24.5, [20.0, 30.0], seeds, 0.1)["distinct"]       # dentro del rango de placebos
+
+
+def test_sqn_train_config_duplica_epocas_y_paciencia_y_los_estudios_quedan_en_f62():
+    from src.data.config import load_config
+    from src.models.sequential.train import train_config
+    from src.models.sqn import sqn_train_config
+    from src.report import sqn_stability
+    import inspect
+    cfg = load_config()
+    base, sqn = train_config(cfg), sqn_train_config(cfg)
+    assert sqn["max_epochs"] == 2 * base["max_epochs"] and sqn["patience"] == 2 * base["patience"]
+    assert sqn_train_config(cfg, max_epochs=1)["max_epochs"] == 1    # los overrides mandan
+    assert '"double_q": "target"' in inspect.getsource(sqn_stability.run_or_reuse)   # F6.4 reproducible

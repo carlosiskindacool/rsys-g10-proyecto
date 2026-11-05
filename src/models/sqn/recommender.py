@@ -1,10 +1,12 @@
 """SQNRecommender: el adaptador de SASRec con modelo SQN y la pérdida L_s + L_Q (F6.2/F6.3).
 
 Recomienda con la cabeza supervisada, así que `evaluate`, `save_run` y los reportes son los de SASRec. Solo
-cambian el modelo (`SQN`), el loader (`RewardLoader`) y el paso (`SQNStep`):
+cambian el modelo, el loader (`RewardLoader`) y el paso. Por defecto (ADR-008), el modelo es `DoubleSQN` y el paso
+`SwapStep` (Xin et al. 2020, Algoritmo 1). Con `double_q="target"` son `SQN` y `SQNStep`, la copia sincronizada
+de F6.2:
 
     d = load_temporal_dataset("val")
-    m = SQNRecommender(train=train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa y target_every: config
+    m = SQNRecommender(train=sqn_train_config(d.cfg), run_dir=run_dir).fit(d)   # γ, recompensa, objetivo TD: config
 """
 import json
 from functools import partial
@@ -12,6 +14,7 @@ from pathlib import Path
 
 from ...data.config import load_config
 from ..sequential.recommender import SASRecRecommender
+from ..sequential.train import train_config
 from .data import RewardLoader
 from .loss import SQNStep, SwapStep
 from .monitor import StabilityMonitor
@@ -19,6 +22,14 @@ from .model import SQN, DoubleSQN
 
 _CFG = object()                 # "tomar de config": permite pasar next_topk=None explícito
 DOUBLE_Q = ("target", "swap")
+
+
+def sqn_train_config(cfg, **overrides):
+    """`train_config` con lo propio de SQN encima (`sequential.sqn.train`).
+
+    ADR-008: con el Double Q del paper, cada red recibe la mitad de las actualizaciones, así que SQN usa el doble
+    de épocas y de paciencia que SASRec."""
+    return train_config(cfg, **{**cfg["sequential"]["sqn"].get("train", {}), **overrides})
 
 
 class SQNRecommender(SASRecRecommender):

@@ -78,12 +78,15 @@ def tag(name, reward, gamma, every, n):
     return f"SQN_stab_{name}_d{reward['discover']:g}_r{reward['relisten']:g}_g{gamma:g}_e{every}_u{n}"
 
 
-def run_or_reuse(cfg, d, reward, tcfg, run_dir, verbose=True):
-    """Entrena SQN con `reward` e instrumentación, o reutiliza la corrida si es idéntica y ya la trae."""
+def run_or_reuse(cfg, d, reward, tcfg, run_dir, verbose=True, **td):
+    """Entrena SQN con `reward` e instrumentación, o reutiliza la corrida si es idéntica y ya la trae.
+    `td`: variante del objetivo TD (`double_q`, `next_topk`). Por defecto, la de F6.2 (copia sincronizada): F6.4 se
+    midió con ella, y fijarla aquí mantiene reproducibles sus corridas aunque config adopte otra (ADR-008)."""
+    td = {"double_q": "target", "next_topk": None, **td}
     sel = cfg["sequential"]["selected"]
     rec = SQNRecommender(window=sel["window"], d=sel["d"], heads=sel["heads"], layers=sel["layers"],
                          dropout=sel["dropout"], device=cfg["sequential"]["train"]["device"], train=tcfg,
-                         run_dir=run_dir, reward=dict(reward), verbose=verbose)
+                         run_dir=run_dir, reward=dict(reward), verbose=verbose, **td)
     f, h = run_dir / "config.json", run_dir / "history.json"
     if f.exists() and h.exists():
         saved, hist = json.loads(f.read_text()), json.loads(h.read_text())

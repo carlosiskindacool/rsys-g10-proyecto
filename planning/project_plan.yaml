@@ -713,7 +713,7 @@ phases:
   - id: F6
     issue: 38
     name: "SQN estándar sobre el mismo encoder"
-    status: in_progress
+    status: done
     milestone: H2
     track: Reinforcement Learning
     team_track: B
@@ -798,7 +798,7 @@ phases:
       - id: F6.3
         issue: 42
         name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"
-        status: in_progress
+        status: done
         track: Experiments
         team_track: B
         owner: carlosiskindacool
@@ -833,7 +833,7 @@ phases:
       - id: F7.1
         issue: 44
         name: "Distribución de Q-values y relación con popularidad y relevancia"
-        status: backlog
+        status: ready
         track: Reinforcement Learning
         team_track: C
         priority: high
@@ -847,7 +847,7 @@ phases:
       - id: F7.2
         issue: 45
         name: "Perturbaciones controladas de reward y sensibilidad del Top-K"
-        status: backlog
+        status: ready
         track: Experiments
         team_track: C
         priority: critical
@@ -862,7 +862,7 @@ phases:
       - id: F7.3
         issue: 46
         name: "Comparar representaciones del encoder: Sequential vs SQN"
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: B
         priority: medium

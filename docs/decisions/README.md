@@ -28,15 +28,35 @@ siguen desde 006.
 
 ## Pendientes para discutir
 
-- **Recompensa y γ de SQN (F6.3, [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42)).**
-  Las candidatas y el filtro están en [`reports/sqn_stability.md`](../../reports/sqn_stability.md). Solo B
-  (descubrir 1, re-escucha 2) pasa el filtro, la búsqueda de #99 ([`reports/sqn_hparams.md`](../../reports/sqn_hparams.md))
-  también deja re-escucha 2 como candidato conservador, pero Q sigue creciendo en todas (bitácora del 2026-11-04). Lo decide
-  el equipo, ahora con el objetivo TD ya fijo ([ADR-008](ADR-008-double-q-sqn.md): las dos redes del paper, que
-  frenan el crecimiento de Q).
-- ADR-004 (canal de la señal Q), que sale de F7.
+- ADR-004 (canal de la señal Q), que sale de F7. Con la cabeza Q solo en el codificador compartido, el SQN final
+  recomienda ítems algo **más** populares que SASRec (bitácora del 2026-11-05): F7 tiene que decidir cómo usar Q
+  en la recomendación si se quiere mitigar el sesgo.
 
 ## Bitácora
+
+### 2026-11-05
+
+**SQN final (F6.3) y F6.4 rehecho con el Double Q del paper**
+
+Recompensa y γ fijados por el equipo: descubrir 1, re-escucha 2 (candidata B), γ 0,5, con el objetivo TD de
+ADR-008. Cifras de [`reports/sqn_eval.md`](../../reports/sqn_eval.md) y
+[`reports/sqn_stability_paper.md`](../../reports/sqn_stability_paper.md).
+
+- **Modelo final** (10.000 usuarios, 20 épocas, mejor la 17ª, 5,4 h en `mps`). Reemplaza el checkpoint de F6.2 en
+  `runs/temporal/val/SQN/`. Q estable: p99 1,26 × cota, −0,2 % en la última época, Q medio 3,2 frente a
+  E[r]/(1−γ) ≈ 3,05.
+- **Test (115.779 usuarios, una sola corrida):** nDCG@10 0,1961 frente a 0,1946 de SASRec (+0,8 %, IC 95 % por
+  usuario [+0,0010, +0,0020]). ARP@10 +2,0 % (IC [+302, +372]); Median %ΔMedian +11,9 % frente a +8,6 %
+  (+3,3 pp, dentro del ruido de semilla de 4,1 pp). Mismo signo en los tres terciles.
+- **Lectura:** el SQN del paper no reduce el sesgo de popularidad frente a SASRec; si algo, lo sube. Es una
+  semilla: el IC mide variación entre usuarios, no entre entrenamientos.
+- **F6.4 rehecho** (1.000 usuarios, 10 épocas): pasan B, C y E; A degrada nDCG (−27 %) y D pasa la cota de Q
+  (1,55 ×). Todas las candidatas suben la popularidad frente a SASRec, y en B–E casi todo viene de la **escala** (el
+  placebo con las re-escuchas permutadas sube igual o más), no de qué transiciones se premian. El contenido solo se distingue
+  del ruido de semilla (2 × sd = 8,1 pp) en A, y en dirección contraria a la buscada.
+- **Para regenerar `reports/sqn_stability.md` (F6.4 original):** su comprobación del piso de L_Q leía el SQN
+  versionado de F6.2, que ya no está; al regenerarlo ese párrafo desaparece. Los pesos de F6.2 siguen en el commit
+  `746859d`.
 
 ### 2026-11-04
 

@@ -117,12 +117,14 @@ sequential:
     lr: 0.001
     batch_size: 512
   sqn:
-    # F6.2/F6.3 (PROVISORIO: valores de partida para poder entrenar; F6.3 los fija con evidencia en val).
-    # Recompensa tipo Xin et al. (2020) -- click 1, compra 5 --, adaptada a ADR-002: descubrir un ítem
-    # vale `discover`; si además el usuario lo vuelve a escuchar dentro de train, vale `relisten`.
-    # Con gamma 0,5 y estas recompensas, Q <= relisten / (1 - gamma) = 10: escala acotada y comparable con L_s.
+    # F6.3 (fijado el 2026-11-04 con evidencia en val; bitácora de ese día). Recompensa tipo Xin et al. (2020),
+    # adaptada a ADR-002: descubrir un ítem vale `discover`; si además el usuario lo vuelve a escuchar dentro de
+    # train, vale `relisten`. Se eligió la candidata B de reports/sqn_stability.md: es la única que pasa el filtro
+    # de F6.4, y la búsqueda de #99 (reports/sqn_hparams.md) la deja como candidata conservadora. La provisoria
+    # de F6.2 (1 / 5) perdía 20 % de nDCG@10. γ 0,5: 0,9 empeora el nDCG@10 en 18 % (#99).
+    # Cota: Q <= relisten / (1 - gamma) = 4.
     gamma: 0.5
-    reward: {discover: 1.0, relisten: 5.0}
+    reward: {discover: 1.0, relisten: 2.0}
     # Objetivo TD: ADR-008 (decidida 2026-11-04) adopta el Double Q del paper.
     double_q: swap      # swap: dos redes que aprenden y se alternan con una moneda, sin sincronizar
                         #       (Xin et al. 2020, Algoritmo 1). DECIDIDO (ADR-008).
@@ -139,6 +141,9 @@ sequential:
     search:
       # F6.3: búsqueda en val de la recompensa y gamma, y revisión de target_every (src/report/sqn_hparams.py).
       # Se corrió con la copia de F6.2 (double_q: target, fijo en el script), antes de ADR-008.
+      # Valores de partida de la búsqueda: los provisorios de F6.2. Se fijan aquí para que el reporte no cambie
+      # cuando F6.3 cambie los de arriba.
+      base: {discover: 1.0, relisten: 5.0, gamma: 0.5, target_every: 1000}
       # Un valor a la vez respecto de los de arriba; arquitectura, lr y batch son los de `sequential.selected`.
       n_users: 1000
       max_epochs: 5

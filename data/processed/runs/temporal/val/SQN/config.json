@@ -23,8 +23,8 @@
     "optimizer": "adam",
     "lr": 0.001,
     "batch_size": 512,
-    "max_epochs": 10,
-    "patience": 3,
+    "max_epochs": 20,
+    "patience": 6,
     "eval_every": 1,
     "log_every": 200,
     "seed": 42,
@@ -37,17 +37,18 @@
     "target_every": 1000,
     "reward": {
       "discover": 1.0,
-      "relisten": 5.0
-    }
+      "relisten": 2.0
+    },
+    "double_q": "swap"
   },
   "checkpoint": "model.pt",
   "best": {
-    "epoch": 9,
-    "ndcg": 0.1910030536959142,
-    "recall": 0.09413437274314683
+    "epoch": 16,
+    "ndcg": 0.2060158694357873,
+    "recall": 0.10299422618070474
   },
   "status": "ok",
-  "epochs_run": 10,
-  "seconds": 9810.00037407875,
+  "epochs_run": 20,
+  "seconds": 19338.442461013794,
   "device": "mps"
 }

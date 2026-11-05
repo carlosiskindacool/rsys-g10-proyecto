@@ -75,8 +75,10 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/stratified.md](reports/stratified.md) | F13.1: grupos de usuario controlando el largo del historial |
 | [reports/sqn_stability.md](reports/sqn_stability.md) | F6.4: curvas de estabilidad de SQN (Q, error TD, L_s / L_Q, gradientes) y candidatas de recompensa; F6.4.1: placebo de recompensa y SASRec con otra semilla para atribuir el cambio del Top-K (`python -m src.report.sqn_stability`, ~2 h, reanudable) |
 | [reports/sqn_td_variants.md](reports/sqn_td_variants.md) | Variantes del objetivo TD de SQN (copia sincronizada de F6.2, dos redes alternadas como en Xin et al. 2020 y max restringido al top-10 supervisado) y ruido de semilla con 5 semillas de SASRec y 3 placebos (`python -m src.report.sqn_td_variants`, reanudable; `--variants` entrena solo esas sin reporte) |
+| [reports/sqn_stability_paper.md](reports/sqn_stability_paper.md) | F6.4 rehecho con el Double Q del paper (ADR-008): candidatas de recompensa A–E y placebos con 1.000 usuarios y 10 épocas (`python -m src.report.sqn_stability --double-q swap`, ~2 h, reanudable) |
+| [reports/sqn_eval.md](reports/sqn_eval.md) | F6.3: SQN final (Double Q del paper, descubrir 1 / re-escucha 2, γ 0,5) frente a SASRec en val y test con los 115.779 usuarios: estabilidad de Q, métricas, diferencia pareada y terciles (`python -m src.report.sqn_eval`; reutiliza el checkpoint versionado) |
 | [docs/sqn_arquitectura.html](docs/sqn_arquitectura.html) | Explicación visual de la arquitectura del SQN, el objetivo TD y sus variantes, con los resultados (abrir en el navegador) |
-| `reports/figures/` | figuras (`fig1`…`fig17`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN, `fig16` de la atribución recompensa vs ruido, `fig17` de las variantes del objetivo TD) |
+| `reports/figures/` | figuras (`fig1`…`fig18`; `fig6`–`fig9` son del split temporal, `fig10`–`fig11` del entrenamiento de SASRec, `fig12`–`fig15` de la estabilidad de SQN, `fig16` de la atribución recompensa vs ruido, `fig17` de las variantes del objetivo TD, `fig18` del SQN final; el sufijo `_paper` es F6.4 rehecho con ADR-008) |
 
 Todos se **generan desde el código**: no se editan a mano. Si una cifra cambia, se vuelve a correr.
 
@@ -192,7 +194,9 @@ alternan con una moneda (Xin et al. 2020, Algoritmo 1), sin red target que se si
 - `double_q="target"` (la copia sincronizada de F6.2, `--double-q target` en la CLI) y `next_topk` quedan solo
   para reproducir F6.4 y `reports/sqn_td_variants.md`.
 
-La recompensa y γ son **provisorios**; F6.3 los fija. La búsqueda de recompensa, γ y `target_every`
+La recompensa y γ quedan fijados en F6.3: descubrir 1, re-escucha 2 y γ 0,5 (`sequential.sqn` en
+`config/data.yaml`). El checkpoint versionado de `runs/temporal/val/SQN/` es ese modelo, entrenado con 10.000 usuarios;
+`python -m src.report.sqn_eval` lo evalúa en val y test sin reentrenar. La búsqueda de recompensa, γ y `target_every`
 (`python -m src.report.sqn_hparams`, ~1 h, reanudable, escribe `reports/sqn_hparams.md`) se corrió con la copia de
 F6.2, antes de ADR-008. Elige por estabilidad de Q y por diferencias claras de nDCG@10 en val, no por décimas (ver
 su docstring y la bitácora).
@@ -217,7 +221,7 @@ src/models/               base, random_rec, most_popular, item_knn
 src/models/sequential/    sasrec (red), recommender (adaptador), data (SequenceStore, TrainLoader, TransitionLoader), train (bucle)
 src/models/sqn/           model (SQN = SASRec + cabezal Q), loss (td_loss, sqn_step_loss, SQNStep), data (RewardLoader), recommender, train (CLI), monitor (F6.4)
 src/eval/                 accuracy, bias, runner, persist (listas Top-K guardadas)
-src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams, sqn_stability, sqn_td_variants
+src/report/               h1_results, h1_draft, sessions, baselines_temporal, stratified, eda_temporal, sequential_cost, sasrec_hparams, sasrec_curves, sasrec_eval, sqn_hparams, sqn_stability, sqn_td_variants, sqn_eval
 src/viz/                  estilo común de las figuras
 tests/                    métricas validadas contra ejemplos a mano + integridad de datos
 docs/data_layer.md        guía de la capa de datos para quien implemente modelos

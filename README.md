@@ -65,6 +65,7 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/data_analysis.md](reports/data_analysis.md) | auditoría del dataset, EDA, decisiones y limitaciones |
 | [reports/h1_results.md](reports/h1_results.md) | Random / MostPopular / ItemKNN: calidad y sesgo |
 | [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? Ojo: supone que el archivo de eventos viene agrupado por usuario, y no es así (discrepancia D8 en `planning/project_plan.yaml`) |
+| [reports/exposure.md](reports/exposure.md) | APLT@10, Coverage@10 y Gini@10 de todas las listas Top-K persistidas (F4.1, F4.2). Se genera con `python -m src.report.exposure` |
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
 | [reports/sessions.md](reports/sessions.md) | F1.4: huecos entre escuchas y por qué no se usan sesiones |
 | [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |

@@ -5,6 +5,9 @@ import scipy.sparse as sp
 
 from src.eval.accuracy import discounts, ndcg_recall
 from src.eval.bias import arp, delta_median, history_median, summarize
+from src.eval.exposure import (aplt, coverage, exposure_summary, gini, item_exposure,
+                               long_tail_mask)
+from src.eval.runner import aggregate
 from src.models.item_knn import item_similarity
 
 
@@ -98,3 +101,73 @@ def test_item_similarity_trunca_a_topk():
     X = sp.csr_matrix((rng.random((40, 12)) < 0.4).astype(np.float32))
     W = item_similarity(X, topk=3, shrink=1.0, block=5).tocsc()
     assert np.diff(W.indptr).max() <= 3                        # ≤3 vecinos por candidato
+
+
+# --- F4.1 / F4.2: exposición -------------------------------------------------------------------------------
+# Catálogo de 6 ítems:  0 head · 1 head · 2 middle · 3 tail · 4 tail · 5 unseen (0 escuchas en train)
+GRUPOS = ["head", "head", "middle", "tail", "tail", "unseen"]
+
+
+def test_long_tail_incluye_tail_y_unseen():
+    assert long_tail_mask(GRUPOS).tolist() == [False, False, False, True, True, True]
+
+
+def test_aplt_a_mano():
+    lt = long_tail_mask(GRUPOS)
+    recs = np.array([[0, 1, 2, 3],      # 1 de 4 en la cola        -> 0.25
+                     [3, 4, 5, 0],      # 3 de 4 (unseen cuenta)   -> 0.75
+                     [0, 1, 2, 0]])     # nada de cola             -> 0.0
+    assert aplt(recs, lt) == pytest.approx([0.25, 0.75, 0.0])
+    assert exposure_summary(recs, 6, lt)["APLT@4"] == pytest.approx((0.25 + 0.75 + 0.0) / 3)
+
+
+def test_item_exposure_y_coverage_a_mano():
+    recs = np.array([[0, 1], [0, 2], [0, 1]])          # ítem 0: 3 veces, 1: 2, 2: 1, 3-5: nunca
+    assert item_exposure(recs, 6).tolist() == [3, 2, 1, 0, 0, 0]
+    assert coverage(recs, 6) == pytest.approx(3 / 6)
+
+
+def test_gini_reparto_parejo_es_cero():
+    assert gini([5, 5, 5, 5]) == pytest.approx(0.0)
+
+
+def test_gini_un_solo_item_lo_acapara():
+    # n = 4, x = [0,0,0,4] -> (2·4 − 5)·4 / (4·4) = 12/16 = 0.75 = (n − 1)/n, el máximo para n = 4
+    assert gini([4, 0, 0, 0]) == pytest.approx(0.75)
+
+
+def test_gini_caso_intermedio_a_mano():
+    # x ordenado = [1,2,3,4], n = 4, Σx = 10
+    # Σ (2j − 5)·x_j = (−3)(1) + (−1)(2) + (1)(3) + (3)(4) = 10  -> 10 / (4·10) = 0.25
+    assert gini([4, 1, 3, 2]) == pytest.approx(0.25)
+
+
+def test_gini_sin_exposicion_no_divide_por_cero():
+    assert gini([0, 0, 0]) == 0.0
+
+
+def test_gini_cuenta_los_items_nunca_recomendados():
+    # mismas listas, catálogo más grande -> más ítems con 0 -> más concentración
+    recs = np.array([[0, 1], [0, 1]])
+    g4 = exposure_summary(recs, 4)["Gini@2"]       # x = [2,2,0,0] -> 0.5
+    g8 = exposure_summary(recs, 8)["Gini@2"]       # x = [2,2,0,0,0,0,0,0] -> 0.75
+    assert g4 == pytest.approx(0.5) and g8 == pytest.approx(0.75)
+
+
+def test_mostpopular_vs_personalizado():
+    # el mismo Top-2 para todos concentra la exposición y cubre poco catálogo
+    lt = long_tail_mask(GRUPOS)
+    todos_igual = np.array([[0, 1]] * 3)
+    variado = np.array([[0, 3], [1, 4], [2, 5]])
+    a, b = exposure_summary(todos_igual, 6, lt), exposure_summary(variado, 6, lt)
+    assert a["Coverage@2"] == pytest.approx(2 / 6) and b["Coverage@2"] == pytest.approx(1.0)
+    assert a["Gini@2"] > b["Gini@2"] == pytest.approx(0.0)
+    assert a["APLT@2"] == 0.0 and b["APLT@2"] == pytest.approx(0.5)
+
+
+def test_aggregate_incluye_aplt_solo_si_existe():
+    import pandas as pd
+    base = pd.DataFrame({"ndcg": [0.5, 0.1], "recall": [1.0, 0.0], "arp": [10.0, 20.0],
+                         "delta_median": [10.0, -10.0]})
+    assert "APLT@10" not in aggregate(base)                       # corridas anteriores a F4.1
+    assert aggregate(base.assign(aplt=[0.2, 0.4]))["APLT@10"] == pytest.approx(0.3)

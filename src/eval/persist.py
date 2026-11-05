@@ -14,6 +14,7 @@ import pandas as pd
 
 from .accuracy import ndcg_recall
 from .bias import arp, delta_median, history_median
+from .exposure import aplt, long_tail_mask
 from .runner import _rows, _test_csr
 
 
@@ -44,11 +45,13 @@ def score_lists(recs, users, data, k=None):
     """Métricas por usuario de listas ya generadas. Mismo cálculo que `evaluate`, sin el modelo."""
     users = np.asarray(users)
     k = k or recs.shape[1]
-    pop = data.items.sort_values("item_idx").popularity.to_numpy(dtype=np.float64)
+    items = data.items.sort_values("item_idx")
+    pop = items.popularity.to_numpy(dtype=np.float64)
+    is_lt = long_tail_mask(items.item_group)
     te, tr = _test_csr(data), data.train_csr
     nd, rc = ndcg_recall(recs, [_rows(te, u) for u in users], k)
     df = pd.DataFrame({"user_idx": users, "ndcg": nd, "recall": rc, "arp": arp(recs, pop),
-                       "hist_med": history_median([_rows(tr, u) for u in users], pop),
+                       "aplt": aplt(recs, is_lt), "hist_med": history_median([_rows(tr, u) for u in users], pop),
                        "rec_med": np.median(pop[recs], axis=1)})
     df["delta_median"] = delta_median(df.hist_med.to_numpy(), df.rec_med.to_numpy())
     return df.merge(data.user_profiles[["user_idx", "user_group"]], on="user_idx", how="left")

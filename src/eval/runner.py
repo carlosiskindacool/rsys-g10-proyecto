@@ -11,6 +11,7 @@ import scipy.sparse as sp
 
 from .accuracy import ndcg_recall
 from .bias import arp, delta_median, history_median
+from .exposure import aplt, long_tail_mask
 
 
 def _test_csr(data):
@@ -25,10 +26,12 @@ def _rows(csr, u):
 
 def evaluate(model, data, k=10, batch=1000, exclude_seen=True, verbose=False):
     users = np.asarray(data.eval_user_idx)
-    pop = data.items.sort_values("item_idx").popularity.to_numpy(dtype=np.float64)
+    items = data.items.sort_values("item_idx")
+    pop = items.popularity.to_numpy(dtype=np.float64)
+    is_lt = long_tail_mask(items.item_group)
     te = _test_csr(data)
     tr = data.train_csr
-    cols = {c: np.empty(len(users)) for c in ("ndcg", "recall", "arp", "hist_med", "rec_med")}
+    cols = {c: np.empty(len(users)) for c in ("ndcg", "recall", "arp", "aplt", "hist_med", "rec_med")}
     recs_all = np.empty((len(users), k), dtype=np.int64)
     t0 = time.time()
     for s in range(0, len(users), batch):
@@ -41,7 +44,7 @@ def evaluate(model, data, k=10, batch=1000, exclude_seen=True, verbose=False):
         hm = history_median(hist, pop)
         rm = np.median(pop[recs], axis=1)
         for name, v in (("ndcg", nd), ("recall", rc), ("arp", arp(recs, pop)),
-                        ("hist_med", hm), ("rec_med", rm)):
+                        ("aplt", aplt(recs, is_lt)), ("hist_med", hm), ("rec_med", rm)):
             cols[name][s:s + len(us)] = v
         if verbose and (s // batch) % 20 == 0:
             print(f"  {model.name}: {s + len(us):,}/{len(users):,} usuarios "
@@ -64,9 +67,16 @@ def aggregate(per_user, k=10):
         "p25 %ΔMedian": float(np.percentile(d[ok], 25)),
         "p75 %ΔMedian": float(np.percentile(d[ok], 75)),
         f"ARP@{k}": per_user.arp.mean(),
+        **_aplt_col(per_user, k),
         "usuarios": int(len(per_user)),
         "ΔMedian indefinido": int((~ok).sum()),
     }
+
+
+def _aplt_col(per_user, k):
+    """APLT@k medio, si la evaluación lo trae. Las corridas persistidas antes de F4.1 no tienen la columna:
+    para ellas se recalcula desde topk.parquet con `persist.score_lists` o `src.report.exposure`."""
+    return {f"APLT@{k}": float(per_user.aplt.mean())} if "aplt" in per_user.columns else {}
 
 
 def aggregate_by_group(per_user, k=10):
@@ -77,5 +87,5 @@ def aggregate_by_group(per_user, k=10):
         ok = ~np.isnan(d)
         rows[g] = {f"nDCG@{k}": sub.ndcg.mean(), f"Recall@{k}": sub.recall.mean(),
                    "Median %ΔMedian": float(np.median(d[ok])), f"ARP@{k}": sub.arp.mean(),
-                   "usuarios": int(len(sub))}
+                   **_aplt_col(sub, k), "usuarios": int(len(sub))}
     return pd.DataFrame(rows).T

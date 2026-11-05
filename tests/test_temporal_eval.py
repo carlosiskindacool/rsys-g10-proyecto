@@ -25,7 +25,7 @@ def test_listas_guardadas_reproducen_las_metricas_de_h1(data, tmp_path):
     users, recs2 = load_topk(tmp_path)
     assert (users == d.eval_user_idx).all() and (recs2 == recs).all()
     again = score_lists(recs2, users, d)
-    cols = ["ndcg", "recall", "arp", "hist_med", "rec_med", "delta_median"]
+    cols = ["ndcg", "recall", "arp", "aplt", "hist_med", "rec_med", "delta_median"]
     assert np.allclose(again[cols].to_numpy(), pu[cols].to_numpy(), equal_nan=True)
     conf, pu2 = load_run(tmp_path)
     assert conf["model"] == "MostPopular" and len(pu2) == len(pu)

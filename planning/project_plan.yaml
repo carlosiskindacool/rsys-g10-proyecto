@@ -585,7 +585,7 @@ phases:
       - id: F4.3
         issue: 32
         name: "Definiciones formales de la suite de métricas (incluye ARP@K)"
-        status: ready
+        status: done
         track: Writing
         team_track: C
         owner: dgolzm

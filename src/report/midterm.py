@@ -16,6 +16,7 @@ Escribe `cifras.tex` (macros \\newcommand con cada número citado en el texto) y
     python -m src.report.midterm
 """
 import json
+import shutil
 
 import numpy as np
 
@@ -26,6 +27,7 @@ from ..eval.runner import aggregate
 from .baselines_temporal import K, runs_dir
 from .sqn_eval import checkpoint_dir, paired, stability
 
+FIGURES = ["fig18_sqn_final.png", "fig17_sqn_td_variantes.png", "fig12_sqn_q_escala.png"]   # las que usa midterm.tex
 BASELINES = ["Random", "MostPopular", "ItemKNN", "ItemKNN(k=50)"]
 V1_RUNS = {"B": "SQN_stab_B_d1_r2_g0.5_e1000_u1000", "C": "SQN_stab_C_d0.2_r1_g0.5_e1000_u1000"}
 
@@ -188,6 +190,10 @@ def run(cfg=None):
              "tabla_recompensas.tex": tabla_recompensas(c), "tabla_nicho.tex": tabla_nicho(c)}
     for name, txt in files.items():
         (out / name).write_text(txt, encoding="utf-8")
+    figs = out.parent / "figures"              # copia junto al informe, para subir la carpeta tal cual a Overleaf
+    figs.mkdir(exist_ok=True)
+    for f in FIGURES:
+        shutil.copy2(ROOT / cfg["paths"]["reports"] / "figures" / f, figs / f)
     print(f"-> {out} ({', '.join(files)})")
     return out
 

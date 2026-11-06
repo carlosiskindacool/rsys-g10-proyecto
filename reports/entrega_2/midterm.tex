@@ -20,6 +20,10 @@
 % Tablas
 \usepackage{booktabs}
 
+% Diagramas
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
 % Español y UTF-8
 \usepackage[spanish]{babel}
 \usepackage[utf8]{inputenc}
@@ -78,12 +82,12 @@
 \lhead{}
 
 \begin{document}
-\thispagestyle{empty}
 
 % --------------------------------------------------
-% Membrete institucional
+% Portada
 % --------------------------------------------------
 
+\begin{titlepage}
 \noindent
 \begin{minipage}{2.3cm}
     \IfFileExists{logo.pdf}{
@@ -102,32 +106,37 @@
     }
 \end{minipage}
 
-% --------------------------------------------------
-% Título
-% --------------------------------------------------
+\vspace*{\fill}
 
 \begin{center}
-    \vspace{0.5cm}
+    \rule{\textwidth}{0.05mm}
 
-    {\Large\bfseries
-    Análisis y mitigación del sesgo de popularidad
-    en sistemas de recomendación musical mediante
-    aprendizaje reforzado auto-supervisado
-    }
+    \vspace{0.6cm}
 
-    \vspace{0.3cm}
+    {\LARGE\bfseries
+    Análisis y mitigación del sesgo de popularidad en sistemas de recomendación musical mediante
+    aprendizaje reforzado auto-supervisado\par}
 
-    {\large Informe intermedio (H2)}
-
-    \vspace{0.2cm}
-
-    % TODO: confirmar nombres y orden
-    Carlos Rupallán \quad Diego Lizama \quad Elias Ayaach
-
-    \vspace{0.3cm}
+    \vspace{0.6cm}
 
     \rule{\textwidth}{0.05mm}
+
+    \vspace{0.8cm}
+
+    {\Large Informe intermedio (H2)}
+
+    \vspace{0.6cm}
+
+    % TODO: confirmar nombres y orden
+    {\large Carlos Rupallán \quad Diego Lizama \quad Elias Ayaach}
+
+    \vspace{0.3cm}
+
+    Grupo 10
 \end{center}
+
+\vspace*{\fill}
+\end{titlepage}
 
 % --------------------------------------------------
 \section*{De la Propuesta al Midterm}
@@ -280,27 +289,21 @@ la sección siguiente: el sesgo se mide sobre listas, pero SQN optimiza ítems.
 \section*{Problemas identificados y aprendizajes}
 % --------------------------------------------------
 
-\paragraph{Partir simple funcionó.}
-SQN v1 cumplió su propósito: mostró un modo de falla concreto (Q crece con cada copia) que explica por qué
-el paper usa dos redes que se alternan, y nos llevó a implementar esa versión.
-
 \paragraph{El sesgo se mide sobre listas, pero SQN optimiza ítems.}
-Al analizar el problema notamos que todas nuestras métricas de sesgo se calculan sobre la lista
-completa, mientras que SQN decide ítem por ítem. Por eso incorporamos al plan una variante a nivel de
-lista inspirada en SlateQ~\cite{ie2019}, que descompone el valor de una lista en el de sus ítems. Los
-resultados del análisis preliminar refuerzan esa decisión: Q cambia ítems puntuales, pero no la composición
-del top-10. No será una réplica de SlateQ, porque el dataset no contiene las listas que se le mostraron
-a cada usuario.
+Al analizar el problema notamos que todas nuestras métricas de sesgo se calculan sobre la lista completa,
+mientras que SQN decide ítem por ítem, y el análisis preliminar lo confirma: Q cambia ítems puntuales, pero no
+la composición del top-10. Por eso incorporamos al plan una variante a nivel de lista inspirada en
+SlateQ~\cite{ie2019}, que descompone el valor de una lista en el de sus ítems. No será una réplica, porque el
+dataset no contiene las listas que se le mostraron a cada usuario.
 
 \paragraph{Los datos de evaluación ya están sesgados.}
-Las escuchas reflejan lo que la plataforma mostraba: los ítems populares tienen más oportunidades de
-ser escuchados, así que el feedback es \textit{missing-not-at-random}~\cite{steck2011,bellogin2017,yang2018}.
-En nuestro corte de prueba, las canciones \textit{head} son el \headCatalogo{} del catálogo pero el
-\headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}). En consecuencia, el nDCG premia acertar
-lo popular, y un modelo anti-sesgo puede bajarlo aunque recomiende canciones de nicho que al usuario le
-gustarían. Hay mucho margen: la cola larga es el \tailDescubre{} de los descubrimientos y SASRec acierta
-solo el \aciertaTailSASRec{} de ellos (es decir, de los descubrimientos \textit{tail}, solo esa fracción
-estuvo en su top-10), frente al \aciertaHeadSASRec{} en \textit{head}.
+Las escuchas reflejan lo que la plataforma mostraba, así que el feedback es
+\textit{missing-not-at-random}~\cite{steck2011,bellogin2017,yang2018}: las canciones \textit{head} son el
+\headCatalogo{} del catálogo pero el \headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}). El nDCG
+premia entonces acertar lo popular, y un modelo anti-sesgo puede bajarlo aunque recomiende canciones de nicho
+que al usuario le gustarían. Hay margen para mejorar: la cola larga es el \tailDescubre{} de los
+descubrimientos, pero SASRec solo pone en su top-10 el \aciertaTailSASRec{} de ellos, frente al
+\aciertaHeadSASRec{} en \textit{head}.
 
 \begin{table}[t]
 \centering
@@ -311,64 +314,32 @@ estuvo en su top-10), frente al \aciertaHeadSASRec{} en \textit{head}.
 \end{table}
 
 \paragraph{Otros problemas.}
-El ruido entre semillas es del mismo orden que los efectos que buscamos (desviación estándar de
-\seedSD{} en $\dmed$) y entrenar SQN toma \sqnHoras{}~h, así que las conclusiones finales requerirán
-varias semillas. Además, al profundizar el análisis por grupo de usuario de la Propuesta notamos que los
-grupos difieren también en el largo del historial, que por sí solo cambia la calidad y el sesgo; ahora los
-comparamos dentro de quintiles de historial.
+Entrenar SQN toma \sqnHoras{}~h y las diferencias que buscamos son pequeñas, así que las conclusiones finales
+usarán varias semillas. Además, los grupos de usuario de la Propuesta difieren también en el largo del
+historial, que por sí solo cambia la calidad y el sesgo; ahora los comparamos dentro de quintiles de historial.
 
 % --------------------------------------------------
 \section*{Revisión del plan y próximos pasos}
 % --------------------------------------------------
 
-\paragraph{Una base sólida para lo que queda.}
-Lo que sigue es el mismo procedimiento con ajustes acotados. Se reutilizan los datos, el protocolo, el
-codificador, el entrenamiento, la instrumentación de estabilidad, la evaluación y la metodología de
-placebo:
-\begin{itemize}
-    \item \textbf{Validar el canal de Q.} Medir la correlación entre Q y la popularidad, aplicar
-    perturbaciones controladas de la recompensa y comparar las representaciones del codificador.
-    \item \textbf{Recompensas anti-sesgo.} Solo cambia la función de recompensa, que se elige por
-    configuración: desviación respecto del perfil (asimétrica, la candidata de la Propuesta, y
-    simétrica), recompensa por percentil de popularidad y calibración \textit{head}/\textit{middle}/\textit{tail}.
-    Cada una con su placebo, controlando su escala y su signo, que hoy dominan el efecto.
-    \item \textbf{Ajustes de arquitectura}, si Q sigue actuando solo como regularizador del codificador.
-    \item \textbf{Variante a nivel de lista (SlateQ)}, construida sobre la mejor variante anti-sesgo.
-\end{itemize}
+Los ajustes que hicimos al plan de la Propuesta, y su justificación, se resumen en el Anexo~C. Lo que queda es
+el mismo procedimiento con ajustes acotados, porque reutiliza los datos, el protocolo, el codificador, el
+entrenamiento, la evaluación y la metodología de placebo. El siguiente paso es validar el canal de Q: medir
+cómo se relaciona Q con la popularidad, perturbar la recompensa de forma controlada y comparar las
+representaciones del codificador con las de SASRec. Con eso pasamos al estudio de recompensas anti-sesgo, donde
+solo cambia la función de recompensa: la desviación respecto del perfil del usuario (asimétrica, la candidata
+de la Propuesta, y simétrica), una recompensa por percentil de popularidad y una de calibración
+\textit{head}/\textit{middle}/\textit{tail}, cada una con su placebo y controlando su escala y su signo, que hoy
+dominan el efecto. Si Q sigue actuando solo sobre el codificador, probaremos ajustes ligeros de arquitectura, y
+sobre la mejor variante anti-sesgo construiremos la variante a nivel de lista inspirada en SlateQ.
 
-\paragraph{Evaluación.}
-Estamos evaluando dos métricas que premien el descubrimiento de nicho, para decidir cuál usar antes del
-estudio de recompensas:
-\begin{itemize}
-    \item \textbf{Acierto por grupo de popularidad}, como en la Tabla~\ref{tab:nicho}: si un modelo
-    anti-sesgo recomienda más cola larga y además acierta más descubrimientos de cola larga, esa cola
-    larga no es al azar.
-    \item \textbf{nDCG con pesos por propensión} (IPS)~\cite{yang2018}: cada acierto pesa
-    $P(i)^{-\beta}$. Un acierto \textit{tail} típico pesa \ipsRatioMedio{} uno \textit{head} con
-    $\beta = 0{,}5$ y \ipsRatioUno{} con $\beta = 1$.
-\end{itemize}
-Además fijaremos de antemano cuánto nDCG estamos dispuestos a perder, que es lo que pide \say{manteniendo
-una calidad competitiva}.
-
-\begin{table}[h]
-\centering
-\footnotesize
-\begin{tabular}{p{0.27\textwidth}p{0.3\textwidth}p{0.36\textwidth}}
-\toprule
-Plan original & Ajuste & Por qué \\
-\midrule
-Split aleatorio por usuario (Propuesta) & Protocolo temporal por usuario & SQN necesita transiciones ordenadas en el tiempo \\
-Implementar SQN completo & v1 simplificada, luego el Double Q del paper & Partir de algo sencillo; v1 no convergía \\
-Recompensa anti-sesgo desde el inicio & Primero validar el canal de RL con una recompensa de relevancia & Atribuir cada efecto a una sola idea \\
-Recompensas comparadas solo entre sí & Cada una contra un placebo, reportando su escala & La escala domina el efecto sobre la popularidad \\
-Optimización ítem a ítem & Variante a nivel de lista (SlateQ) & El sesgo se mide sobre la lista completa \\
-nDCG como métrica de calidad & Evaluando acierto por grupo e IPS & Los datos de prueba están sesgados hacia lo popular \\
-Una semilla por modelo & Varias semillas en la comparación final & El ruido de semilla es del tamaño de los efectos \\
-\bottomrule
-\end{tabular}
-\caption{Ajustes al plan de la Propuesta.}
-\label{tab:plan}
-\end{table}
+Para evaluar estos modelos estamos considerando dos métricas que premien el descubrimiento de nicho, y
+elegiremos una antes del estudio de recompensas. La primera es el acierto por grupo de popularidad de la
+Tabla~\ref{tab:nicho}: si un modelo anti-sesgo recomienda más cola larga y además acierta más descubrimientos
+de cola larga, esa cola larga no es al azar. La segunda es un nDCG con pesos por propensión
+(IPS)~\cite{yang2018}, en el que cada acierto pesa $P(i)^{-\beta}$: un acierto \textit{tail} típico pesa
+\ipsRatioMedio{} uno \textit{head} con $\beta = 0{,}5$ y \ipsRatioUno{} con $\beta = 1$. Además fijaremos de
+antemano cuánto nDCG estamos dispuestos a perder, que es lo que pide \say{manteniendo una calidad competitiva}.
 
 % --------------------------------------------------
 % Referencias
@@ -450,6 +421,8 @@ donde el máximo se toma sobre las canciones que el usuario aún no escucha en $
 $a^*$ y lo evalúa, persigue su propia estimación y tiende a sobrestimar el valor; por eso se usa una segunda red
 para evaluarlo.
 
+La Figura~\ref{fig:arq} muestra las dos arquitecturas.
+
 \paragraph{v1: copia sincronizada (receta de DQN).}
 Una sola red aprende y elige $a^*$. La red que evalúa es una copia congelada que se reemplaza por los pesos
 actuales cada \vUnoEvery{} pasos. Justo después de cada copia, las dos redes son idénticas, así que la
@@ -465,6 +438,62 @@ SASRec.
 
 \begin{figure}[h]
 \centering
+\tikzset{
+    caja/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt},
+    red/.style={caja, fill=blue!10},
+    copia/.style={caja, fill=gray!15, dashed},
+    obj/.style={caja, fill=orange!15},
+    flecha/.style={-{Stealth[length=2mm]}, thick},
+}
+\footnotesize
+\textbf{(a) Estructura común: $L = L_s + L_Q$}\par\smallskip
+\begin{tikzpicture}
+    \node[caja] (seq) {Secuencia del usuario $s_t$\\(con re-escuchas)};
+    \node[red, right=8mm of seq] (enc) {Codificador\\SASRec};
+    \node[caja, right=12mm of enc, yshift=7mm] (sup) {Cabeza supervisada\\recomienda $\ra L_s$};
+    \node[caja, right=12mm of enc, yshift=-7mm] (qh) {Cabeza Q\\$Q(s_t, a_t) \ra L_Q$};
+    \draw[flecha] (seq) -- (enc);
+    \draw[flecha] (enc.east) -- (sup.west);
+    \draw[flecha] (enc.east) -- (qh.west);
+\end{tikzpicture}
+
+\bigskip
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\textbf{(b) SQN v1: copia sincronizada}\par\smallskip
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+    \node[red] (on) {Red que aprende\\(codificador + cabezas)};
+    \node[copia, below=13mm of on] (cp) {Copia congelada\\(sin gradiente)};
+    \node[obj] (y) at ($(on.east)!0.5!(cp.east) + (3.0,0)$) {Objetivo\\$y_t = r_t + \gamma\, Q(s_{t+1}, a^*)$};
+    \draw[flecha] (on.east) -- node[above, sloped] {elige $a^*$} (y);
+    \draw[flecha] (cp.east) -- node[below, sloped] {evalúa $a^*$} (y);
+    \draw[flecha, dashed] (on.south) -- node[left, align=right] {copia de pesos\\cada \vUnoEvery{} pasos} (cp.north);
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\textbf{(c) SQN v2: Double Q del paper}\par\smallskip
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+    \node[caja] (coin) {Moneda\\en cada paso};
+    \node[red, right=10mm of coin, yshift=11mm] (a) {Red $a$\\(codificador + cabezas)};
+    \node[red, right=10mm of coin, yshift=-11mm] (b) {Red $b$\\(codificador + cabezas)};
+    \node[obj] (y) at ($(a.east)!0.5!(b.east) + (3.6,0)$) {Objetivo\\$y_t = r_t + \gamma\, Q(s_{t+1}, a^*)$};
+    \draw[flecha] (coin) -- (a);
+    \draw[flecha] (coin) -- (b);
+    \draw[flecha] (a.east) -- node[above, sloped, pos=0.55] {elige $a^*$} (y);
+    \draw[flecha, dashed] (b.east) -- node[below, sloped, pos=0.55] {evalúa $a^*$} (y);
+    \node[below=3mm of b, xshift=10mm, align=center] {en este paso aprende $a$ y evalúa $b$;\\los roles se alternan al azar y nunca se copian};
+\end{tikzpicture}}
+\end{minipage}
+\caption{Arquitectura de SQN. Ambas versiones comparten la estructura (a) y solo difieren en qué red evalúa
+la acción $a^*$ del objetivo de la cabeza Q.}
+\label{fig:arq}
+\end{figure}
+
+\begin{figure}[h]
+\centering
 \includegraphics[width=\textwidth]{fig17_sqn_td_variantes.png}
 \caption{Q(s,a) medio con SQN v1 (azul) y v2 (naranjo), recompensas B y C. En verde, una variante que no adoptamos.}
 \label{fig:v1v2}
@@ -476,5 +505,28 @@ SASRec.
 \caption{SQN v1 con las cinco recompensas candidatas: Q sube con cada copia de la red.}
 \label{fig:v1}
 \end{figure}
+
+\clearpage
+\section*{Anexo C. Ajustes al plan de la Propuesta}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{p{0.27\textwidth}p{0.3\textwidth}p{0.36\textwidth}}
+\toprule
+Plan original & Ajuste & Por qué \\
+\midrule
+Split aleatorio por usuario (Propuesta) & Protocolo temporal por usuario & SQN necesita transiciones ordenadas en el tiempo \\
+Implementar SQN completo & v1 simplificada, luego el Double Q del paper & Partir de algo sencillo; v1 no convergía \\
+Recompensa anti-sesgo desde el inicio & Primero validar el canal de RL con una recompensa de relevancia & Atribuir cada efecto a una sola idea \\
+Recompensas comparadas solo entre sí & Cada una contra un placebo, reportando su escala & La escala domina el efecto sobre la popularidad \\
+Optimización ítem a ítem & Variante a nivel de lista (SlateQ) & El sesgo se mide sobre la lista completa \\
+nDCG como métrica de calidad & Evaluando acierto por grupo e IPS & Los datos de prueba están sesgados hacia lo popular \\
+Una semilla por modelo & Varias semillas en la comparación final & Las diferencias que buscamos son pequeñas \\
+\bottomrule
+\end{tabular}
+\caption{Ajustes al plan de la Propuesta.}
+\label{tab:plan}
+\end{table}
 
 \end{document}

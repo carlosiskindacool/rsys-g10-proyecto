@@ -527,4 +527,19 @@ Una semilla por modelo & Varias semillas en la comparación final & Las diferenc
 \label{tab:plan}
 \end{table}
 
+
+\section*{Anexo D. Uso de herramientas de IA}
+
+En este proyecto usamos Claude Code con el modelo Claude Opus 5.5 de Anthropic. Lo usamos para implementar el
+código y los scripts de reportes del repositorio, entrenar y evaluar los modelos, analizar los resultados,
+buscar y verificar referencias, y redactar y editar este informe. Las decisiones metodológicas fueron del
+equipo, entre ellas la recompensa elegida, adoptar el Double Q del paper, incorporar la variante inspirada en
+SlateQ y las métricas de descubrimiento que estamos evaluando, y la revisión final del texto también la hicimos
+nosotros.
+
+Ninguna cifra del informe fue escrita por la IA, porque todas salen del código del repositorio
+(\texttt{python -m src.report.midterm}), y los commits hechos con la herramienta llevan la línea
+\texttt{Co-Authored-By: Claude}. El registro de la conversación de trabajo, con nuestros mensajes, las
+respuestas de la herramienta y un resumen de la sesión, está en \texttt{reports/entrega\_2/uso\_ia.md}.
+
 \end{document}

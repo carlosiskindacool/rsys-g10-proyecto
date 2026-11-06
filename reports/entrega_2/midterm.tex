@@ -212,45 +212,45 @@ el resto de los estudios.} Se entrenó con \sqnUsuarios{} usuarios, una recompen
 % --------------------------------------------------
 
 La Tabla~\ref{tab:resultados} compara todos los modelos en el corte de prueba, con los mismos
-\nUsuariosEval{} usuarios; las métricas se definen en el Anexo~A. SQN cumple el criterio de estabilidad: el p99 de Q queda en
-\qPNoventaNueve{}$\times$ su cota teórica (límite \qTol{}) y Q cambia \qCrece{} en la última época
-(límite \qMaxCrece{}). La Figura~\ref{fig:sqn} muestra cómo Q se estabiliza mientras la calidad iguala
-a la de SASRec.
+\nUsuariosEval{} usuarios; las métricas se definen en el Anexo~A. SQN se entrenó de forma estable: Q dejó de
+crecer y se mantuvo cerca de su valor teórico, mientras su calidad en validación igualaba a la de SASRec
+(Figura~\ref{fig:sqn}).
 
 \begin{table}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \input{generado/tabla_resultados}
-\caption{Corte de prueba, \nUsuariosEval{} usuarios, $K=10$. SQN es el modelo final (v2, Double Q del paper).
-$\dmed$: mediana entre usuarios del desplazamiento de popularidad respecto del historial (positivo = más
-popular). ARP: popularidad media de la lista. APLT: fracción de cola larga en la lista.}
+\caption{Resultados en el corte de prueba ($K=10$). SQN es la versión final (v2).}
 \label{tab:resultados}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig18_sqn_final.png}
-\caption{SQN final (v2). Izquierda: escala de Q durante el entrenamiento frente a su cota. Derecha: nDCG@10
-de validación frente a SASRec, a igual número de actualizaciones por red.}
+\caption{Entrenamiento de SQN v2: escala de Q (izquierda) y nDCG@10 de validación frente a SASRec (derecha).}
 \label{fig:sqn}
 \end{figure}
 
-Antes de fijar la recompensa probamos cinco candidatas con SQN v2, \estUsuarios{} usuarios y \estEpocas{}
-épocas (Tabla~\ref{tab:recompensas}). Cada una se compara con un \emph{placebo}: la misma recompensa
-con las re-escuchas permutadas entre transiciones, que conserva su media y su varianza pero no dice
-nada sobre qué ítem se premia. Así separamos el efecto de la \emph{escala} de la recompensa
-(placebo $-$ SASRec) del efecto de su \emph{contenido} (candidata $-$ placebo). Pasan el filtro de
-estabilidad y calidad \estPasan.
+Antes de fijar la recompensa de SQN probamos cinco candidatas, que varían cuánto se premia descubrir una
+canción frente a descubrirla y volver a escucharla (Tabla~\ref{tab:recompensas}; \estUsuarios{} usuarios,
+\estEpocas{} épocas, corte de validación). Buscábamos responder dos preguntas: si cada una entrena estable
+sin perder calidad, y si su efecto sobre la popularidad viene de \emph{qué} premia o solo de \emph{cuánto}
+premia.
+
+Para la segunda pregunta, cada candidata se entrenó también con un \emph{placebo}: los mismos valores de
+recompensa, pero repartidos al azar entre las transiciones. El placebo premia lo mismo en total, pero no sabe
+qué canciones se volvieron a escuchar. Así, el cambio de popularidad de una candidata frente a SASRec
+(\emph{total}) se separa en dos partes: lo que cambia el placebo (\emph{por escala}, el efecto de solo agregar
+una recompensa de ese tamaño) y la diferencia entre la candidata y su placebo (\emph{por contenido}, el efecto de
+premiar las re-escuchas reales). Elegimos B, que entrena estable y pierde poca calidad.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{4pt}
 \input{generado/tabla_recompensas}
-\caption{Estudio de recompensas con SQN v2 (validación, \estUsuarios{} usuarios, una semilla). Pasa: Q
-estable (p99 $\le$ \qTol{}$\times$ cota y Q crece menos de \qMaxCrece{} en la última época) y nDCG@10 $\ge$
-95\% del de SASRec. La desviación estándar de $\dmed$ entre cinco semillas de SASRec es \seedSD.}
+\caption{Candidatas de recompensa con SQN v2 (corte de validación).}
 \label{tab:recompensas}
 \end{table}
 
@@ -258,24 +258,23 @@ estable (p99 $\le$ \qTol{}$\times$ cota y Q crece menos de \qMaxCrece{} en la ú
 \section*{Análisis preliminar}
 % --------------------------------------------------
 
-\paragraph{SQN modifica el recomendador.}
-Ese era el objetivo de esta etapa, y se cumple. Por usuario, SQN cambia el nDCG@10 en \dNdcgRel{}
-(IC 95\% \dNdcgCI) y el ARP@10 en \dArpRel{} (IC \dArpCI); ambos intervalos excluyen el cero.
-La cobertura del catálogo baja de \covSASRec{} a \covSQN{} y APLT de \apltSASRec{} a \apltSQN.
+El objetivo de esta etapa era comprobar que la señal de RL puede modificar el comportamiento del
+recomendador, y los resultados de la Tabla~\ref{tab:resultados} muestran que lo hace: SQN mantiene la calidad
+de SASRec, pero cambia la popularidad y la exposición de lo que recomienda, con diferencias por usuario que no
+se explican por azar (IC 95\% de ARP@10: \dArpCI). Por ahora ese cambio va hacia lo popular, lo que estaba
+dentro de lo esperado: la recompensa actual solo premia la relevancia y todavía no incluye ningún término de
+sesgo. El estudio de recompensas muestra de dónde viene el empuje. En la candidata elegida (B), el cambio total
+de \bTotal{} se divide en \bEscala{} por escala y \bContenido{} por contenido: lo que empuja hacia lo popular es
+agregar una recompensa positiva, mientras que premiar las re-escuchas ya apunta en la dirección que buscamos.
+Para la etapa siguiente esto significa que importará tanto el diseño de la recompensa anti-sesgo como su
+escala.
 
-\paragraph{Por ahora en sentido negativo, como era esperable.}
-La recompensa actual solo premia la relevancia; todavía no tiene un término de sesgo, porque
-primero había que comprobar que el canal de RL funciona. El estudio de recompensas muestra de dónde
-viene el empuje hacia lo popular. En la candidata elegida (B), el desplazamiento total frente a SASRec
-es \bTotal: la escala aporta \bEscala{} y el contenido \bContenido. Es decir, el contenido ya apunta en
-la dirección correcta, aunque todavía no se distingue del ruido de semilla (umbral \seedUmbral). Lo que
-empuja hacia lo popular es la escala.
-
-\paragraph{El efecto llega a recomendaciones puntuales más que a la lista.}
-Con recompensas moderadas, cambiar la recompensa por su placebo modifica entre \bcCambiaMin{} y
-\bcCambiaMax{} del top-10, menos que dos semillas de SASRec (\ruidoCambia). Con una recompensa grande
-(A), el top-10 cambia un \aCambia, así que el canal existe, pero a costa de \aNdcg{} de nDCG. Q mueve
-ítems individuales, no la composición de la lista de forma controlable.
+También notamos que Q mueve ítems individuales más que la lista en su totalidad. Con recompensas moderadas,
+reemplazar la recompensa por su placebo cambia entre \bcCambiaMin{} y \bcCambiaMax{} del top-10, menos de lo que
+varía entre dos entrenamientos de SASRec (\ruidoCambia). Solo con una recompensa grande (A) el top-10 cambia un
+\aCambia, y a costa de \aNdcg{} de nDCG. Es decir, Q reordena recomendaciones puntuales, pero no controla la
+composición de la lista, que es justamente donde medimos el sesgo. Esto conecta con uno de los aprendizajes de
+la sección siguiente: el sesgo se mide sobre listas, pero SQN optimiza ítems.
 
 % --------------------------------------------------
 \section*{Problemas identificados y aprendizajes}
@@ -300,15 +299,14 @@ En nuestro corte de prueba, las canciones \textit{head} son el \headCatalogo{} d
 \headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}). En consecuencia, el nDCG premia acertar
 lo popular, y un modelo anti-sesgo puede bajarlo aunque recomiende canciones de nicho que al usuario le
 gustarían. Hay mucho margen: la cola larga es el \tailDescubre{} de los descubrimientos y SASRec acierta
-solo el \aciertaTailSASRec{} de ellos, frente al \aciertaHeadSASRec{} en \textit{head}.
+solo el \aciertaTailSASRec{} de ellos (es decir, de los descubrimientos \textit{tail}, solo esa fracción
+estuvo en su top-10), frente al \aciertaHeadSASRec{} en \textit{head}.
 
 \begin{table}[t]
 \centering
 \footnotesize
 \input{generado/tabla_nicho}
-\caption{Corte de prueba. \emph{Acierta}: fracción de los descubrimientos del grupo que el modelo puso
-en su top-10, sumando todos los usuarios. Grupos de canciones definidos en el Anexo~A, con la popularidad de
-entrenamiento.}
+\caption{Composición y acierto por grupo de canciones (corte de prueba).}
 \label{tab:nicho}
 \end{table}
 
@@ -468,19 +466,14 @@ SASRec.
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{fig17_sqn_td_variantes.png}
-\caption{SQN v1 frente a v2: Q(s,a) medio durante el entrenamiento con cada objetivo TD, para las recompensas B y C
-(\estUsuarios{} usuarios, validación). En azul, SQN v1 (copia que se sincroniza cada \vUnoEvery{} pasos):
-Q sube un escalón en cada copia y supera su cota. En naranjo, SQN v2 (dos redes alternadas, como en el
-paper): Q se aplana cerca de $\mathbb{E}[r]/(1-\gamma)$ (línea punteada). En verde, una variante intermedia
-que probamos y no adoptamos (el máximo restringido al top-10 de la cabeza supervisada).}
+\caption{Q(s,a) medio con SQN v1 (azul) y v2 (naranjo), recompensas B y C. En verde, una variante que no adoptamos.}
 \label{fig:v1v2}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{fig12_sqn_q_escala.png}
-\caption{SQN v1 con las cinco recompensas candidatas. Con todas, Q sube un escalón en cada sincronización
-de la copia y no converge; el percentil 99 de Q queda sobre la cota teórica (línea discontinua).}
+\caption{SQN v1 con las cinco recompensas candidatas: Q sube con cada copia de la red.}
 \label{fig:v1}
 \end{figure}
 

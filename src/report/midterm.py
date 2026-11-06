@@ -150,18 +150,19 @@ def tabla_resultados(c):
 
 
 def tabla_recompensas(c):
+    """Candidatas de recompensa: estabilidad, calidad y de dónde viene el cambio de popularidad."""
     s = c["study"]
     attr = {x["name"]: x for x in s["attribution"]}
-    lines = [r"\begin{tabular}{lcrrrcrrr}", r"\hline",
-             r" & & & & & & \multicolumn{3}{c}{\%$\Delta$Median frente a SASRec} \\",
-             r"Cand. & desc./re-esc. & nDCG vs SASRec & Q p99/cota & Q últ. época & Pasa & total & escala & contenido \\",
+    lines = [r"\begin{tabular}{lccccrrr}", r"\hline",
+             r" & \multicolumn{2}{c}{Recompensa} & & & \multicolumn{3}{c}{Cambio de $\dmed$ frente a SASRec} \\",
+             r"Cand. & descubrir & re-escuchar & Q estable & nDCG@10 & total & por escala & por contenido \\",
              r"\hline"]
     for x in s["candidates"]:
         a = attr[x["name"]]["split"]["delta"]
-        lines.append(f"{x['name']} & {num(x['discover'], 1 if x['discover'] % 1 else 0)} / "
-                     f"{num(x['relisten'], 0)} & {pct(100 * (x['ndcg'] / s['ref_ndcg'] - 1), sign=True)} & "
-                     f"{num(x['q99_ratio'], 2)} & {pct(100 * x['growth'], sign=True)} & "
-                     f"{'sí' if x['passes'] else 'no'} & {pp(a[0])} & {pp(a[1])} & {pp(a[2])} \\\\")
+        stable = x["stable"] and x.get("stops", True)
+        name = rf"\textbf{{{x['name']}}}" if x["name"] == "B" else x["name"]
+        lines.append(f"{name} & {num(x['discover'], 1 if x['discover'] % 1 else 0)} & {num(x['relisten'], 0)} & "
+                     f"{'sí' if stable else 'no'} & {pct(100 * (x['ndcg'] / s['ref_ndcg'] - 1), 0, sign=True)} & {pp(a[0])} & {pp(a[1])} & {pp(a[2])} \\\\")
     return "\n".join(lines + [r"\hline", r"\end{tabular}"]) + "\n"
 
 

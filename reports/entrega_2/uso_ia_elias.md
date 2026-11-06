@@ -1,12 +1,14 @@
-# Registro de uso de IA (Claude Code) — Informe Midterm, grupo 10
+# Registro de uso de IA (Claude Code) — Elias Ayaach
 
-Conversación de trabajo con Claude Code (modelo Claude Opus 5.5, Anthropic) durante la preparación del Midterm.
-Respalda el Anexo D del informe.
+Informe Midterm, grupo 10. Este registro corresponde **solo al uso que hizo Elias Ayaach** de Claude Code (modelo
+Claude Opus 5.5, Anthropic) durante la preparación del Midterm. Los demás integrantes también usaron herramientas
+de IA y agregan su propio registro en esta carpeta (`uso_ia_<nombre>.md`). Respalda el Anexo D del informe.
 
-## Decisiones del equipo
+## Decisiones tomadas en esta conversación
 
-Las decisiones de fondo las tomó el usuario (Elias Ayaach). Abajo van con sus mensajes textuales y lo que
-salió de cada una.
+Las decisiones de fondo de esta conversación las tomó Elias. Abajo van con sus mensajes textuales y lo que
+salió de cada una. Otras decisiones del proyecto, como partir con la versión simplificada de SQN (Carlos), se
+tomaron fuera de esta conversación.
 
 | Decisión | Mensaje del usuario | Resultado |
 |---|---|---|

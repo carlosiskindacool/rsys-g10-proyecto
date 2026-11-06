@@ -25,7 +25,6 @@ from ..eval.persist import load_run
 from ..eval.runner import aggregate
 from .baselines_temporal import K, runs_dir
 from .sqn_eval import checkpoint_dir, paired, stability
-from .sqn_td_variants import epoch_q, last_growth
 
 BASELINES = ["Random", "MostPopular", "ItemKNN", "ItemKNN(k=50)"]
 V1_RUNS = {"B": "SQN_stab_B_d1_r2_g0.5_e1000_u1000", "C": "SQN_stab_C_d0.2_r1_g0.5_e1000_u1000"}
@@ -60,10 +59,10 @@ def collect(cfg):
     ck = checkpoint_dir(cfg)
     conf, hist = (json.loads((ck / f).read_text()) for f in ("config.json", "history.json"))
     st = stability(cfg, conf, hist)
-    v1 = {}
+    v1 = {}                                   # SQN v1: copia sincronizada (F6.2), mismo criterio de estabilidad
     for name, tag in V1_RUNS.items():
-        h = json.loads((runs / "val" / tag / "history.json").read_text())
-        v1[name] = last_growth(epoch_q(h["monitor"]["records"]))
+        cv, hv = (json.loads((runs / "val" / tag / f).read_text()) for f in ("config.json", "history.json"))
+        v1[name] = {**stability(cfg, cv, hv), "every": cv["train"]["target_every"]}
     return dict(rows=rows, expo=expo, niche=niche, study=study, h1=h1, pair=pair, st=st, conf=conf, hist=hist,
                 v1=v1, sasrec=pu["SASRec"], sqn=pu["SQN"])
 
@@ -105,7 +104,11 @@ def macros(c, cfg):
         "qCrece": pct(100 * st["growth"], sign=True), "qMaxCrece": pct(100 * st["max_growth"], 0),
         "qMedio": num(st["q_sa_mean"], 2), "qEsperado": num(st["q_mean_expected"], 2),
         # SQN v1 (copia sincronizada)
-        "vUnoCreceB": pct(100 * c["v1"]["B"], 0, sign=True), "vUnoCreceC": pct(100 * c["v1"]["C"], 0, sign=True),
+        "vUnoCreceB": pct(100 * c["v1"]["B"]["growth"], 0, sign=True),
+        "vUnoCreceC": pct(100 * c["v1"]["C"]["growth"], 0, sign=True),
+        "vUnoPNoventaNueveB": num(c["v1"]["B"]["q99_ratio"], 2), "vUnoPNoventaNueveC": num(c["v1"]["C"]["q99_ratio"], 2),
+        "vUnoEvery": num(c["v1"]["B"]["every"], 0),
+        "sasEpocas": str(cfg["sequential"]["train"]["max_epochs"]),
         # estudio de recompensas (1.000 usuarios, val)
         "estUsuarios": num(s["n_users"], 0), "estEpocas": str(s["max_epochs"]),
         "estPasan": ", ".join(passes),

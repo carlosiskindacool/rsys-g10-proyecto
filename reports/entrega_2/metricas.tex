@@ -1,22 +1,36 @@
 % F4.3 (issue #32): definiciones formales de la suite de métricas.
 % Sección autocontenida para el informe: \input{metricas} desde reports/entrega_2/.
-% Requiere amsmath y booktabs. Usa la notación de la Entrega 1 (reports/entrega_1/propuesta.tex):
+% Requiere amsmath y booktabs. Usa la notación de la Propuesta (reports/entrega_1/propuesta.tex):
 % R_u lista recomendada, H_u historial, P(i) = sum_u PC(i,u) y la macro \dmed.
-% Las definiciones siguen a src/eval/ (accuracy.py, bias.py, exposure.py) y a ADR-007.
+% Las definiciones siguen a src/eval/ (accuracy.py, bias.py, exposure.py), a ADR-007 y a config/data.yaml
+% (item_groups, user_profiles).
 \providecommand{\dmed}{\%\Delta\operatorname{Median}}
 
-\section*{Métricas de evaluación}
+\section*{Anexo A. Grupos y métricas de evaluación}
 
 \paragraph{Notación.}
-Mantenemos la notación de la Entrega 1. $U$ es el conjunto de usuarios evaluados e $I$ el catálogo
+Mantenemos la notación de la Propuesta. $U$ es el conjunto de usuarios evaluados e $I$ el catálogo
 completo ($|I| = 56.512$). Para cada usuario $u$, $R_u = (i_1, \dots, i_K)$ es su lista recomendada
 ($K = 10$), $H_u$ su historial de entrenamiento y $D_u$ sus ítems relevantes, es decir, las canciones que
-descubre en el tramo evaluado (ADR-002). La popularidad de un ítem es $P(i) = \sum_u PC(i,u)$, la suma de
-sus reproducciones \textbf{en entrenamiento}. Con ella se definen tres grupos de ítems por masa acumulada
-de reproducciones: \emph{head} son los más populares que juntan el primer 50\% de las reproducciones,
-\emph{tail} ($I_{\mathrm{tail}}$) los menos populares que juntan el último 20\% y \emph{middle} el resto.
-Los ítems sin reproducciones en entrenamiento no pertenecen a ninguno. Todas las métricas usan esta misma
-$P(i)$, y ni $P(i)$ ni los grupos usan validación o prueba.
+descubre en el tramo evaluado. La popularidad de un ítem es $P(i) = \sum_u PC(i,u)$, la suma de sus
+reproducciones \textbf{en entrenamiento}. Todas las métricas y todos los grupos usan esta misma $P(i)$, y
+ninguno usa validación o prueba.
+
+\paragraph{Dos agrupaciones distintas.}
+Usamos dos clasificaciones que no hay que confundir: una agrupa \emph{canciones} y la otra \emph{usuarios}.
+\begin{itemize}
+    \item \textbf{Canciones: \textit{head}, \textit{middle} y \textit{tail}}, según su popularidad. Se
+    ordenan de más a menos escuchada. \textit{Head} son las más populares que juntan el primer 50\% de las
+    reproducciones; \textit{tail} ($I_{\mathrm{tail}}$), las menos populares que juntan el último 20\%;
+    \textit{middle}, el resto. Así, \textit{head} es el \headCatalogo{} del catálogo y \textit{tail} el \tailCatalogo. Los ítems
+    sin reproducciones en entrenamiento no pertenecen a ninguno. Esta agrupación se usa para medir cuánta
+    cola larga entra en las listas (APLT) y qué tanto acierta un modelo en cada tipo de canción.
+    \item \textbf{Usuarios: \textit{niche}, \textit{middle} y \textit{mainstream}}, según qué tan popular es
+    lo que escuchan. La \emph{mainstreaminess} de un usuario es la mediana de $P(i)$ sobre su historial
+    $H_u$. Los usuarios se dividen en terciles: el tercio con la mediana más baja es \textit{niche}, el más
+    alto \textit{mainstream} y el del medio \textit{middle}. Esta agrupación se usa para ver si el sesgo
+    afecta distinto a cada tipo de usuario.
+\end{itemize}
 
 \paragraph{Calidad.} Con relevancia binaria y el ranking sobre todo el catálogo menos lo ya escuchado:
 \begin{align*}
@@ -26,6 +40,10 @@ $P(i)$, y ni $P(i)$ ni los grupos usan validación o prueba.
 &
 \mathrm{Recall@}K &= \frac{1}{|U|}\sum_{u\in U} \frac{|R_u \cap D_u|}{|D_u|}.
 \end{align*}
+\textbf{nDCG@10} mide el acierto ponderado por posición: un descubrimiento en el primer puesto vale 1 y en
+el tercero vale 0,5, normalizado por lo máximo que se podía lograr con ese usuario. \textbf{Recall@10} es la
+fracción de los descubrimientos del usuario que entran en su lista: si descubrió 4 canciones y 1 está en la
+lista, vale 0,25. En ambas, más alto es mejor.
 
 \paragraph{Popularidad.}
 \begin{align*}
@@ -34,8 +52,12 @@ $P(i)$, y ni $P(i)$ ni los grupos usan validación o prueba.
 \dmed_u &= \frac{\operatorname{Median}(P(R_u)) - \operatorname{Median}(P(H_u))}
                 {\operatorname{Median}(P(H_u))}\cdot 100 .
 \end{align*}
-Como en la Entrega 1, se reporta la \textbf{mediana} de $\dmed_u$ sobre los usuarios, porque su
-distribución tiene una cola derecha larga que distorsiona la media.
+\textbf{ARP@10} es la popularidad media absoluta de lo recomendado. No depende del perfil del usuario, así
+que sirve para comparar modelos, pero no dice si una lista es demasiado popular \emph{para ese usuario}.
+\textbf{$\dmed$} responde justamente eso: cuánto más popular es lo recomendado que lo que el usuario ya
+escucha. $+100\%$ significa el doble de popular que su historial y $0\%$ significa que está en línea con su
+perfil, que es el ideal. Como en la Propuesta, se reporta la \textbf{mediana} de $\dmed_u$ sobre los usuarios,
+porque su distribución tiene una cola derecha larga que distorsiona la media.
 
 \paragraph{Exposición.} Con $x_i = |\{u : i \in R_u\}|$ el número de listas en que aparece el ítem $i$:
 \begin{align*}
@@ -48,22 +70,10 @@ distribución tiene una cola derecha larga que distorsiona la media.
 donde $x_{(1)} \le \dots \le x_{(|I|)}$ son las exposiciones ordenadas de \textbf{todo} el catálogo,
 incluidos los ítems nunca recomendados ($x_i = 0$).
 
-\begin{table}[h]
-\centering
-\small
-\begin{tabular}{@{}p{2.6cm}p{11.2cm}c@{}}
-\toprule
-Métrica & Lectura & Mejor \\
-\midrule
-nDCG@10 & Acierto ponderado por posición. Un descubrimiento en el puesto 1 vale 1 y en el puesto 3 vale 0,5. & $\uparrow$ \\
-Recall@10 & Fracción de los descubrimientos del usuario que entran en su lista. Si descubrió 4 canciones y 1 está en la lista, vale 0,25. & $\uparrow$ \\
-ARP@10 & Popularidad media absoluta de lo recomendado. No depende del perfil del usuario, así que no reemplaza a $\dmed$. & n.a. \\
-$\dmed$ & Cuánto más popular es lo recomendado que lo que el usuario ya escucha. $+100\%$ significa el doble de popular que su historial, $0\%$ está en línea con su perfil. & $\approx 0$ \\
-APLT@10 & Fracción de la lista que es cola larga. $0{,}3$ significa que 3 de cada 10 recomendaciones son \emph{tail}. & $\uparrow$ \\
-Coverage@10 & Qué parte del catálogo aparece en al menos una lista. Un modelo que recomienda las mismas 10 canciones a todos tiene $10/56.512 \approx 0{,}02\%$. & $\uparrow$ \\
-Gini@10 & Concentración de la exposición. $0$ si todas las canciones se recomiendan lo mismo, cerca de $1$ si unas pocas acaparan todas las listas. & $\downarrow$ \\
-\bottomrule
-\end{tabular}
-\caption{Lectura de cada métrica. Coverage y Gini dependen del número de listas, así que solo se
-comparan entre modelos evaluados sobre los mismos usuarios.}
-\end{table}
+\textbf{APLT@10} es la fracción de la lista que es cola larga: $0{,}3$ significa que 3 de cada 10
+recomendaciones son \textit{tail}; más alto es más cola larga. \textbf{Coverage@10} es qué parte del catálogo
+aparece en al menos una lista: un modelo que recomienda las mismas 10 canciones a todos cubre
+$10/56.512 \approx 0{,}02\%$; más alto es mejor. \textbf{Gini@10} mide qué tan concentrada está la exposición:
+vale 0 si todas las canciones se recomiendan lo mismo y se acerca a 1 si unas pocas acaparan todas las
+listas; más bajo es mejor. Coverage y Gini dependen del número de listas, así que solo se comparan entre
+modelos evaluados sobre los mismos usuarios.

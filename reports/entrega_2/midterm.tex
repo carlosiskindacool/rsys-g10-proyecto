@@ -164,72 +164,55 @@ efecto a su causa.
 En la Propuesta verificamos que Music4All-Onion registra el \textit{timestamp} de cada escucha y que sus
 252.984.396 eventos coinciden exactamente con los conteos de reproducciones, y dejamos como primera tarea del
 Midterm construir sobre eso un protocolo temporal para el modelo secuencial. Para cada usuario ordenamos en el
-tiempo sus \emph{descubrimientos} (la primera escucha de cada canción) y los dividimos 80/10/10 en
+tiempo sus descubrimientos (la primera escucha de cada canción) y los dividimos 80/10/10 en
 entrenamiento, validación y prueba. En cada corte el modelo recibe todo lo que el usuario escuchó antes y debe
-predecir las canciones que descubrió después. Esto entrega lo que SQN necesita: estados ordenados en el tiempo
-y transiciones $(s_t, a_t, s_{t+1})$. La popularidad, los perfiles de usuario y los grupos de canciones y de
-usuarios (Anexo~A) se calculan solo con entrenamiento. Validación se usa para elegir hiperparámetros y
-recompensas; prueba se corre una sola vez, con todo ya fijado.
+predecir las canciones que descubrió después. Esto entrega estados ordenados en el tiempo y transiciones
+$(s_t, a_t, s_{t+1})$, que es justo lo que necesitamos para entrenar SQN. La popularidad, los perfiles de
+usuario y los grupos de canciones y de usuarios (Anexo~A) se calculan solo con entrenamiento. Validación se usa
+para elegir hiperparámetros y recompensas; prueba se corre una sola vez, con todo ya fijado.
 
 \paragraph{Re-escuchas: contexto sí, objetivo no.}
-Cerca del 80\% de los eventos son re-escuchas (252.984.396 escuchas sobre 50.016.042 pares usuario--canción
-distintos), así que había que decidir qué papel cumplen:
-\begin{itemize}
-    \item \textbf{Entran al estado.} Lo que el usuario vuelve a escuchar dice qué le gusta ahora, así que el
-    estado $s_t$ es su secuencia real, re-escuchas incluidas.
-    \item \textbf{No son objetivo ni cuentan en la evaluación.} El sesgo de popularidad importa en lo que se le
-    propone \emph{descubrir}: recomendarle lo que ya escucha es trivial. Si las re-escuchas contaran como
-    acierto, el nDCG se inflaría y $\dmed$ se acercaría a 0 por construcción, porque recomendar el historial
-    reproduce la popularidad del historial. Además, así el protocolo mide lo mismo que en la Propuesta, que ya
-    excluía lo escuchado.
-    \item \textbf{Sí alimentan la recompensa.} Volver a escuchar una canción descubierta es una señal de
-    preferencia más fuerte que solo descubrirla. Es el análogo de la compra frente al \textit{click} en
-    Xin et al.~\cite{xin2020}, y nos da una recompensa graduada en un dataset que no tiene esa distinción.
-\end{itemize}
-Por la misma razón, cada usuario es una trayectoria continua, sin cortes por sesión: el 71\% de las sesiones
-no tiene ningún descubrimiento, así que cortar por sesión dejaría a SQN casi sin transiciones, y el sesgo se
-mide contra el perfil de largo plazo del usuario.
+Cerca del 80\% de los eventos son re-escuchas, así que había que decidir qué papel cumplen en el
+pipeline. Decidimos que entran al estado: lo que el usuario vuelve a escuchar dice qué le gusta ahora,
+así que el estado $s_t$ es su secuencia real, re-escuchas incluidas. En cambio, no son el objetivo ni
+cuentan en la evaluación, principalmente porque el sesgo de popularidad importa en lo que se le propone
+descubrir (recomendarle lo que ya escucha es trivial). Si las re-escuchas contaran como acierto, el nDCG
+se inflaría y $\dmed$ se acercaría a 0 por construcción, porque recomendar el historial reproduce la
+popularidad del historial. Además, así el protocolo mide lo mismo que en la Propuesta, que ya excluía lo
+escuchado. Finalmente, aunque no son el objetivo, sí las usamos como señal en la recompensa: volver a
+escuchar una canción recién descubierta indica que gustó más que solo descubrirla. Es el análogo de la
+compra frente al \textit{click} en Xin et al.~\cite{xin2020}, y nos da una recompensa graduada en un
+dataset que no distingue entre ambas.
 
-\paragraph{Métricas.}
-Medimos calidad, sesgo respecto del perfil del usuario y exposición del catálogo. Las definiciones, con una
-explicación de cada métrica, están en el Anexo~A.
+\paragraph{Trayectorias continuas.}
+También decidimos no dividir las secuencias en sesiones: cada usuario es una única trayectoria continua.
+Si cortamos una sesión tras 30 minutos sin escuchar, el 71\% de las sesiones no tiene ningún
+descubrimiento, así que SQN se quedaría casi sin transiciones entre un descubrimiento y el siguiente.
+Además, el sesgo se mide contra el perfil de largo plazo del usuario, que una sesión aislada no refleja.
 
 \paragraph{Del recomendador secuencial a SQN.}
 El codificador compartido es SASRec~\cite{kang2018}, un \textit{transformer} con atención causal, que también
 es nuestro baseline secuencial. SQN le agrega una cabeza Q y se entrena con $L = L_s + L_Q$: la cabeza
-supervisada recomienda y la cabeza Q aprende por diferencias temporales. Para su objetivo, la cabeza Q necesita
-estimar el valor del siguiente estado: elige la mejor acción $a^*$ en $s_{t+1}$ y usa $Q(s_{t+1}, a^*)$. Si la
-misma red que aprende hace las dos cosas, persigue su propia estimación y tiende a sobrestimar, así que en RL
-se usa una segunda red para evaluar $a^*$. Lo implementamos en dos pasos:
-\begin{itemize}
-    \item \textbf{SQN v1, una versión simplificada.} Para partir de algo sencillo y observar el comportamiento
-    antes de implementar la versión completa, usamos la receta estándar de DQN: una sola red aprende y la
-    segunda es una copia congelada que se actualiza copiando los pesos cada \vUnoEvery{} pasos. Es más simple
-    porque se integra directo al entrenamiento de SASRec: el mismo bucle, una sola red con optimizador y el
-    mismo número de épocas.
-    \item \textbf{Por qué la descartamos.} Q no convergía. Justo después de cada copia, la red que elige $a^*$ y
-    la que lo evalúa son idénticas, así que la sobrestimación entra completa al objetivo y Q sube un escalón
-    con cada copia (Anexo~B). En la última época Q seguía creciendo (\vUnoCreceB{} y \vUnoCreceC{} con las
-    dos recompensas probadas) y su percentil 99 llegaba a \vUnoPNoventaNueveB{} y \vUnoPNoventaNueveC{} veces su
-    cota teórica. Con Q sin converger no se puede atribuir ningún efecto a la recompensa, que es justo lo que
-    queríamos estudiar.
-    \item \textbf{SQN v2, el Double Q del paper.} Adoptamos el \textit{Double Q-learning}~\cite{vanhasselt2010}
-    del Algoritmo~1 de Xin et al.~\cite{xin2020}: dos redes completas que aprenden las dos. En cada paso una
-    moneda decide cuál aprende y elige $a^*$, y la otra lo evalúa; nunca se copian, así que la sobrestimación no
-    entra completa. Q se estabiliza cerca de su valor teórico ($\qMedio$ frente a
-    $\mathbb{E}[r]/(1-\gamma) \approx \qEsperado$). El costo es que cada red recibe la mitad de las
-    actualizaciones, así que se entrena con el doble de épocas que SASRec (\sqnEpocas{} frente a \sasEpocas).
-\end{itemize}
-\textbf{Todos los resultados de SQN de este informe son de v2}; v1 solo aparece en el Anexo~B. El modelo final
-se entrenó con \sqnUsuarios{} usuarios, una recompensa de \sqnRDesc{} por descubrir y \sqnRReesc{} si además se
-re-escucha, y $\gamma = \sqnGamma$ (\sqnHoras{}~h de entrenamiento).
+supervisada recomienda y la cabeza Q aprende por diferencias temporales, para lo cual necesita una segunda red
+que evalúe el valor del siguiente estado. Las dos arquitecturas que probamos se describen en el Anexo~B.
+Partimos con una versión simplificada (v1), porque era más sencilla de implementar y su entrenamiento más corto:
+sigue la receta estándar de DQN, con una copia congelada de la red que se actualiza cada \vUnoEvery{} pasos, y
+se integra directo al entrenamiento de SASRec con el mismo número de épocas. La descartamos porque Q no
+convergía: subía un escalón con cada copia y en la última época seguía creciendo (\vUnoCreceB{} y \vUnoCreceC{}
+con las dos recompensas probadas), lo que impide atribuir cualquier efecto a la recompensa. Pasamos entonces a
+la versión del paper (v2), el \textit{Double Q-learning}~\cite{vanhasselt2010} del Algoritmo~1 de
+Xin et al.~\cite{xin2020}, con dos redes que se alternan y nunca se copian. Con ella Q se estabiliza cerca de su
+valor teórico ($\qMedio$ frente a $\mathbb{E}[r]/(1-\gamma) \approx \qEsperado$), a cambio de entrenar el doble
+de épocas que SASRec (\sqnEpocas{} frente a \sasEpocas). \textbf{v2 es la arquitectura final y la que usamos en
+el resto de los estudios.} Se entrenó con \sqnUsuarios{} usuarios, una recompensa de \sqnRDesc{} por descubrir y
+\sqnRReesc{} si además se re-escucha, y $\gamma = \sqnGamma$ (\sqnHoras{}~h de entrenamiento).
 
 % --------------------------------------------------
 \section*{Experimentación y evaluación intermedia}
 % --------------------------------------------------
 
 La Tabla~\ref{tab:resultados} compara todos los modelos en el corte de prueba, con los mismos
-\nUsuariosEval{} usuarios. SQN cumple el criterio de estabilidad: el p99 de Q queda en
+\nUsuariosEval{} usuarios; las métricas se definen en el Anexo~A. SQN cumple el criterio de estabilidad: el p99 de Q queda en
 \qPNoventaNueve{}$\times$ su cota teórica (límite \qTol{}) y Q cambia \qCrece{} en la última época
 (límite \qMaxCrece{}). La Figura~\ref{fig:sqn} muestra cómo Q se estabiliza mientras la calidad iguala
 a la de SASRec.
@@ -457,12 +440,35 @@ Unbiased offline recommender evaluation for missing-not-at-random implicit feedb
 \clearpage
 \input{metricas}
 
-\section*{Anexo B. SQN v1 frente a v2}
+\section*{Anexo B. Arquitecturas de SQN: v1 y v2}
+
+Las dos versiones comparten el codificador SASRec, la cabeza supervisada y la cabeza Q, y se entrenan con
+$L = L_s + L_Q$. Solo cambia cómo se calcula el objetivo de la cabeza Q:
+\[
+    y_t = r_t + \gamma\, Q_{\text{eval}}(s_{t+1}, a^*), \qquad
+    a^* = \arg\max_{a} Q_{\text{elige}}(s_{t+1}, a),
+\]
+donde el máximo se toma sobre las canciones que el usuario aún no escucha en $s_{t+1}$. Si la misma red elige
+$a^*$ y lo evalúa, persigue su propia estimación y tiende a sobrestimar el valor; por eso se usa una segunda red
+para evaluarlo.
+
+\paragraph{v1: copia sincronizada (receta de DQN).}
+Una sola red aprende y elige $a^*$. La red que evalúa es una copia congelada que se reemplaza por los pesos
+actuales cada \vUnoEvery{} pasos. Justo después de cada copia, las dos redes son idénticas, así que la
+sobrestimación entra completa al objetivo: Q sube un escalón con cada copia (Figuras~\ref{fig:v1v2}
+y~\ref{fig:v1}) y su percentil 99 llega a \vUnoPNoventaNueveB{} y \vUnoPNoventaNueveC{} veces su cota teórica.
+
+\paragraph{v2: Double Q del paper.}
+Hay dos redes completas, $a$ y $b$, que parten iguales y aprenden las dos. En cada paso una moneda decide cuál
+aprende: esa red calcula $L_s + L_Q$ y elige $a^*$, y la otra lo evalúa sin recibir gradiente. Como nunca se
+copian, la red que evalúa no es idéntica a la que elige y la sobrestimación no entra completa. Recomienda la
+red $a$. Cada red recibe la mitad de las actualizaciones, así que SQN v2 se entrena con el doble de épocas que
+SASRec.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{fig17_sqn_td_variantes.png}
-\caption{Q(s,a) medio durante el entrenamiento con cada objetivo TD, para las recompensas B y C
+\caption{SQN v1 frente a v2: Q(s,a) medio durante el entrenamiento con cada objetivo TD, para las recompensas B y C
 (\estUsuarios{} usuarios, validación). En azul, SQN v1 (copia que se sincroniza cada \vUnoEvery{} pasos):
 Q sube un escalón en cada copia y supera su cota. En naranjo, SQN v2 (dos redes alternadas, como en el
 paper): Q se aplana cerca de $\mathbb{E}[r]/(1-\gamma)$ (línea punteada). En verde, una variante intermedia

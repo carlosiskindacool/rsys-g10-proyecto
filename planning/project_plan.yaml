@@ -536,7 +536,7 @@ phases:
   - id: F4
     issue: 29
     name: "Suite de métricas de calidad, popularidad y exposición"
-    status: in_progress
+    status: done
     milestone: H2
     track: Evaluation
     team_track: C

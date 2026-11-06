@@ -632,6 +632,16 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
       "corte val); la evaluación de sesgo con el protocolo completo es de F7 y F8.\n")
     out = Path(out) if out else ROOT / cfg["paths"]["reports"] / f"sqn_stability{'_paper' if paper else ''}.md"
     out.write_text("\n".join(L))
+    # resumen legible por otros reportes (p. ej. las tablas del informe Midterm)
+    keys = ("name", "discover", "relisten", "ndcg", "q99_ratio", "growth", "stable", "keeps", "stops", "passes")
+    (runs / f"sqn_stability{fsfx}.json").write_text(json.dumps({
+        "ref_ndcg": ref, "seed_sd": seed_sd, "noise_sd_mult": mult, "n_users": rs["n_users"],
+        "max_epochs": rs["max_epochs"], "double_q": double_q,
+        "candidates": [{k: s[k] for k in keys if k in s} for s in summ],
+        "attribution": [{"name": a["name"], "far": a["far"], "change": list(a["change"]),
+                         **{k: list(a[k]) for k in ("delta", "arp", "distinct")},
+                         "split": {k: list(v) for k, v in a["split"].items()}} for a in attr],
+    }, indent=2, default=float))
     return out, summ, prior
 
 

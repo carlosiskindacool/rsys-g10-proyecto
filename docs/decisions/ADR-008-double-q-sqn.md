@@ -20,6 +20,10 @@ otra cosa:
   (2010). Hay dos redes y ambas aprenden. En cada paso, una moneda decide cuál aprende y elige a\*; la otra lo
   evalúa. Nunca se copian.
 
+La copia sincronizada fue una simplificación elegida a propósito (Carlos, F6.2): partir de una versión sencilla
+para observar el comportamiento de SQN antes de implementar la del paper. Esta ADR registra lo que mostró esa
+primera versión y por qué se pasa a la completa.
+
 En F6.4 (`reports/sqn_stability.md`), Q(s,a) sube un escalón en cada sincronización y no converge con ninguna
 recompensa ni con el placebo. Justo después de cada copia, la red que evalúa a\* es idéntica a la que lo eligió,
 así que el sesgo del máximo entra completo al objetivo.

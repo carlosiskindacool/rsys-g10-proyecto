@@ -192,7 +192,7 @@ phases:
       - id: F0.1
         issue: 9
         name: "Mapear trabajos que citan a Lesota et al. y construir la matriz de trabajos relacionados"
-        status: ready
+        status: done
         track: Research
         team_track: C
         owner: dgolzm

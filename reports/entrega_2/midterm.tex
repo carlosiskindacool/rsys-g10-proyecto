@@ -26,7 +26,7 @@
 \usetikzlibrary{arrows.meta, positioning, calc}
 
 % Español y UTF-8
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-tabla]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 
@@ -79,7 +79,7 @@
 \input{generado/cifras}
 
 % Encabezado
-\rhead{\footnotesize Informe intermedio (H2) --- Grupo 10}
+\rhead{\footnotesize Informe intermedio (H2) $\cdot$ Grupo 10}
 \lhead{}
 
 \begin{document}
@@ -103,7 +103,7 @@
         \footnotesize
         Pontificia Universidad Católica de Chile \\
         Departamento de Ciencia de la Computación \\
-        IIC3633 Sistemas Recomendadores --- Proyecto de Investigación
+        IIC3633 Sistemas Recomendadores $\cdot$ Proyecto de Investigación
     }
 \end{minipage}
 
@@ -239,7 +239,7 @@ dejó de crecer y se mantuvo cerca de su valor teórico mientras su calidad en v
 \end{figure}
 
 Antes de fijar la recompensa de SQN probamos cinco candidatas, que varían cuánto se premia descubrir una
-canción frente a descubrirla y volver a escucharla (Tabla~\ref{tab:recompensas}; \estUsuarios{} usuarios,
+canción frente a descubrirla y volver a escucharla (Tabla~\ref{tab:recompensas}, con \estUsuarios{} usuarios,
 \estEpocas{} épocas, corte de validación). Buscábamos saber si cada una entrena estable sin perder calidad, y si
 su efecto sobre la popularidad viene de \emph{qué} premia o solo de \emph{cuánto} premia.
 
@@ -248,7 +248,8 @@ recompensa al azar entre las transiciones. El placebo premia lo mismo en total, 
 volvieron a escuchar. Así, el cambio de popularidad de una candidata frente a SASRec (\emph{total}) se separa
 en dos partes. La parte \emph{por escala} es lo que cambia el placebo, es decir, el efecto de solo agregar una
 recompensa de ese tamaño, y la parte \emph{por contenido} es la diferencia entre la candidata y su placebo, el
-efecto de premiar las re-escuchas reales. Elegimos B, que entrena estable y pierde poca calidad.
+efecto de premiar las re-escuchas reales. Elegimos B porque entrena de forma estable, pierde poca calidad y, a diferencia de C y E, mantiene un premio
+claro por descubrir una canción y uno mayor por volver a escucharla.
 
 \begin{table}[t]
 \centering
@@ -264,9 +265,11 @@ efecto de premiar las re-escuchas reales. Elegimos B, que entrena estable y pier
 % --------------------------------------------------
 
 El objetivo de esta etapa era comprobar que la señal de RL puede modificar el comportamiento del
-recomendador, y la Tabla~\ref{tab:resultados} muestra que lo hace. SQN mantiene la calidad de SASRec, pero
-cambia la popularidad y la exposición de lo que recomienda, con diferencias por usuario que no se explican por
-azar (IC 95\% de ARP@10 \dArpCI). Por ahora ese cambio va hacia lo popular, lo que estaba dentro de lo esperado
+recomendador, y la Tabla~\ref{tab:resultados} muestra que lo hace. SQN mejora levemente la calidad de SASRec
+(nDCG@10 \dNdcgRel, IC 95\% \dNdcgCI) y cambia la popularidad y la exposición de lo que recomienda (ARP@10
+\dArpRel, IC 95\% \dArpCI). Estos intervalos muestran que las diferencias no dependen de qué usuarios
+se evaluaron. Lo que todavía no sabemos es si se mantienen con otro entrenamiento, porque cada modelo se
+entrenó una sola vez. Por ahora ese cambio va hacia lo popular, lo que estaba dentro de lo esperado
 porque la recompensa actual solo premia la relevancia y todavía no incluye ningún término de sesgo. El estudio
 de recompensas muestra de dónde viene el empuje. En la candidata elegida (B), el cambio total de \bTotal{} se
 divide en \bEscala{} por escala y \bContenido{} por contenido, de modo que lo que empuja hacia lo popular es
@@ -280,7 +283,7 @@ escala.
 
 \paragraph{El sesgo se mide sobre listas, pero SQN optimiza ítems.}
 En el análisis nos dimos cuenta de que Q mueve ítems individuales más que la lista en su totalidad. Con
-recompensas moderadas, reemplazar la recompensa por su placebo cambia entre \bcCambiaMin{} y \bcCambiaMax{} del
+las recompensas moderadas que entrenan estables (B, C y E), reemplazar la recompensa por su placebo cambia entre \bcCambiaMin{} y \bcCambiaMax{} del
 top-10, menos de lo que varía entre dos entrenamientos de SASRec (\ruidoCambia), y solo con una recompensa
 grande (A) el top-10 cambia un \aCambia, a costa de \aNdcg{} de nDCG. Es decir, Q reordena recomendaciones
 puntuales pero no controla la composición de la lista, que es justamente donde se calculan todas nuestras
@@ -541,7 +544,6 @@ Ninguna cifra del informe fue escrita por la IA, porque todas salen del código 
 (\texttt{python -m src.report.midterm}), y los commits hechos con la herramienta llevan la línea
 \texttt{Co-Authored-By: Claude}. Cada integrante deja el registro de su propio uso en
 \texttt{reports/entrega\_2/}, en un archivo \texttt{uso\_ia\_<nombre>.md} con un resumen de las decisiones que
-tomó y sus conversaciones. El de Elias Ayaach es \texttt{uso\_ia\_elias.md}.
-% TODO: agregar aquí los archivos de Carlos y Diego cuando los suban.
+tomó y sus conversaciones: \texttt{uso\_ia\_carlos.md}, \texttt{uso\_ia\_diego.md} y \texttt{uso\_ia\_elias.md}.
 
 \end{document}

@@ -67,7 +67,7 @@ project:
     reranking: Penalizar |delta_u|/100 de la lista, sin composición head/middle/tail como objetivo. Enumerar medianas
       factibles dentro de candidatos acotados; no aplicar el argumento de 66 composiciones.
     note: Suite ADR-010 implementada y verificada desde las listas de seis modelos sobre la cohorte completa de
-      validation; reporte e intervalos generados por código. Cambios locales pendientes de PR; test no se usó
+      validation; reporte e intervalos generados por código. Publicado en PR 128, pendiente de revisión e integración; test no se usó
       para ajustar decisiones.
   execution_window:
     start: '2026-11-23'
@@ -75,6 +75,7 @@ project:
     note: Objetivo interno de cierre experimental y borrador; no sustituye las fechas académicas del póster y
       paper.
   scope_record: docs/decisions/ADR-010-reenfoque-cierre.md
+  integration_pr: https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128
 
 team:
   members:
@@ -763,7 +764,7 @@ phases:
         evidence:
           - docs/decisions/ADR-010-reenfoque-cierre.md
           - docs/hilo_logico_investigacion.md
-        remaining: Contenido metodológico completado; integración y cierre formal de la issue mediante PR pendientes.
+        remaining: Contenido metodológico completado y publicado en PR 128; revisión e integración pendientes.
       - id: F4.6
         issue: 117
         name: Implementar y verificar las métricas acordadas y sus tablas
@@ -815,7 +816,7 @@ phases:
           - reports/final_metrics_val.md
           - docs/evaluacion_final.md
           - 'pytest -q: 185 passed; verificación focalizada posterior: 36 passed'
-        remaining: Implementación y validación completadas; cambios locales pendientes de commit/PR. Las corridas
+        remaining: Implementación y validación completadas y publicadas en PR 128; revisión e integración pendientes. Las corridas
           de modelos nuevos y las réplicas siguen en sus issues.
 
   # F5

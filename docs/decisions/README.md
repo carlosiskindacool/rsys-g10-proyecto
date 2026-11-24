@@ -542,3 +542,6 @@ numéricos y se generó `reports/final_metrics_val.md`; el hallazgo sobre mayor 
 SQN de referencia está registrado en el hilo lógico con su evidencia. Pruebas completas: 185 passed;
 comprobación focalizada posterior: 36 passed. F4.5 y F4.6 pasan a done en YAML/Project con evidencia;
 las issues se cierran formalmente al integrar el PR. Cambios locales aún sin commit ni publicación.
+
+Publicación autorizada por Elias: rama `f0/replan-final-feedback` y [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Implementación y plan subidos para revisión; el merge y el cierre formal de #116/#117 siguen pendientes.

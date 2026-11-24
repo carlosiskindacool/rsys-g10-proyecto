@@ -1,7 +1,7 @@
 # Hilo lógico de la investigación
 
 Documento vivo para contrastar el argumento del proyecto con la evidencia que vayamos obteniendo.
-Última actualización: 2026-11-23. Registro inicial solicitado por Elias; pendiente de revisión por PR.
+Última actualización: 2026-11-23. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Trabajo relacionado: [F4.5 #116](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/116),
 [F16 #71](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/71) y
 [F17 #72](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72).

@@ -2,7 +2,7 @@
 
 - Fecha: 2026-11-23.
 - Decisiones solicitadas por Elias tras el feedback de RL/RSYS y la iteración de métricas.
-- Suite implementada y verificada en validation; cambios locales pendientes de revisión por PR.
+- Suite implementada y verificada en validation; publicada para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 
 ## Pregunta original y papel de los experimentos
 
@@ -254,4 +254,4 @@ La reevaluación de listas existentes en validation está en
 con sus valores históricos. La guía [evaluación final](../evaluacion_final.md) documenta el comando,
 las definiciones para el cuerpo principal del paper y los artefactos. No se eligieron nuevas
 recompensas ni hiperparámetros a partir de test. F4.5/F4.6 quedan implementadas/documentadas;
-la integración formal sigue pendiente de commit y PR.
+la integración formal sigue pendiente de revisión y merge de PR #128.

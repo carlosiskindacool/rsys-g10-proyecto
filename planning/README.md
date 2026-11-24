@@ -154,7 +154,7 @@ el objetivo composicional y su enumeración de 66 composiciones. No se incorpora
 F10 conserva controles de horizonte, supervisión ponderada y SAC de Xin (implementación #124,
 piloto #125). Son comparaciones para interpretar SQN dentro de la pregunta original.
 `done` junto a `disposition: not_planned` significa cierre de alcance, no ejecución. El objetivo
-interno es el 28 de noviembre; se conservan las fechas académicas. Registro local pendiente de PR.
+interno es el 28 de noviembre; se conservan las fechas académicas. Cambios publicados para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 
 La implementación y verificación de F4.6 se documentan en [la guía de evaluación final](../docs/evaluacion_final.md)
 y [el reporte de validation generado](../reports/final_metrics_val.md). F4.5/F4.6 están completas en el

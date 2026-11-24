@@ -559,3 +559,15 @@ Ajuste explícito de Elias (2026-11-24): se descarta C/#129 como not planned, si
 Publicación: [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130), sobre #128, con handoffs por persona e implementaciones. Suite final: 211 passed; plan check: 0 errores.
 
 Investigación SAC de #124: [paper, código oficial y propuesta de integración](../research/sac_xin_investigacion.md). La descarga pública selectiva permitió inspeccionar seis scripts oficiales; reemplaza la limitación previa de acceso registrada en #119. Se confirma TD + CE ponderada por Q detenido; se documentan diferencias de escala TD, T y optimización. Se preserva B y el descarte de C. El plan de implementación añade verificaciones de signo/escala y de checkpoint posterior a warm-up. No se ha implementado ni entrenado SAC; #124 continúa in_progress.
+
+Implementación SAC de #124: [ADR-012](ADR-012-sac-xin.md), [guía](../sac_xin.md) y reportes de dry run
+corto/mayor. Suite completa: 235 passed; MPS y CPU verificados, incluyendo gradientes y recarga.
+SQN conserva pérdidas/comportamiento por defecto y sus artefactos intactos. Se añaden contadores de
+actualizaciones completadas, selección posterior a warm-up y salida incompleta explícita cuando no
+se alcanza esa fase. No hay normalización/recorte oculto de Q ni resume exacto de entrenamiento.
+
+Los dry runs muestran Q negativos y calidad no monótona; son verificaciones funcionales con presupuestos
+distintos, no una ablación causal de warm-up ni una comparación final. Se mantiene #125 para experimentos
+y #49/#50/#56/#57 para señal/escala; #127 sigue pendiente. Los hallazgos están en el hilo lógico.
+
+Cierre administrativo de #118/#119/#122: su código y evidencia ya están integrados en main mediante #130 y #128. Al haberse integrado #130 primero sobre una rama intermedia, las issues no se cerraron automáticamente; se cierran como completed, con YAML done ya presente en main.

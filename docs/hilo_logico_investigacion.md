@@ -184,7 +184,7 @@ resultado sea nulo o contradiga la expectativa.
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | Investigación de F10.8 disponible; código/smoke y comparación F10.9 pendientes. | [Fuentes y plan de integración](research/sac_xin_investigacion.md) | Se verifica la formulación en código oficial; todavía no hay evidencia experimental para H5. |
+| E7 | SAC de Xin frente a SQN. | F10.8 implementada/verificada con dry runs; comparación F10.9 pendiente. | [Guía](sac_xin.md), [dry run](../reports/sac_dry_run.md), [warm-up mayor](../reports/sac_dry_run_warmup1000.md) | Gradientes, fases y recarga verificados; Q negativos y calidad no monótona exigen calibración. Los smokes no responden H5. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -296,3 +296,22 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Interpretación: el crítico debe seguir aprendiendo. Q lineal puede cambiar de signo, por lo que la recompensa de mitigación requiere coordinación con Diego; no se aplican desplazamientos o recortes silenciosos.
 - Cambio al hilo: se conserva H5 y la pregunta original. El re-ranking y la recompensa anti-sesgo siguen siendo componentes distintos; SAC por sí solo no introduce mitigación.
 - Próximo paso: implementar #124, comprobar gradientes y transición, y evitar que la selección devuelva solo un checkpoint de warm-up. Luego #125, según sus dependencias. No hay resultados SAC todavía.
+
+### Hallazgo: SAC operativo; signo/escala y calidad requieren piloto — 2026-11-24
+
+- Evidencia: [guía SAC](sac_xin.md), ADR-012, tests/test_sac.py y reportes generados de
+  [transición corta](../reports/sac_dry_run.md) y [warm-up mayor](../reports/sac_dry_run_warmup1000.md),
+  con JSON de procedencia/configuración/semilla. Train y validation; no se utilizó test.
+- Observación: se verifican arquitectura compartida, gradientes actor/crítico separados, crítico TD
+  activo, transición entre fases, selección posterior a warm-up, recarga y re-ranking. Los hashes de
+  SQN no cambian; el método y su configuración histórica se conservan.
+- Comportamiento: ambos dry runs mantienen pérdidas finitas, pero hay Q negativos durante SAC incluso
+  con recompensa B positiva. La última evaluación del dry run mayor pierde calidad respecto a la
+  anterior; se conserva correctamente el mejor checkpoint. Las corridas tienen diferentes límites
+  de ejemplos/presupuestos: su diferencia de Q negativos no aísla causalmente el efecto de T.
+- Interpretación: funcionamiento del código y ausencia de NaN no demuestran estabilidad de calidad
+  ni mitigación. No elegir un tratamiento de signo/escala silencioso ni afirmar superioridad de SAC.
+- Cambio al hilo: E7 incorpora evidencia de implementación, no un resultado comparativo de H5.
+  La recompensa anti-sesgo sigue siendo la intervención central y no está incorporada todavía.
+- Próximo paso: #49/#50, #56/#57 y piloto #54; congelar T, presupuesto y ventana antes de #125.
+  #127 implementa el control supervisado tras definir la señal. GRU-CE y frontera pueden avanzar ya.

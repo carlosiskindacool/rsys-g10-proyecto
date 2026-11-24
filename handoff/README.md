@@ -20,9 +20,11 @@ La corrida adicional C (#129) fue descartada por Elias: no ejecutarla ni bloquea
 Las candidatas A-E permanecen como historia del estudio de estabilidad, no como una nueva grilla.
 La comparación central será B sin penalización frente a B con señal anti-sesgo, bajo condiciones
 comparables. El re-ranking por mediana es un control de selección de lista; no reemplaza esa intervención.
-SAC de Xin (Self-Supervised Actor-Critic) está en preparación por Elias, no implementado ni entrenado.
-La [investigación de integración](../docs/research/sac_xin_investigacion.md) contrasta paper y código oficial
-y fija los puntos que deben verificarse al implementar #124.
+SAC de Xin (Self-Supervised Actor-Critic) está implementado y verificado en #124, con dry runs; la
+comparación completa #125 sigue pendiente. [Guía y comandos](../docs/sac_xin.md),
+[decisión](../docs/decisions/ADR-012-sac-xin.md). La rama de esta extensión es `f10/sac-xin`;
+revisar su PR y fijar una versión común antes de correr. Los Q negativos y la escala requieren
+coordinación con Diego; los dry runs no seleccionan hiperparámetros ni demuestran mitigación.
 
 La suite final mide magnitud individual del desajuste, dirección, nDCG/Recall y calidad por región
 de ítems. ARP/APLT/Coverage/Gini e IPS/JSD no forman parte de las nuevas tablas. No confundir región

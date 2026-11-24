@@ -66,3 +66,11 @@ Entregar a Carlos y Elias la ecuación y configuración, pruebas, comando reprod
 versiones/datos, seeds, presupuesto y artefactos. Registrar resultados por modelo/grupo/historial,
 incluidos nulos y adversos. Actualizar issue/Project/YAML y el hilo lógico con enlaces a reportes
 generados. El resumen de tu agente debe indicar claramente qué falta antes de lanzar cada corrida.
+
+## Actualización SAC — 2026-11-24
+
+#124 ya está implementada y verificada; [guía](../docs/sac_xin.md) y ADR-012. SAC reutiliza la
+interfaz de recompensa de SQN. Coordina rango/signo de r_alpha y escala con Elias antes de la
+comparación: pesos Q negativos invierten la contribución supervisada y no se transforman en silencio.
+Los dry runs los registran incluso con B positiva; no equivalen a seleccionar el tratamiento final.
+#127 sigue pendiente de implementar tras #49/#50, y #121 espera esa entrega y la selección #64.

@@ -63,10 +63,15 @@ def train_config(cfg, **overrides):
            "max_epochs": t["max_epochs"], "patience": t["patience"], "eval_every": t["eval_every"],
            "log_every": t["log_every"], "seed": seq["seed"], "n_train_users": seq["n_users"],
            "n_val_users": seq["val_users"], "limit": None}
-    unknown = set(overrides) - set(out)
+    # Opt-in selection window for phase-based methods and their matched SQN control.
+    # Omit the key by default to preserve historical run identities.
+    unknown = set(overrides) - set(out) - {"selection_start_update"}
     if unknown:
         raise KeyError(f"parámetros de entrenamiento desconocidos: {sorted(unknown)}")
     out.update(overrides)
+    start = out.get("selection_start_update", 0)
+    if isinstance(start, bool) or not isinstance(start, int) or start < 0:
+        raise ValueError("selection_start_update must be an integer >= 0")
     if out["optimizer"] != "adam":
         raise ValueError("solo se implementó Adam")
     return out
@@ -131,6 +136,10 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
     opt = torch.optim.Adam(model.parameters(), lr=tcfg["lr"])
     hist = {"status": "ok", "log": [], "epochs": [], "best_epoch": None}
     best, best_state, bad, t0 = -1.0, None, 0, time.time()
+    updates, best_training_state = 0, None
+    selection_start = tcfg.get("selection_start_update", 0)
+    state_fn = getattr(step_loss, "training_state", None)
+    after_step = getattr(step_loss, "after_optimizer_step", None)
     if verbose:
         print(f"  {rec.label}: {len(loader.rows):,} puntos, {len(loader):,} pasos/época, "
               f"{len(val_u):,} usuarios de val, dispositivo {rec.device}", flush=True)
@@ -151,6 +160,9 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
             if monitor is not None:
                 monitor.after_backward(model, step_loss, epoch, step)
             opt.step()
+            updates += 1
+            if after_step is not None:
+                after_step(model, run_dir)
             run, n = run + loss.item(), n + 1
             if step % tcfg["log_every"] == 0:
                 hist["log"].append({"epoch": epoch, "step": step, "loss": run / n})
@@ -171,12 +183,21 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
                                  delta_p25=float(m["p25 %ΔMedian"]), delta_p75=float(m["p75 %ΔMedian"]))
         if f"ARP@{K}" in m:  # historical suite only
             epoch_metrics["arp"] = float(m[f"ARP@{K}"])
+        eligible = updates >= selection_start
+        if selection_start:
+            epoch_metrics.update(completed_updates=updates, selection_eligible=eligible)
+        if state_fn is not None:
+            epoch_metrics["training_state"] = state_fn()
         hist["epochs"].append(epoch_metrics)
         if verbose:
             print(f"    época {epoch}: val nDCG@{K} {m[f'nDCG@{K}']:.4f}  Recall@{K} {m[f'Recall@{K}']:.4f}", flush=True)
+        if not eligible:
+            continue  # no early stopping or checkpoint selection before the agreed window
         if m[f"nDCG@{K}"] > best:
             best, bad, hist["best_epoch"] = float(m[f"nDCG@{K}"]), 0, epoch
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            if state_fn is not None:
+                best_training_state = state_fn()
             if run_dir is not None:
                 run_dir.mkdir(parents=True, exist_ok=True)
                 torch.save(best_state, run_dir / CKPT)
@@ -186,6 +207,14 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
                 hist["status"] = "early_stop"
                 break
     hist["seconds"] = time.time() - t0
+    if best_state is None and selection_start and hist["status"] != "diverged":
+        hist["status"] = "incomplete_selection"
+    if state_fn is not None:
+        hist["training_state"] = state_fn()
+        config["training_state"] = state_fn()
+        config["checkpoint_training_state"] = best_training_state
+    if selection_start:
+        hist["completed_updates"] = updates
     if monitor is not None:
         hist["monitor"] = monitor.result()
     if best_state is not None:
@@ -193,6 +222,8 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
         per_user, recs, m = validate(rec, data, val_u)
         hist["best"] = {"epoch": hist["best_epoch"], "ndcg": float(m[f"nDCG@{K}"]),
                         "recall": float(m[f"Recall@{K}"])}
+        if best_training_state is not None:
+            hist["best"]["training_state"] = best_training_state
         if run_dir is not None:
             config.update(best=hist["best"], status=hist["status"], epochs_run=len(hist["epochs"]),
                           seconds=hist["seconds"], device=rec.device)
@@ -201,6 +232,7 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
         run_dir.mkdir(parents=True, exist_ok=True)
         (run_dir / "history.json").write_text(json.dumps(hist, indent=2))
         if best_state is None:                                      # divergió antes de tener un mejor modelo
-            config.update(best=None, status=hist["status"], epochs_run=0, seconds=hist["seconds"])
+            config.update(best=None, status=hist["status"], epochs_run=len(hist["epochs"]) if selection_start else 0,
+                          seconds=hist["seconds"])
             (run_dir / "config.json").write_text(json.dumps(config, indent=2, default=str))
     return hist

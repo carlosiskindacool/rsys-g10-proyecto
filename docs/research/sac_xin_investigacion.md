@@ -1,6 +1,7 @@
 # Investigación para integrar SAC de Xin (#124)
 
-Fecha: 2026-11-24. Estado: investigación terminada; implementación y smoke pendientes.
+Fecha: 2026-11-24. Estado actualizado: implementación y dry runs verificados; ver [guía operativa](../sac_xin.md).
+Este documento conserva el diseño previo y sus fuentes; la comparación experimental sigue pendiente en #125.
 Continúa [ADR-010](../decisions/ADR-010-reenfoque-cierre.md) y
 [ADR-011](../decisions/ADR-011-implementaciones-handoff.md).
 La pregunta y las métricas del proyecto se conservan. B=(1,2) sigue siendo la referencia;
@@ -63,7 +64,7 @@ coeficiente junto con la recompensa ni tratar las pérdidas numéricas como idé
 
 ## Qué reutilizar y dónde integrar
 
-Los siguientes archivos ya existen; los nombres nuevos son propuestas, todavía no implementadas.
+Mapa que guió la implementación, ahora disponible en #124. El estado y los comandos finales están en [la guía operativa](../sac_xin.md).
 
 | Componente | Integración acotada |
 |---|---|
@@ -144,5 +145,4 @@ No ejecutar un factorial de T, alpha, gamma y lambda. El control CE ponderada po
 #127 usa una señal inmediata; SAC usa Q aprendido y TD. Gamma=0 cambia el bootstrap de SQN/SAC,
 pero conserva el encoder secuencial y no los convierte en el mismo control supervisado.
 
-**Qué falta para cerrar #124:** código, configuración, pruebas de gradientes/transición, logs de signo
-y escala, y smoke real con recarga/inferencia. Esta investigación no completa esos entregables.
+**Actualización de cierre de #124:** código, configuración, pruebas de gradientes/transición y dry runs reales con recarga/inferencia ya verificados. La guía y ADR-012 registran las decisiones finales. Falta la comparación experimental #125; los dry runs no la completan.

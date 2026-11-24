@@ -956,8 +956,8 @@ phases:
           - tests/test_gru_ce.py
           - docs/gru_ce_baseline.md
           - 'CPU smoke: 30 train users, 40 val users, 256 examples, one epoch; MPS forward/backward checked'
-        remaining: Implementación verificada localmente; pendiente de publicación/PR. Los entrenamientos completos
-          y frontera siguen en las tareas de Carlos.
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
       - id: F5.6
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
@@ -1133,8 +1133,8 @@ phases:
           - src/report/sqn_reference_audit.py
           - tests/test_sqn_reference.py
           - 'Prueba breve C histórica; corrida completa descartada por Elias en F6.6 #129'
-        remaining: Implementación verificada localmente; pendiente de publicación/PR. Los entrenamientos completos
-          y frontera siguen en las tareas de Carlos.
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
       - id: F6.6
         name: Entrenar la referencia SQN de razón cinco con escala explícita
         status: done
@@ -1815,6 +1815,12 @@ phases:
           - Validación breve con recompensa de referencia positiva y logs de pérdidas/pesos; protocolo temporal y
             capa de datos sin cambios
 
+        evidence:
+          - docs/research/sac_xin_investigacion.md
+          - docs/research/sac_xin_fuentes.json
+        remaining: Investigación de paper y código oficial publicada en PR 130. Implementación, pruebas de gradientes/transición,
+          configuración y smoke real de SAC pendientes; no hay entrenamiento SAC completo.
+
       - id: F10.9
         issue: 125
         name: Comparar SAC y SQN con recompensa y presupuesto fijos
@@ -1985,8 +1991,8 @@ phases:
           - reports/rerank_optimizer_smoke_sqn.md
           - docs/reranking_mediana.md
           - 120 brute-force cases; 64 validation users per model; source/replay identity checked
-        remaining: Implementación verificada localmente; pendiente de publicación/PR. Los entrenamientos completos
-          y frontera siguen en las tareas de Carlos.
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
       - id: F12.2
         issue: 123
         name: Medir la frontera calidad-desajuste del re-ranking por mediana

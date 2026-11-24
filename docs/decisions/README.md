@@ -555,3 +555,7 @@ La auditoría requiere una referencia adicional de razón cinco: #129 (F6.6), Ca
 
 
 Ajuste explícito de Elias (2026-11-24): se descarta C/#129 como not planned, sin corrida completa; se mantiene B como adaptación elegida de la misma señal y se retira el bloqueo de F16. Se preparan handoff/carlos.md y handoff/diego.md, que exigen revisar issues y pedir al agente un resumen de estado e hilo lógico. SAC/#124 pasa a in_progress para investigación previa a implementación.
+
+Publicación: [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130), sobre #128, con handoffs por persona e implementaciones. Suite final: 211 passed; plan check: 0 errores.
+
+Investigación SAC de #124: [paper, código oficial y propuesta de integración](../research/sac_xin_investigacion.md). La descarga pública selectiva permitió inspeccionar seis scripts oficiales; reemplaza la limitación previa de acceso registrada en #119. Se confirma TD + CE ponderada por Q detenido; se documentan diferencias de escala TD, T y optimización. Se preserva B y el descarte de C. El plan de implementación añade verificaciones de signo/escala y de checkpoint posterior a warm-up. No se ha implementado ni entrenado SAC; #124 continúa in_progress.

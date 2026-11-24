@@ -4,7 +4,8 @@
 - [Diego](diego.md): recompensa anti-sesgo, escala y pilotos.
 
 Rama de entrega: [f5/parallel-handoff](https://github.com/carlosiskindacool/rsys-g10-proyecto/tree/f5/parallel-handoff).
-La suite final proviene de PR #128. Revisar la rama/PR y fijar un commit común antes de lanzar corridas.
+Implementaciones y handoffs: [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130),
+sobre [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128), que aporta la suite final. Revisar la rama/PR y fijar un commit común antes de lanzar corridas.
 Las decisiones actuales están en ADR-010/011; los estados actualizados, en GitHub y el plan YAML.
 
 ## Hilo lógico que compartimos
@@ -19,7 +20,9 @@ La corrida adicional C (#129) fue descartada por Elias: no ejecutarla ni bloquea
 Las candidatas A-E permanecen como historia del estudio de estabilidad, no como una nueva grilla.
 La comparación central será B sin penalización frente a B con señal anti-sesgo, bajo condiciones
 comparables. El re-ranking por mediana es un control de selección de lista; no reemplaza esa intervención.
-SAC de Xin (Self-Supervised Actor-Critic) está en investigación/preparación por Elias, no entrenado.
+SAC de Xin (Self-Supervised Actor-Critic) está en preparación por Elias, no implementado ni entrenado.
+La [investigación de integración](../docs/research/sac_xin_investigacion.md) contrasta paper y código oficial
+y fija los puntos que deben verificarse al implementar #124.
 
 La suite final mide magnitud individual del desajuste, dirección, nDCG/Recall y calidad por región
 de ítems. ARP/APLT/Coverage/Gini e IPS/JSD no forman parte de las nuevas tablas. No confundir región

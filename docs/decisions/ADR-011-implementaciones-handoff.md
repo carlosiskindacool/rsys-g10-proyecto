@@ -17,3 +17,9 @@ Fecha: 2026-11-24. Alcance autorizado: #118, #119 y #122 en paralelo. Continúa 
 Las pruebas breves verifican funcionamiento, persistencia y costo; no equivalen a entrenamientos
 completos ni prueban superioridad. Evidencia y comandos están en docs/handoff_carlos.md y los reportes
 generados. El protocolo de datos y la pregunta original permanecen vigentes.
+
+## Investigación SAC y publicación
+
+Implementaciones y handoffs publicados en [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130), dependiente de #128. Suite completa final: 211 passed; plan check sin errores.
+
+La [investigación SAC](../research/sac_xin_investigacion.md) accedió al código oficial: mantiene TD junto a CE ponderada y gradiente detenido, resolviendo la ambigüedad del algoritmo 2 en favor de la formulación prevista en ADR-010. Se documenta también la MSE completa local frente al medio error cuadrático de TRFL. Las opciones de optimizador, T y selección por fase son recomendaciones de implementación, todavía no resultados ni un nuevo barrido. #124 permanece in_progress.

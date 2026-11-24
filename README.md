@@ -280,3 +280,6 @@ cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo 
 - Kang & McAuley (2018). *Self-Attentive Sequential Recommendation.* ICDM '18 (SASRec, el encoder elegido).
 - Moscati et al. (2022). *Music4All-Onion — A Large-Scale Multi-faceted Content-Centric Music
   Recommendation Dataset.* CIKM '22.
+
+Investigación previa a SAC (#124): [formulación, fuentes oficiales y plan de integración](docs/research/sac_xin_investigacion.md).
+El código SAC y su comparación experimental siguen pendientes.

@@ -1,7 +1,7 @@
 # Hilo lógico de la investigación
 
 Documento vivo para contrastar el argumento del proyecto con la evidencia que vayamos obteniendo.
-Última actualización: 2026-11-23. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Última actualización: 2026-11-24. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Trabajo relacionado: [F4.5 #116](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/116),
 [F16 #71](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/71) y
 [F17 #72](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72).
@@ -184,7 +184,7 @@ resultado sea nulo o contradiga la expectativa.
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | Pendiente F10.8/F10.9. | Por completar. | Contrastar H5 o documentar descarte. |
+| E7 | SAC de Xin frente a SQN. | Investigación de F10.8 disponible; código/smoke y comparación F10.9 pendientes. | [Fuentes y plan de integración](research/sac_xin_investigacion.md) | Se verifica la formulación en código oficial; todavía no hay evidencia experimental para H5. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -288,3 +288,11 @@ El baseline adicional es GRU-CE adaptado, no réplica literal GRU4Rec; se justif
 ### Ajuste de alcance y handoff — 2026-11-24
 
 Por decisión de Elias se descarta entrenar C y se mantiene B como base de relevancia. El foco pasa a B frente a B con penalización de popularidad, conservando protocolos comparables. Los handoffs por persona están en handoff/. SAC de Xin comienza con investigación de formulación e integración; todavía no es una variante entrenada.
+
+### Hallazgo: pérdida SAC verificada en código oficial — 2026-11-24
+
+- Evidencia: [investigación de integración](research/sac_xin_investigacion.md) y JSON de procedencia; seis archivos oficiales inspeccionados, sin ejecución de código externo.
+- Observación: el pseudocódigo y la figura difieren; los scripts oficiales suman TD a CE ponderada por Q con gradiente detenido. Hay diferencias de T/escala entre scripts.
+- Interpretación: el crítico debe seguir aprendiendo. Q lineal puede cambiar de signo, por lo que la recompensa de mitigación requiere coordinación con Diego; no se aplican desplazamientos o recortes silenciosos.
+- Cambio al hilo: se conserva H5 y la pregunta original. El re-ranking y la recompensa anti-sesgo siguen siendo componentes distintos; SAC por sí solo no introduce mitigación.
+- Próximo paso: implementar #124, comprobar gradientes y transición, y evitar que la selección devuelva solo un checkpoint de warm-up. Luego #125, según sus dependencias. No hay resultados SAC todavía.

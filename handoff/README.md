@@ -47,3 +47,5 @@ GRU-CE es un baseline recurrente adaptado, no réplica fiel GRU4Rec. Los modelos
 semilla principal: bootstrap por usuario no reemplaza las réplicas de entrenamiento.
 
 Prepiloto B de SAC ejecutado por Elias, sin repetir SQN-B completo: [reporte](../reports/sac_b_pilot.md) y [configuración candidata más larga](../docs/sac_b_pilot.md). La comparación final #125 sigue parcial.
+
+Alcance vigente de recompensas: [ADR-014](../docs/decisions/ADR-014-dos-candidatas-recompensa.md). Diego define dos penalizaciones y entrena cinco configuraciones iniciales; Carlos selecciona una para los controles. El [control supervisado ponderado](../docs/control_supervisado_ponderado.md) de #127/#121 usa recompensa inmediata y no aprende Q.

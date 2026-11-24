@@ -591,3 +591,7 @@ La ventaja del prepiloto no se trasladó a esta corrida de presupuesto completo.
 **Límite al extrapolar la calibración T384**
 
 Al interpretar SAC-B se registró en el [hilo lógico](../hilo_logico_investigacion.md) que el mismo T absoluto ocupaba tres épocas del piloto y aproximadamente 0,056 épocas del entrenamiento completo. Esto limita la validación del warm-up para el nuevo presupuesto; no demuestra que fuera insuficiente ni selecciona otro T. El CSV regional muestra mejor nDCG head y peor middle/tail, sin identificar la causa. Se conserva SQN como método central y la comparación con recompensa de mitigación de #125 permanece pendiente; esta nota no cambia el plan ni autoriza otra corrida.
+
+**ADR-014: dos candidatas de mitigación y control supervisado inmediato**
+
+Por solicitud de Elias, Diego debe definir/implementar dos penalizaciones distintas respecto al historial y ejecutar un piloto de cinco configuraciones: B y dos intensidades por candidata. [Decisión](ADR-014-dos-candidatas-recompensa.md). #56/#57 fijan escalas y alphas antes de comparar rendimiento; #64 selecciona una para gamma, SAC, control ponderado y réplicas. No se cambia la suite ni se reabren A-E/C/composición. [Control supervisado](../control_supervisado_ponderado.md): SASRec con CE ponderada por recompensa inmediata transformada y normalizada, sin Q/TD/bootstrap; Elias implementa #127 y Diego entrena #121. Fórmulas y código siguen pendientes: se ajustan alcance/DoD en YAML, issues y handoffs, conservando responsables, estados y dependencias.

@@ -295,3 +295,5 @@ Usa un directorio nuevo por corrida. SQN se conserva independiente; SAC no sobre
 Prepiloto SAC con B ejecutado: [reporte](reports/sac_b_pilot.md), [guía y siguiente corrida](docs/sac_b_pilot.md), [ADR-013](docs/decisions/ADR-013-sac-b-pilot.md). SQN-B ya entrenado se conserva como referencia. El piloto no completa #125 ni incorpora mitigación.
 
 Corrida completa SAC-B T384 finalizada: [resultados frente a SQN-B](reports/sac_b_full_comparison.md) y [guía de reproducción](docs/sac_b_full_training.md). Una semilla, solo validation; SAC no mejora el compromiso calidad–desajuste con B. Checkpoint SQN-B conservado.
+
+Recompensas de mitigación: [dos candidatas y piloto de cinco configuraciones](docs/decisions/ADR-014-dos-candidatas-recompensa.md). El [control supervisado pendiente](docs/control_supervisado_ponderado.md) pondera CE con la recompensa inmediata, sin Q ni bootstrap; implementación #127 y entrenamiento #121.

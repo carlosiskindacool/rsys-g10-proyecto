@@ -184,7 +184,7 @@ resultado sea nulo o contradiga la expectativa.
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto B de F10.9 ejecutado; comparación final pendiente. | [Guía](sac_xin.md), [dry run](../reports/sac_dry_run.md), [warm-up mayor](../reports/sac_dry_run_warmup1000.md) | Gradientes, fases y recarga verificados; Q negativos y calidad no monótona exigen calibración. Los smokes no responden H5. |
+| E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -324,4 +324,15 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Escala/signo: persisten pesos negativos al activar SAC. El porcentaje promedio de T384 abarca una ventana posterior y más corta; no implica por sí solo una mejora del crítico. Las curvas y gradientes se conservan para revisar este canal.
 - Interpretación: evidencia preliminar favorable al canal de ponderación en H5 con B, sin señal anti-sesgo. La calidad y el desajuste de los modelos pequeños siguen lejos de las referencias ya entrenadas; no responde H1 ni demuestra mitigación competitiva.
 - Referencia conservada: SQN-B completo ya estaba entrenado y se reevaluó solo como contexto en la misma cohorte; sus artefactos no cambian. Su presupuesto es distinto del control pequeño.
-- Próximo paso: configuración candidata de entrenamiento B más largo disponible, aún sin ejecutar; #49/#50 y escala siguen definiendo la intervención central. #125 permanece parcial y espera sus dependencias para la comparación final.
+- Seguimiento: la configuración candidata se ejecutó después al presupuesto completo; ver el hallazgo siguiente. #49/#50 y escala siguen definiendo la intervención central. #125 permanece parcial para la comparación anti-sesgo.
+
+### Hallazgo: la ventaja del prepiloto SAC-B no se traslada al presupuesto completo — 2026-11-24
+
+- Hipótesis/registro afectado: H5/E7; H1 sigue pendiente de la intervención anti-sesgo.
+- Evidencia: [comparación generada](../reports/sac_b_full_comparison.md), JSON/CSV y figura; [guía y manifiesto](sac_b_full_training.md). Corrida SAC_B_T384_seed42 de 20 épocas; misma arquitectura, B, gamma, muestras y máximo presupuesto que SQN-B. T384 fue elegido en el prepiloto; una semilla y solo validation.
+- Observación: en la cohorte completa común, SAC-B reduce nDCG y aumenta la mediana del desajuste absoluto frente a SQN-B; ambos IC globales pareados excluyen cero. Recall global tiene IC que incluye cero. La reevaluación reproduce exactamente el nDCG en la muestra de selección de los tres checkpoints; SQN-B conserva sus hashes.
+- Calidad y usuarios: SAC cumple el umbral acordado frente a SASRec globalmente y en cada grupo. El desajuste tiene puntos mayores en niche, middle y mainstream; el IC de middle incluye cero. La pérdida de nDCG es más clara en niche/middle; mainstream incluye cero. Los cortes por largo de historial no muestran una reducción uniforme y varios intervalos incluyen cero; no afirmar un efecto idéntico para todos los estratos.
+- Estabilidad: aprendizaje y pérdidas finitas, sin explosión observada; calidad no monótona y checkpoint anterior a la última época. Pesos negativos al inicio de la fase ponderada, luego infrecuentes; Q crudo se conserva. Las curvas de CE/validación y el diagnóstico del crítico quedan separados.
+- Interpretación: resultado desfavorable al beneficio adicional de SAC con B en esta configuración. No invalida la implementación ni demuestra que toda variante SAC falle. El bootstrap por usuario no cubre semillas, elección de T o selección de checkpoint en validation. B no contiene la señal explícita de mitigación y este contraste no responde H1.
+- Cambio al hilo: E7 incorpora evidencia de presupuesto completo; no se promueve SAC a método principal por el prepiloto ni se cambia la pregunta original. El foco sigue en definir y probar la recompensa sensible al desajuste sobre B, con sus controles.
+- Próximo paso: #49/#50, #56/#57, #54/#64 y control #127/#121; frontera #123 y comparación de #125 según dependencias. No ampliar el barrido SAC solo para obtener una mejora. #125 sigue in_progress.

@@ -1879,8 +1879,14 @@ phases:
           - docs/sac_b_pilot.md
           - config/sac_b_candidate.yaml
           - 'B-only prepilot complete: two SAC warm-ups and matched SQN control; 237 tests passed'
-        remaining: Comparación anti-sesgo completa pendiente de dependencias, control ponderado y re-ranking.
-          Entrenamiento completo SAC-B T384 autorizado por Elias; se registra y compara con SQN-B existente. No cerrar F10.9 con el prepiloto.
+          - src/report/sac_b_full_train.py
+          - src/report/sac_b_full_compare.py
+          - reports/sac_b_full_comparison.md
+          - docs/sac_b_full_training.md
+          - 'B-only full training and common validation comparison complete; 245 tests passed'
+        remaining: SAC-B T384 completo y comparado con SQN-B/SASRec en validation; reporte sac_b_full_comparison.
+          Siguen pendientes la comparación anti-sesgo según dependencias, control ponderado, re-ranking y decisión
+          de alcance/réplicas. No cerrar F10.9 con la evidencia B de una semilla.
 
         full_b_configuration: config/sac_b_candidate.yaml
         full_b_run: data/processed/runs/temporal/val/SAC_B_T384_seed42

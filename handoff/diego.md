@@ -78,3 +78,7 @@ Los dry runs los registran incluso con B positiva; no equivalen a seleccionar el
 ## Diagnóstico B para revisar escala — 2026-11-24
 
 El [prepiloto SAC-B](../reports/sac_b_pilot.md) deja CSV de diagnostics/probes para #56/#57. Conserva B y Q crudo; no modifica tu fórmula ni su interfaz. T384 difiere de T128 en la ventana donde se aplican pesos: menor fracción negativa promedio no prueba otra dinámica del crítico. Revisar losses/gradientes además de Q al introducir r_alpha.
+
+## SAC-B completo para interpretar escala — 2026-11-24
+
+La corrida B/T384 terminó: [reporte y curvas](../reports/sac_b_full_comparison.md), [guía](../docs/sac_b_full_training.md). Frente al SQN-B existente, SAC pierde algo de nDCG y aumenta el desajuste; la ventaja del prepiloto no se trasladó al presupuesto completo. El bootstrap mide variación por usuarios, no por semillas. Esto no prueba tu señal anti-sesgo ni cambia #49/#50: B no la incorpora. Usa los diagnósticos de Q/pesos/gradientes para coordinar #56/#57; no asumir que T384 o el comportamiento con B se transferirán sin verificar a r_alpha. #125 sigue parcial.

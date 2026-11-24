@@ -32,14 +32,13 @@ La elección es exploratoria y de una sola semilla; no congela T para otra recom
 
 Se deja `config/sac_b_candidate.yaml` para que el siguiente entrenamiento sea concreto y revisable:
 misma arquitectura, B, gamma0.5, 10.000 usuarios de train, 5.000 de validation y máximo20 épocas como
-la referencia SQN-B. Elias autorizó esta corrida de presupuesto completo; su ejecución y monitoreo se registran en #125. La comparación con SQN-B se realizará al terminar, sin usar test.
+la referencia SQN-B. La corrida autorizada terminó y fue comparada con SQN-B, sin usar test: [reporte](../reports/sac_b_full_comparison.md) y [registro/reproducción](sac_b_full_training.md). No duplicar ese entrenamiento completado.
 
 ```bash
-.venv/bin/python -m src.models.sac.train --config config/sac_b_candidate.yaml --gamma 0.5 --device mps --run-dir data/processed/runs/temporal/val/SAC_B_T384_seed42
-.venv/bin/python -m src.models.sac.train --evaluate-run data/processed/runs/temporal/val/SAC_B_T384_seed42 --cut val --run-dir data/processed/runs/temporal/val/SAC_B_T384_seed42_eval
+.venv/bin/python -m src.report.sac_b_full_compare
 ```
 
-La recompensa B y arquitectura están fijadas en el YAML; gamma se pasa explícitamente en la CLI.
+La recompensa B y arquitectura están fijadas en el YAML; el wrapper completo registra gamma0.5 en el manifiesto.
 El reporte estima presupuesto por actualizaciones y conserva el costo histórico de SQN-B. No son
 tiempos garantizados: el piloto tuvo verificaciones concurrentes y distinto tamaño de validation.
 Medir una época por equipo antes de repartir corridas. Revisar la primera fase y calidad de validation,
@@ -48,3 +47,5 @@ sin convertir Q positivo o una pérdida total menor en prueba de éxito.
 Antes de la comparación anti-sesgo quedan #49/#50, #56/#57, #54/#64, #123 y el control #127/#121.
 El entrenamiento B puede avanzar antes de definir esa señal, pero los modelos Bias necesitan una
 recompensa definida y una nueva corrida registrada. No cerrar #125 con este prepiloto.
+
+El resultado completo no conserva la ventaja del prepiloto: SAC-B queda por debajo de SQN-B en nDCG y por encima en desajuste. Es una observación con B y una semilla, no una decisión sobre la recompensa anti-sesgo pendiente.

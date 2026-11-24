@@ -100,6 +100,6 @@ Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_
 
 #125 sigue in_progress, con Carlos como owner y Elias colaborador de esta preparación. Mantener las dependencias de la comparación anti-sesgo/re-ranking/control; no cerrar la issue por este piloto. No asumir que la elección con B se transfiere automáticamente a otra recompensa.
 
-## SAC-B completo en curso — 2026-11-24
+## SAC-B completo finalizado — 2026-11-24
 
-Elias inició la corrida completa B/T384 autorizada; no duplicarla. [Registro y comparación](../docs/sac_b_full_training.md). Se compara contra SQN-B ya entrenado al terminar y se mantiene #125 parcial para los pendientes anti-sesgo. Puedes seguir con #126/#123 mientras esta corrida avanza.
+Elias completó SAC-B/T384: 20 épocas, seed42, mejor checkpoint en la 18. No duplicar esta corrida. [Resultados generados](../reports/sac_b_full_comparison.md) y [registro/reproducción](../docs/sac_b_full_training.md). En validation completa, SAC tiene menor nDCG y mayor desajuste que SQN-B; conserva calidad competitiva frente a SASRec según el criterio acordado. SQN-B original está intacto. #125 sigue parcial: falta señal anti-sesgo, control y re-ranking. Puedes continuar #126/#123; no promover SAC como método principal a partir del prepiloto pequeño.

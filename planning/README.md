@@ -159,3 +159,5 @@ interno es el 28 de noviembre; se conservan las fechas académicas. Cambios publ
 La implementación y verificación de F4.6 se documentan en [la guía de evaluación final](../docs/evaluacion_final.md)
 y [el reporte de validation generado](../reports/final_metrics_val.md). F4.5/F4.6 están completas en el
 registro local/Project; su cierre en GitHub se realizará mediante el PR de integración.
+
+Actualización del alcance de recompensas (2026-11-24): [ADR-014](../docs/decisions/ADR-014-dos-candidatas-recompensa.md) amplía F8 a dos candidatas con dos intensidades cada una y B compartida (cinco configuraciones iniciales). F11 selecciona una candidata/alpha para los controles posteriores. Los responsables y dependencias se conservan.

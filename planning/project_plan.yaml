@@ -1290,19 +1290,20 @@ phases:
   # F8
   - id: F8
     issue: 48
-    name: Una recompensa anti-sesgo justificada y piloto acotado
+    name: Dos recompensas anti-sesgo justificadas y piloto acotado
     status: ready
     milestone: H4
     track: Reinforcement Learning
     team_track: C
     priority: critical
-    goal: Definir una hipótesis de recompensa alineada al objetivo acordado y estudiar pocos pesos en validation.
-    motivation: Se prioriza explicar qué se premia, por qué y cómo se compara contra controles, en vez de ejecutar
-      todas las familias.
+    goal: Definir dos penalizaciones distintas alineadas al historial individual y comparar pocos pesos para seleccionar
+      una configuración en validation.
+    motivation: Elias amplía el alcance a dos candidatas justificadas; se conserva un presupuesto acotado y una
+      sola recompensa seleccionada para controles y réplicas.
     deliverables:
-      - Interfaz reutilizable
-      - Una recompensa definida y normalizada
-      - Piloto acotado en validation
+      - Interfaz reutilizable con selección de candidata por configuración
+      - Dos recompensas definidas, implementadas y con escala documentada
+      - Piloto de cinco configuraciones por semilla y selección justificada
     exit_criteria: Existe una configuración candidata reproducible, o evidencia documentada de que no mejora;
       no se exige éxito positivo.
     plan_dependencies:
@@ -1323,18 +1324,20 @@ phases:
           - F1.6
         deliverable: src/rl/rewards.py (o equivalente) + config de experimento
         branch: f8/reward-interface
-        description: Reutilizar RewardLoader/TransitionLoader para elegir por configuración r_rel y un término
-          anti-sesgo por ítem. No construir un framework genérico. Especificar rango, unidades, coeficientes y
-          esquema de comparación; r_rel se conserva como referencia independiente.
+        description: Reutilizar RewardLoader/TransitionLoader para seleccionar c1 o c2 y alpha por configuración, manteniendo
+          B=(descubrir 1, re-escuchar 2) como base. No construir un framework genérico. Registrar identificador de
+          candidata, fórmula/versión, rango, unidades y coeficientes. Alpha=0 debe reproducir B para ambas candidatas
+          sin modificar la arquitectura.
         dod:
-          - Cambiar recompensa por configuración sin modificar la arquitectura
-          - Funciones consumen solo estadísticas de train y contexto permitido
-          - Contrato de reward por ítem explícito; una penalización de lista no se atribuye sin más a cada acción
+          - Elegir candidata y alpha por configuración sin modificar la arquitectura
+          - Funciones consumen solo estadísticas de train y contexto permitido; casos inválidos explícitos
+          - Contrato por ítem explícito; alpha=0 reproduce B para ambas candidatas y permite compartir su control en
+            el mismo protocolo
         milestone: H4
         target_date: '2026-11-26'
       - id: F8.2
         issue: 50
-        name: Definir e implementar una recompensa anti-sesgo alineada al objetivo acordado
+        name: Definir e implementar dos recompensas anti-sesgo respecto al historial
         status: backlog
         track: Reinforcement Learning
         team_track: C
@@ -1344,20 +1347,22 @@ phases:
         blocked_by:
           - F8.1
           - F4.5
-        deliverable: Reward implementada + test
+        deliverable: Dos penalizaciones implementadas, fórmulas y pruebas por casos
         branch: f8/reward-profile-deviation
-        description: Diseñar una única recompensa por ítem que busque reducir el desajuste respecto a la mediana del
-          historial de train. Escribir r(s,a), relevancia base, término anti-sesgo, signo, rango y escala. La evaluación
-          principal es |delta_u| sobre el Top-10; no es JSD ni una cuota head/middle/tail. Explicar por qué la señal
-          por ítem podría mejorar esa métrica de lista y por qué no lo garantiza. Conservar ambos sentidos del desajuste;
-          comparar contra SQN sin mitigación con la misma relevancia base y presupuesto.
+        description: 'Definir dos penalizaciones c1(u,i) y c2(u,i) genuinamente distintas respecto a la mediana del
+          historial de train. Ambas conservan r_j,alpha = r_B - alpha*c_j con B=(1,2). No contar dos alphas o un simple
+          reescalamiento como dos recompensas. Diego propone y justifica las fórmulas antes de entrenar: hipótesis,
+          signo, rango, escala y ejemplos por encima/igual/por debajo del perfil, incluidos m_u<=0 y unseen. Explicar
+          cómo cada señal por ítem podría reducir |delta_u| del Top-10 sin garantizar optimizar exactamente su mediana.
+          Mantener las métricas, grupos y protocolo vigentes. Alcance ampliado por Elias en ADR-014.'
         dod:
-          - Una fórmula y ejemplos por casos antes de entrenar, con señal de relevancia base y coeficientes definidos
-          - Relación explícita entre reward por ítem y mediana de la lista; no atribuir a SQN optimización exacta
-            de |delta_u|
-          - Tratar recomendaciones por encima y por debajo del historial; cualquier asimetría debe justificarse
-          - Escala acotada o controlada usando solo train; pocos pesos elegidos en validation; sin nuevas familias
-            de composición/percentil
+          - Dos fórmulas y ejemplos contrastados antes de entrenar; mostrar una diferencia que no sea solo reescalar
+            alpha
+          - B fija en ambas; alpha=0 reproduce exactamente B; pruebas de signos, igualdad, extremos y casos indefinidos
+          - Relación explícita de cada señal por ítem con la mediana de lista; tratar ambos sentidos del desajuste o
+            justificar asimetrías
+          - Rango y escala de cada candidata usando solo train; identificador y parámetros persistidos para F9/F8.6
+          - Diego entrega implementación y configuración para el piloto; no se reabren A-E, C ni el objetivo composicional/JSD
         milestone: H4
         target_date: '2026-11-26'
       - id: F8.3
@@ -1446,7 +1451,7 @@ phases:
         milestone: H4
       - id: F8.6
         issue: 54
-        name: Piloto acotado de pesos de recompensa en validation
+        name: Piloto acotado de dos recompensas y sus intensidades en validation
         status: backlog
         track: Experiments
         team_track: C
@@ -1460,13 +1465,20 @@ phases:
           - F6.5
         deliverable: reports/reward_study.md + configuración piloto
         branch: f8/reward-study
-        description: Comparar un número pequeño de coeficientes, incluyendo cero, de la recompensa acordada. Misma
-          muestra, backbone, exclusiones, presupuesto y seeds piloto. Usar validation y criterios fijados en F4.5;
-          no encadenar un barrido de familias ni esperar F7 o variantes arquitectónicas.
+        description: 'Comparar cinco configuraciones por semilla: B compartida (alpha=0), c1 con dos alphas positivos
+          y c2 con dos alphas positivos, fijados en F9.2 antes de medir rendimiento. Piloto inicial con una semilla
+          común; mismos usuarios, backbone SQN, exclusiones, gamma, presupuesto por red/total y regla de checkpoint.
+          Compartir B solo con identidad de configuración/datos/seed/presupuesto verificada. Usar la suite final y
+          el criterio de calidad de F4.5. No cruzar cada candidata con SAC, gamma, re-ranking y semillas: F11 selecciona
+          una para esos controles. No esperar F7 ni ampliar la búsqueda por un resultado adverso.'
         dod:
-          - Tabla de relevancia y popularidad por configuración solo en validation
-          - Estabilidad y magnitud de pérdidas registradas
-          - Selección o resultado negativo justificado; test no interviene
+          - 'Manifiesto previo de cinco configuraciones: control B y dos intensidades de cada candidata; rutas separadas
+            e identidad del control compartido'
+          - Tabla de calidad, magnitud/signo del desajuste, grupos y quintiles con la misma cohorte de validation
+          - Rangos de reward, pérdidas, Q/gradientes, actualizaciones y costo registrados; fallos y resultados negativos
+            conservados
+          - Entrega a Carlos de comparación y candidata sugerida para F11; aplicar regla de calidad global/por grupo
+            y declarar si ninguna mitigación mejora; test no interviene
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
@@ -1529,7 +1541,7 @@ phases:
     tasks:
       - id: F9.1
         issue: 56
-        name: Verificar rango de reward y magnitudes de L_s y L_Q
+        name: Verificar rango de ambas recompensas y magnitudes de pérdidas
         status: backlog
         track: Experiments
         team_track: C
@@ -1541,18 +1553,23 @@ phases:
           - F6.4
         deliverable: Curvas de estabilidad y tabla por escala
         branch: f9/reward-scaling
-        description: Inspeccionar estadísticas de train y logs piloto. Elegir una transformación acotada/normalización
-          motivada y verificar pérdidas y gradientes. No barrer raw/log/percentil/z-score como experimentos independientes.
+        description: Diagnosticar c1/c2 y sus rewards usando train y sondeos breves de estabilidad bajo el mismo protocolo.
+          Documentar rango, media, dispersión y extremos de cada señal; justificar una escala controlada por candidata.
+          Revisar L_s, L_Q y gradientes, y comunicar signo/rango a Elias para SAC y pesos supervisados. No abrir una
+          grilla adicional de normalizaciones ni atribuir diferencias de escala al contenido de la fórmula.
         dod:
-          - Rango, media y dispersión documentados con datos de train
-          - L_s, L_Q y estabilidad comparables; ajustar solo si se detecta un problema material
+          - Estadísticas de train y casos extremos documentados para ambas candidatas y B
+          - L_s, L_Q y gradientes inspeccionados; signo/rango y posibles rewards negativos comunicados para SAC/control
+            ponderado
+          - Normalización de cada candidata justificada y fijada; diferencias residuales de escala visibles, sin transformaciones
+            silenciosas
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
 
       - id: F9.2
         issue: 57
-        name: Fijar escala y pequeño rango de pesos antes del piloto
+        name: Fijar escala y dos intensidades por candidata antes del piloto
         status: backlog
         track: Experiments
         team_track: C
@@ -1562,12 +1579,14 @@ phases:
           - F9.1
         deliverable: Escala seleccionada en config + justificación
         branch: f9/scaling-selection
-        description: Registrar normalización y pequeño rango de coeficientes usando train y, si hace falta, estabilidad
-          en validation. La selección de rendimiento corresponde a F8.6. Distinguir coeficiente de recompensa, peso
-          de L_Q y lambda del re-ranking.
+        description: 'Registrar la normalización de c1 y c2 y exactamente dos alphas positivos por candidata antes
+          del piloto de rendimiento; alpha=0 es B compartida. Elegir rangos con train y sondeos de estabilidad si hacen
+          falta, sin seleccionar por test. Justificar severidad y escalas: el mismo alpha numérico no implica el mismo
+          efecto entre fórmulas. F8.6 compara las cinco configuraciones y F11 congela una candidata para los controles.'
         dod:
-          - Escala y rango de coeficientes en configuración y reporte
-          - Regla fija para todas las ablaciones; sin ajuste usando test
+          - Dos alphas positivos y normalización por candidata en configuración, más el control B compartido
+          - Manifiesto congelado antes de comparar rendimiento, con justificación de intensidades y manejo de signos/extremos
+          - Distinguir alpha de reward, peso TD, gamma y lambda; la candidata seleccionada conserva su escala en controles/réplicas
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
@@ -1770,17 +1789,17 @@ phases:
         deliverable: Baseline supervisado ponderado y reporte
         branch: f10/f10-7
         milestone: H4
-        description: Diego entrena el control supervisado ponderado entregado por Elias en F10.10. Usar recompensa,
-          transformación de pesos y configuración fijadas antes de la comparación, con la selección de F11. Mantener
-          datos, presupuesto y regla de checkpoint comparables. Persistir resultados antes y después del re-ranking;
-          no rediseñar la arquitectura durante la corrida.
+        description: Diego entrena SASRec con CE ponderada por la recompensa inmediata seleccionada en F11, usando
+          la implementación de Elias en F10.10. Sin cabeza Q, TD ni bootstrap. Fijar antes la transformación a pesos
+          no negativos y su normalización; no sustituirla por Q aprendido. Usar una sola candidata seleccionada, no
+          entrenar el producto completo de ambas familias y sus alphas. Mantener datos, presupuesto por red/total y
+          selección comparables; persistir métricas/listas con y sin el mismo re-ranking según disponibilidad.
         dod:
-          - Implementación/configuración recibidas de F10.10; señal y pesos acordados, sin cabeza Q ni bootstrap
-          - Datos, actualizaciones, selección de checkpoint y presupuesto comparables; hardware y duración registrados
-          - Checkpoint, listas y métricas por usuario guardados; resultados con/sin el mismo re-ranking según disponibilidad
-            del componente
-          - Comparación en validation y condiciones finales congeladas; interpretación separada de la señal auxiliar
-            TD de SQN
+          - Implementación recibida de F10.10; candidata/alpha de F11 y transformación a pesos congelados
+          - Sin cabeza Q, objetivo TD ni bootstrap; pesos dependen de la recompensa inmediata, no de Q aprendido
+          - Datos, actualizaciones por red/total y selección comparables y documentados; hardware y duración registrados
+          - Checkpoint, listas y métricas por usuario guardados; comparar calidad/desajuste/grupos y el mismo re-ranking
+            cuando esté disponible
         target_date: '2026-11-26'
 
       - id: F10.8
@@ -1909,17 +1928,18 @@ phases:
         branch: f10/weighted-supervised-implementation
         target_date: '2026-11-25'
         deliverable: Modo CE ponderada sin Q, pruebas y configuración/comando para F10.7
-        description: Elias implementa en el backbone SASRec la cross-entropy ponderada por ejemplo, sin cabeza Q ni
-          bootstrap. Usar la señal de recompensa definida en F8.2; documentar la transformación a pesos no negativos
-          y su normalización. Entregar a Diego un comando probado y configuración de validación breve. Esta tarea
-          puede completarse antes de seleccionar los pesos finales en F11; F10.7 realiza el entrenamiento comparativo
-          con esa configuración congelada.
+        description: Elias implementa en SASRec la CE por ejemplo ponderada por una transformación explícita de la
+          recompensa inmediata de F8.2. No hay cabeza Q, objetivo TD ni bootstrap. La interfaz acepta la candidata
+          configurada; F10.7 entrena solo la seleccionada en F11. Definir pesos no negativos, normalización, rewards
+          negativos y el caso de suma de pesos cero sin transformaciones silenciosas. Entregar a Diego un comando probado
+          y configuración breve; se puede implementar antes de la selección final. Especificación en docs/control_supervisado_ponderado.md.
         dod:
-          - Pérdida por ejemplo ponderada antes de promediar; pesos no negativos y normalización explícitos, incluidos
-            rewards negativos
-          - Sin cabeza Q ni bootstrap; equivalencia con CE base para pesos constantes y resto del protocolo comparable
-          - Prueba breve reproducible con configuración y comando documentados; no requiere una corrida completa
-          - F10.7 puede ejecutar el control con pesos/reward congelados en F11 sin modificar arquitectura ni pérdida
+          - CE ponderada por ejemplo antes de agregar; transformación no negativa y normalización explícitas, incluidos
+            rewards negativos y suma de pesos cero
+          - Sin cabeza Q ni TD/bootstrap; pesos positivos constantes reproducen CE base con el resto del protocolo comparable
+          - Alpha=0 reproduce la señal B; distinguir ese caso de pesos constantes, pues B puede dar pesos distintos
+          - Prueba breve reproducible y comando/configuración entregados a Diego; F10.7 congela candidata/alpha/transformación
+            antes del entrenamiento comparativo
 
     target_date: '2026-11-26'
 
@@ -1936,7 +1956,8 @@ phases:
       - F8.6
       - F9.2
       - F6.5
-    goal: Congelar recompensa y configuración candidata con arquitectura SQN fija para las ablaciones y réplicas.
+    goal: Seleccionar una de las dos candidatas y su alpha en validation, y congelar recompensa/configuración SQN
+      para controles y réplicas.
     motivation: La selección no espera a variantes arquitectónicas ni requiere superar un umbral de mejora inventado
       después de ver resultados.
     deliverables:
@@ -1945,9 +1966,14 @@ phases:
     exit_criteria: La configuración está fijada con validation y puede reproducirse aunque la hipótesis de mejora
       no se cumpla.
     checklist:
-      - Criterio de selección de F4.5 aplicado exclusivamente en validation
-      - Medir una época y fijar presupuesto en cada equipo antes de lanzar las corridas completas
+      - Criterio de F4.5 aplicado en validation a las cinco configuraciones; registrar candidata, alpha y normalización
+        elegidos
+      - Declarar si ninguna configuración con mitigación mejora cumpliendo calidad; B como mejor punto no se presenta
+        como mitigación lograda
+      - Medir una época y fijar presupuesto en cada equipo antes de las corridas completas
       - Guardar semilla, hash de datos, versión del código, reward, escala, gamma y criterio de checkpoint
+      - Controles de gamma, supervisión ponderada y SAC usan la candidata seleccionada; no duplicar todos los controles
+        por fórmula
       - Registrar explícitamente si el test ya se examinó en entregas anteriores
     target_date: '2026-11-26'
     owner: carlosiskindacool

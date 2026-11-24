@@ -24,23 +24,27 @@ van al hilo lógico, enlazando reportes/corridas reproducibles y separando obser
 
 1. **#49: interfaz de recompensa**, reutilizando RewardLoader/TransitionLoader existentes.
    Mantener B=(1,2) como base; permitir un término de popularidad configurable sin cambiar el encoder.
-2. **#50: definir e implementar una única penalización justificada** respecto al historial individual
-   de train. Escribir fórmula, sentido, escala y ejemplos. La función concreta sigue pendiente:
-   el esquema conceptual es r_alpha(u,i)=r_B(u,i)-alpha*c(u,i), no una fórmula de c ya aprobada.
-3. **#56 y #57: comprobar/fijar escala**, rango de pesos y magnitudes de pérdidas/gradientes.
-4. **#54: piloto acotado en validation**, incluyendo alpha=0 y pocos pesos. Misma muestra, datos,
-   backbone, presupuesto y regla de checkpoint. No ejecutar un barrido factorial de familias.
+2. **#50: definir e implementar dos penalizaciones distintas** respecto al historial individual de
+   train. Escribir fórmula, hipótesis, sentido, escala y ejemplos contrastados. No basta cambiar alpha
+   o reescalar la misma función. Las fórmulas siguen pendientes: r_j,alpha=B-alpha*c_j, j=1,2.
+3. **#56 y #57: comprobar/fijar escala de ambas** y dos alphas positivos por candidata antes del piloto.
+   Coordinar signo/rango con Elias para SAC y el control supervisado, conservando B fija.
+4. **#54: entrenar cinco configuraciones iniciales en validation**: B compartida (alpha=0), dos
+   intensidades de c1 y dos de c2. Una semilla común, mismos usuarios, backbone SQN, gamma,
+   actualizaciones por red/total y regla de checkpoint. Ver [ADR-014](../docs/decisions/ADR-014-dos-candidatas-recompensa.md).
+   Comparar con la suite final y entregar resultados a Carlos para seleccionar una candidata en #64.
+   No repetir cada control de gamma/SAC/re-ranking para ambas candidatas.
 
 La penalización por ítem debe tener una hipótesis explícita sobre la mediana de la lista; no hay
 garantía de optimizarla exactamente. Tratar ambos sentidos del desajuste o justificar cualquier
 asimetría. No dar por bueno recomendar siempre menos popular que el historial.
 
 **C (#129) está fuera del alcance.** No repetir A-E: eran señales de relevancia/estabilidad, no
-mitigación. Nuestro experimento mantiene B fija y varía la fuerza del término de popularidad.
+mitigación. Nuestro experimento mantiene B fija y compara dos penalizaciones respecto al historial y sus intensidades.
 
 ## Contrato que debe quedar claro antes del piloto
 
-- Qué es c(u,i), de qué datos de train depende y cómo trata medianas cero/unseen.
+- Qué son c1/c2, de qué datos de train dependen y cómo tratan medianas cero/unseen; justificar su diferencia.
 - Alpha=0 reproduce exactamente la recompensa B; añadir pruebas de este caso y de signos/extremos.
 - Rango/normalización de c y de reward, valores finitos y configuración persistida.
 - No confundir alpha de reward, peso de L_Q, gamma y lambda del re-ranking; evitar modificarlos
@@ -55,8 +59,9 @@ distribución, calidad regional, tamaños y elegibilidad. Reportar cuando ningú
 ## Trabajo que puedes intercalar
 
 - **#45:** resumir estabilidad/ruido con logs existentes, sin convertirlo en bloqueo del diseño de reward.
-- **#121:** entrenar el control supervisado ponderado cuando Elias entregue #127 y #64 fije la
-  configuración. No rehacer esa arquitectura ni confundir CE ponderada con SQN gamma0.
+- **#121:** entrenar SASRec con CE ponderada por la recompensa inmediata de la candidata seleccionada,
+  cuando Elias entregue #127 y #64 fije la configuración. [Especificación](../docs/control_supervisado_ponderado.md).
+  Sin Q ni TD/bootstrap; no equivale a SQN gamma0 ni se entrena por cada candidata del piloto.
 - **#69:** síntesis de ablaciones cuando existan resultados comparables.
 - **#74:** preparar póster con problema/método y espacios para resultados; colaboramos los tres.
 

@@ -112,16 +112,17 @@ Trabajo: F12.1 (#122), F12.2 (#123).
 
 ### Paso 4 — Probar la intervención central: SQN-Bias
 
-Definimos una recompensa por ítem que combine la relevancia base con una señal sensible al desajuste
-de popularidad respecto al usuario. La fórmula concreta sigue pendiente: esta narrativa no adopta
-automáticamente una distancia, un signo ni una escala específicos.
+Definimos dos candidatas por ítem que combinan B con penalizaciones distintas del desajuste de
+popularidad respecto al usuario, según [ADR-014](decisions/ADR-014-dos-candidatas-recompensa.md).
+Diego justifica ambas fórmulas y su escala; aún no se adopta una distancia o normalización concreta.
+El piloto compara B y dos intensidades de cada candidata; después se selecciona una para los controles.
 
 Debe explicar qué se premia, cómo trata recomendaciones por encima y por debajo del perfil y por qué
 podría mejorar el desajuste de la lista. Una señal local por canción no garantiza optimizar su mediana.
 La hipótesis se prueba comparando SQN de referencia y SQN-Bias con condiciones comparables.
 
-Controlamos escala antes del piloto, exploramos pocos pesos en validation y congelamos la configuración
-candidata. Un piloto sin mejora también se registra; no se amplía el barrido hasta obtener un éxito.
+Controlamos escala antes del piloto, comparamos cinco configuraciones en validation y congelamos una
+candidata y su peso. Un piloto sin mejora también se registra; no se amplía el barrido hasta obtener un éxito.
 
 Trabajo: F8.1 (#49), F8.2 (#50), F9.1 (#56), F9.2 (#57), F8.6 (#54) y F11 (#64).
 
@@ -181,7 +182,7 @@ resultado sea nulo o contradiga la expectativa.
 | E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
-| E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
+| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
@@ -343,3 +344,7 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Límite de la calibración: el piloto tenía 128 actualizaciones por época y 768 totales. T384 correspondía a tres épocas y a la mitad del presupuesto. En la corrida completa hay 6811 por época y 136220 totales: 384/6811 equivale a unas 0,056 épocas, y 384/136220 al 0,28% del presupuesto. Se mantuvo T absoluto, pero no se verificó su adecuación con ese tamaño de entrenamiento. Esa diferencia no demuestra que T fuera insuficiente ni prescribe conservar el porcentaje del piloto.
 - Hipótesis, no conclusión causal: activar la ponderación cuando Q aún es poco fiable puede modificar pronto la trayectoria; además, Q crudo cambia los pesos entre ejemplos y el balance supervisión/TD. La estabilidad numérica no valida que esos pesos favorezcan nDCG o el desajuste individual. Los negativos se vuelven infrecuentes y no hay evidencia para atribuirles por sí solos el resultado final. El [paper, sección 3.2](https://arxiv.org/pdf/2006.05779), motiva la fase SQN inicial por la inestabilidad temprana del crítico.
 - Alcance: B distingue descubrimiento/re-escucha; no codifica explícitamente cercanía a la mediana histórica. El patrón con B no determina el resultado con otra recompensa: puede haber interacción entre señal y mecanismo. La comparación actual favorece mantener SQN como vía principal. Un piloto pareado SQN/SAC con la misma recompensa de mitigación, escala, datos y presupuesto sigue siendo una comparación útil de #125; se debe revisar signo/escala de Q y justificar T antes de fijar esa corrida. No se inicia otro entrenamiento ni se cambia la metodología con esta interpretación.
+
+### Ajuste solicitado: dos candidatas de mitigación — 2026-11-24
+
+Elias amplía el diseño de Diego a dos penalizaciones distintas, manteniendo B y la referencia al historial. [ADR-014](decisions/ADR-014-dos-candidatas-recompensa.md) fija cinco configuraciones de piloto: B compartida y dos intensidades por candidata. Las fórmulas/alphas aún no están seleccionados ni implementados. Carlos congela una candidata/alpha para controles y réplicas, con el criterio de calidad y desajuste ya acordado; un resultado negativo sigue siendo válido. El [control supervisado](control_supervisado_ponderado.md) pondera CE con la señal inmediata, sin Q/TD/bootstrap. Este cambio amplía la comparación de recompensas y no cambia la RQ ni aporta resultados nuevos.

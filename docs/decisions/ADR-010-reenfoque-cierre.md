@@ -4,6 +4,8 @@
 - Decisiones solicitadas por Elias tras el feedback de RL/RSYS y la iteración de métricas.
 - Suite implementada y verificada en validation; publicada para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 
+> Actualización de alcance: [ADR-014](ADR-014-dos-candidatas-recompensa.md) amplía F8 a dos candidatas de mitigación y selecciona una para los controles. Las métricas y la pregunta se conservan.
+
 ## Pregunta original y papel de los experimentos
 
 **¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad competitiva?**
@@ -184,9 +186,10 @@ la RQ original como centro del estudio. No se presenta como RL.
   suite acordada y actualiza config/data.yaml, reportes y definiciones del paper.
 - F5.5 (#118) implementa el baseline secuencial independiente y F5.6 (#126) lo entrena/valida. F6.5 (#119) audita el SQN
   sin mitigación y las adaptaciones de la recompensa de Xin.
-- F8 define una recompensa por ítem, justificada respecto a la desviación de mediana
-  de la lista. No se atribuye a esa señal una optimización exacta del objetivo de lista.
-  F9 controla escala antes del piloto; no se abre otro barrido factorial.
+- F8 define dos candidatas por ítem, justificadas respecto a la desviación de mediana
+  de la lista, y selecciona una según ADR-014. No se atribuye a esas señales una optimización exacta
+  del objetivo de lista. F9 fija escala y dos intensidades por candidata antes del piloto de cinco
+  configuraciones; los controles posteriores usan la seleccionada.
 - F12.1 (#122) implementa y mide el re-ranking por mediana. F12.2 (#123) obtiene una
   frontera inicial SASRec/SQN en validation antes de esperar todos los entrenamientos.
 - F10 compara gamma=0 y gamma=0.5, un control supervisado ponderado sin Q y SAC de Xin.

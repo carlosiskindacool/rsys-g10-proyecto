@@ -27,7 +27,8 @@ van al hilo lógico, enlazando reportes/corridas reproducibles y separando obser
 2. **#123: frontera de validation del re-ranking**, implementado en #122. Lee
    docs/reranking_mediana.md y sus reportes funcionales SASRec/SQN. Puedes avanzar este trabajo
    mientras corre GRU, vigilando memoria y cómputo del equipo.
-3. Después del piloto de recompensas de Diego, **#64** fija la configuración SQN-Bias. Luego
+3. Después del piloto de Diego (B más dos intensidades de cada una de dos candidatas), **#64** fija
+   una candidata, alpha y escala de SQN-Bias para los controles; ver ADR-014. Luego
    **#120** contrasta gamma y **#125** compara SAC/SQN cuando Elias entregue #124 y sus dependencias
    estén completas. No implementar otra arquitectura ni elegir parámetros usando test.
 4. **#68, #70 y #71** cubren estratificación final, réplicas y evaluación. Coordina las semillas
@@ -96,7 +97,7 @@ Los Q negativos persisten en los dry runs y la calidad no es monótona; revisa e
 
 ## Prepiloto B disponible — 2026-11-24
 
-Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_pilot.md), [guía](../docs/sac_b_pilot.md) y ADR-013. El control pequeño no reemplaza al SQN-B completo, que ya está entrenado. T384 queda como candidato exploratorio; la configuración más larga está en config/sac_b_candidate.yaml y todavía no se ha ejecutado. Sus muestras/arquitectura/presupuesto coinciden con la referencia SQN-B; gamma0.5 va explícito en el comando.
+Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_pilot.md), [guía](../docs/sac_b_pilot.md) y ADR-013. El control pequeño no reemplaza al SQN-B completo, que ya está entrenado. T384 queda como candidato exploratorio; la configuración más larga está en config/sac_b_candidate.yaml y fue ejecutada posteriormente (resultado abajo). Sus muestras/arquitectura/presupuesto coinciden con la referencia SQN-B; gamma0.5 va explícito en el comando.
 
 #125 sigue in_progress, con Carlos como owner y Elias colaborador de esta preparación. Mantener las dependencias de la comparación anti-sesgo/re-ranking/control; no cerrar la issue por este piloto. No asumir que la elección con B se transfiere automáticamente a otra recompensa.
 

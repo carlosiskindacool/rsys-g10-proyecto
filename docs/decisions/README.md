@@ -578,4 +578,16 @@ Prepiloto B autorizado por Elias, con Carlos como owner de #125 y Elias colabora
 
 Ambas variantes SAC mejoran las estimaciones de calidad frente al control acotado; T384 es el mejor punto observado. Los snapshots de MPS muestran pequeñas diferencias numéricas previas a la transición, pese a inicialización idéntica. Los intervalos por usuario no cubren esa variación ni las semillas. Se conserva SQN-B completo sin reentrenarlo y sus hashes no cambian. No es una demostración de mitigación ni de calidad competitiva frente a la referencia de mayor presupuesto.
 
-Se prepara config/sac_b_candidate.yaml para una corrida más larga con B: arquitectura, muestras y máximo presupuesto iguales al SQN-B existente. Fue validada su construcción y hashes de muestras; todavía no se entrena ese presupuesto completo. #125 permanece in_progress y conserva sus dependencias para la comparación anti-sesgo, re-ranking y control ponderado.
+Se prepara config/sac_b_candidate.yaml para una corrida más larga con B: arquitectura, muestras y máximo presupuesto iguales al SQN-B existente. Fue validada su construcción y hashes de muestras; en esa etapa aún no se había ejecutado el presupuesto completo (resultado posterior abajo). #125 permanece in_progress y conserva sus dependencias para la comparación anti-sesgo, re-ranking y control ponderado.
+
+Entrenamiento completo SAC-B T384 autorizado por Elias: misma arquitectura, B/gamma0.5, seed42, 10000 usuarios train y 5000 val, hasta20 épocas/paciencia6 como SQN-B. Se usa telemetría observacional después de las actualizaciones completadas; las pruebas verifican que no cambia los pesos respecto a SAC estándar. El modelo SQN-B existente se conserva para la comparación posterior en validation. No se cambia test ni la señal de reward durante la corrida.
+
+**Resultado del entrenamiento completo SAC-B T384**
+
+Se completó el entrenamiento autorizado y la [comparación generada](../../reports/sac_b_full_comparison.md) con SQN-B y SASRec en los mismos usuarios de validation. [Registro/reproducción](../sac_b_full_training.md). SAC-B tiene menor nDCG y mayor desajuste que SQN-B; los IC globales por usuarios excluyen cero para esas diferencias, pero no sustituyen réplicas. El efecto de desajuste es más claro en niche/mainstream; middle incluye cero. Cumple el criterio de calidad frente a SASRec, lo cual no demuestra mitigación.
+
+La ventaja del prepiloto no se trasladó a esta corrida de presupuesto completo. Q/pérdidas permanecen finitos; la calidad no es monótona y se conserva el mejor checkpoint. SQN-B original conserva hashes y la reevaluación de los tres checkpoints reproduce sus métricas de selección. Suite completa: 245 passed; plan sin errores. Hallazgo incorporado al hilo lógico y handoffs. No se cambia método/recompensa ni se promueve SAC a central con esta evidencia de una semilla y B; #125 continúa parcial por sus dependencias anti-sesgo, control y re-ranking.
+
+**Límite al extrapolar la calibración T384**
+
+Al interpretar SAC-B se registró en el [hilo lógico](../hilo_logico_investigacion.md) que el mismo T absoluto ocupaba tres épocas del piloto y aproximadamente 0,056 épocas del entrenamiento completo. Esto limita la validación del warm-up para el nuevo presupuesto; no demuestra que fuera insuficiente ni selecciona otro T. El CSV regional muestra mejor nDCG head y peor middle/tail, sin identificar la causa. Se conserva SQN como método central y la comparación con recompensa de mitigación de #125 permanece pendiente; esta nota no cambia el plan ni autoriza otra corrida.

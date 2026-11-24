@@ -93,3 +93,9 @@ Antes de la comparación, fija T/presupuesto/ventana de selección comunes: el c
 del dry run con el SASRec ya entrenado: muestra y presupuesto difieren. El checkpoint final guardado
 puede ser anterior al último paso; consulta `checkpoint_training_state`, además de `training_state`.
 Los Q negativos persisten en los dry runs y la calidad no es monótona; revisa escala con Diego.
+
+## Prepiloto B disponible — 2026-11-24
+
+Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_pilot.md), [guía](../docs/sac_b_pilot.md) y ADR-013. El control pequeño no reemplaza al SQN-B completo, que ya está entrenado. T384 queda como candidato exploratorio; la configuración más larga está en config/sac_b_candidate.yaml y todavía no se ha ejecutado. Sus muestras/arquitectura/presupuesto coinciden con la referencia SQN-B; gamma0.5 va explícito en el comando.
+
+#125 sigue in_progress, con Carlos como owner y Elias colaborador de esta preparación. Mantener las dependencias de la comparación anti-sesgo/re-ranking/control; no cerrar la issue por este piloto. No asumir que la elección con B se transfiere automáticamente a otra recompensa.

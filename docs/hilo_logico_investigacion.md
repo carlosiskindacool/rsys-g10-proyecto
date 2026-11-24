@@ -184,7 +184,7 @@ resultado sea nulo o contradiga la expectativa.
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | F10.8 implementada/verificada con dry runs; comparación F10.9 pendiente. | [Guía](sac_xin.md), [dry run](../reports/sac_dry_run.md), [warm-up mayor](../reports/sac_dry_run_warmup1000.md) | Gradientes, fases y recarga verificados; Q negativos y calidad no monótona exigen calibración. Los smokes no responden H5. |
+| E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto B de F10.9 ejecutado; comparación final pendiente. | [Guía](sac_xin.md), [dry run](../reports/sac_dry_run.md), [warm-up mayor](../reports/sac_dry_run_warmup1000.md) | Gradientes, fases y recarga verificados; Q negativos y calidad no monótona exigen calibración. Los smokes no responden H5. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -315,3 +315,13 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
   La recompensa anti-sesgo sigue siendo la intervención central y no está incorporada todavía.
 - Próximo paso: #49/#50, #56/#57 y piloto #54; congelar T, presupuesto y ventana antes de #125.
   #127 implementa el control supervisado tras definir la señal. GRU-CE y frontera pueden avanzar ya.
+
+### Hallazgo: SAC-B mejora frente a un control de igual presupuesto en el prepiloto — 2026-11-24
+
+- Evidencia: [reporte generado](../reports/sac_b_pilot.md), JSON, CSV de métricas/grupos/quintiles y configuración; ADR-013. Solo validation y una semilla.
+- Observación: ambos warm-ups de SAC mejoran los puntos de nDCG/Recall y magnitud del desajuste frente al control SQN acotado. T384 presenta el mejor punto de los dos. Las diferencias globales de calidad tienen IC bootstrap por usuario que excluye cero; T128 conserva incertidumbre en middle. No se interpreta esto como robustez entre entrenamientos.
+- Control: mismo estado inicial, datos, presupuesto total, conteos por copia y ventana de selección. Hay pequeña deriva numérica en snapshots MPS previos al cambio de fase; no se afirma identidad bit a bit de la trayectoria GPU. La recarga reproduce las listas guardadas.
+- Escala/signo: persisten pesos negativos al activar SAC. El porcentaje promedio de T384 abarca una ventana posterior y más corta; no implica por sí solo una mejora del crítico. Las curvas y gradientes se conservan para revisar este canal.
+- Interpretación: evidencia preliminar favorable al canal de ponderación en H5 con B, sin señal anti-sesgo. La calidad y el desajuste de los modelos pequeños siguen lejos de las referencias ya entrenadas; no responde H1 ni demuestra mitigación competitiva.
+- Referencia conservada: SQN-B completo ya estaba entrenado y se reevaluó solo como contexto en la misma cohorte; sus artefactos no cambian. Su presupuesto es distinto del control pequeño.
+- Próximo paso: configuración candidata de entrenamiento B más largo disponible, aún sin ejecutar; #49/#50 y escala siguen definiendo la intervención central. #125 permanece parcial y espera sus dependencias para la comparación final.

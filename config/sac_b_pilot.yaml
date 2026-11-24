@@ -1,0 +1,18 @@
+# Prepilot of F10.9 explicitly authorized with reward B before the anti-bias experiment.
+name: sac_b_calibration_v1
+reward: {discover: 1.0, relisten: 2.0}
+gamma: 0.5
+warmup_updates: [128, 384]
+train:
+  n_train_users: 1000
+  n_val_users: 1000
+  limit: 65536
+  batch_size: 512
+  max_epochs: 6
+  patience: 6
+  lr: 0.001
+  seed: 42
+  log_every: 64
+  selection_start_update: 385
+monitor: {enabled: true, every: 32, probe_every: 128}
+bootstrap: {n_boot: 1000, seed: 42, alpha: 0.05}

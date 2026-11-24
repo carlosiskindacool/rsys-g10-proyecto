@@ -45,3 +45,5 @@ originales. Guardar configuración, logs, checkpoint y listas/per_user cuando co
 Las implementaciones #118/#119/#122 están verificadas; sus smokes no equivalen a resultados finales.
 GRU-CE es un baseline recurrente adaptado, no réplica fiel GRU4Rec. Los modelos actuales tienen una
 semilla principal: bootstrap por usuario no reemplaza las réplicas de entrenamiento.
+
+Prepiloto B de SAC ejecutado por Elias, sin repetir SQN-B completo: [reporte](../reports/sac_b_pilot.md) y [configuración candidata más larga](../docs/sac_b_pilot.md). La comparación final #125 sigue parcial.

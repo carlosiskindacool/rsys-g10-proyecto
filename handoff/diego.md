@@ -74,3 +74,7 @@ interfaz de recompensa de SQN. Coordina rango/signo de r_alpha y escala con Elia
 comparación: pesos Q negativos invierten la contribución supervisada y no se transforman en silencio.
 Los dry runs los registran incluso con B positiva; no equivalen a seleccionar el tratamiento final.
 #127 sigue pendiente de implementar tras #49/#50, y #121 espera esa entrega y la selección #64.
+
+## Diagnóstico B para revisar escala — 2026-11-24
+
+El [prepiloto SAC-B](../reports/sac_b_pilot.md) deja CSV de diagnostics/probes para #56/#57. Conserva B y Q crudo; no modifica tu fórmula ni su interfaz. T384 difiere de T128 en la ventana donde se aplican pesos: menor fracción negativa promedio no prueba otra dinámica del crítico. Revisar losses/gradientes además de Q al introducir r_alpha.

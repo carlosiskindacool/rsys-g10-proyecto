@@ -80,3 +80,16 @@ Los snapshots permiten reutilizar scores/candidatos sin repetir inferencia por c
 - Actualizar issue/Project/YAML y docs/hilo_logico_investigacion.md con evidencia, incluidos efectos nulos.
 
 Para el paper y póster colaboras con Elias y Diego; revisar resultados y límites, no solo entregar números.
+
+## Actualización SAC — 2026-11-24
+
+#124 entrega SAC separado de SQN, probado en CPU/MPS y con dry runs. Revisa
+[docs/sac_xin.md](../docs/sac_xin.md), ADR-012 y sus reportes antes de #125. Usa la extensión
+`f10/sac-xin` o su integración; no reimplementar las cabezas ni la pérdida. #125 conserva sus
+dependencias #64/#123. Puedes verificar el entorno con B mientras avanzan recompensas y frontera.
+
+Antes de la comparación, fija T/presupuesto/ventana de selección comunes: el control SQN admite
+`selection_start_update=N+1` sin cambiar su comportamiento por defecto. No comparar el resultado
+del dry run con el SASRec ya entrenado: muestra y presupuesto difieren. El checkpoint final guardado
+puede ser anterior al último paso; consulta `checkpoint_training_state`, además de `training_state`.
+Los Q negativos persisten en los dry runs y la calidad no es monótona; revisa escala con Diego.

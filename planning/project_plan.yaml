@@ -1786,7 +1786,7 @@ phases:
       - id: F10.8
         issue: 124
         name: Implementar SAC de Xin como extensión de SQN
-        status: in_progress
+        status: done
         track: Reinforcement Learning
         team_track: B
         owner: eayaach
@@ -1818,8 +1818,16 @@ phases:
         evidence:
           - docs/research/sac_xin_investigacion.md
           - docs/research/sac_xin_fuentes.json
-        remaining: Investigación de paper y código oficial publicada en PR 130. Implementación, pruebas de gradientes/transición,
-          configuración y smoke real de SAC pendientes; no hay entrenamiento SAC completo.
+          - src/models/sac/
+          - config/sac.yaml
+          - tests/test_sac.py
+          - docs/sac_xin.md
+          - docs/decisions/ADR-012-sac-xin.md
+          - reports/sac_dry_run.md
+          - reports/sac_dry_run_warmup1000.md
+          - '235 tests passed; CPU/MPS, detached actor weights, TD critic, selection and reload verified'
+        remaining: Implementación y dry runs verificados; revisión e integración por PR pendientes. Comparación completa F10.9 pendiente,
+          con T/budget/ventana y signo/escala por fijar antes del piloto. No hay evidencia final de mitigación SAC.
 
       - id: F10.9
         issue: 125

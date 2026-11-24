@@ -282,4 +282,12 @@ cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo 
   Recommendation Dataset.* CIKM '22.
 
 Investigación previa a SAC (#124): [formulación, fuentes oficiales y plan de integración](docs/research/sac_xin_investigacion.md).
-El código SAC y su comparación experimental siguen pendientes.
+SAC ya está implementado y verificado; su comparación experimental sigue pendiente.
+[Guía de entrenamiento/recarga](docs/sac_xin.md), [ADR-012](docs/decisions/ADR-012-sac-xin.md),
+[dry run corto](reports/sac_dry_run.md) y [warm-up mayor](reports/sac_dry_run_warmup1000.md).
+
+```bash
+.venv/bin/python -m src.models.sac.train --dry-run --device auto
+```
+
+Usa un directorio nuevo por corrida. SQN se conserva independiente; SAC no sobrescribe sus resultados.

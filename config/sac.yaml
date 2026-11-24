@@ -1,0 +1,13 @@
+# Functional starting point, not a selected SAC experimental configuration.
+# Same SASRec/Double Q architecture and B reward as SQN (config/data.yaml).
+name: SAC
+source: https://arxiv.org/abs/2006.05779
+sac:
+  warmup_updates: 1000
+  negative_q: allow  # raw detached Q; error rejects negative weights, never clips them
+  td_weight: 1.0    # local SQN convention: full MSE, shared by both methods
+monitor:
+  enabled: true
+  every: 25
+  probe_every: 50
+train: {}  # inherits SQN budget, batch, learning rate and fixed train/validation samples

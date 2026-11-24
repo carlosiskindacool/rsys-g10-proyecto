@@ -99,3 +99,7 @@ Los Q negativos persisten en los dry runs y la calidad no es monótona; revisa e
 Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_pilot.md), [guía](../docs/sac_b_pilot.md) y ADR-013. El control pequeño no reemplaza al SQN-B completo, que ya está entrenado. T384 queda como candidato exploratorio; la configuración más larga está en config/sac_b_candidate.yaml y todavía no se ha ejecutado. Sus muestras/arquitectura/presupuesto coinciden con la referencia SQN-B; gamma0.5 va explícito en el comando.
 
 #125 sigue in_progress, con Carlos como owner y Elias colaborador de esta preparación. Mantener las dependencias de la comparación anti-sesgo/re-ranking/control; no cerrar la issue por este piloto. No asumir que la elección con B se transfiere automáticamente a otra recompensa.
+
+## SAC-B completo en curso — 2026-11-24
+
+Elias inició la corrida completa B/T384 autorizada; no duplicarla. [Registro y comparación](../docs/sac_b_full_training.md). Se compara contra SQN-B ya entrenado al terminar y se mantiene #125 parcial para los pendientes anti-sesgo. Puedes seguir con #126/#123 mientras esta corrida avanza.

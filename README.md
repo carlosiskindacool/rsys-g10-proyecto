@@ -293,3 +293,5 @@ SAC ya está implementado y verificado; su comparación experimental sigue pendi
 Usa un directorio nuevo por corrida. SQN se conserva independiente; SAC no sobrescribe sus resultados.
 
 Prepiloto SAC con B ejecutado: [reporte](reports/sac_b_pilot.md), [guía y siguiente corrida](docs/sac_b_pilot.md), [ADR-013](docs/decisions/ADR-013-sac-b-pilot.md). SQN-B ya entrenado se conserva como referencia. El piloto no completa #125 ni incorpora mitigación.
+
+Corrida completa SAC-B T384: [monitoreo y comparación posterior](docs/sac_b_full_training.md). La telemetría distingue métricas provisionales redondeadas de la historia exacta final.

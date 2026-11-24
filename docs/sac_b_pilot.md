@@ -32,7 +32,7 @@ La elección es exploratoria y de una sola semilla; no congela T para otra recom
 
 Se deja `config/sac_b_candidate.yaml` para que el siguiente entrenamiento sea concreto y revisable:
 misma arquitectura, B, gamma0.5, 10.000 usuarios de train, 5.000 de validation y máximo20 épocas como
-la referencia SQN-B. Esta corrida de presupuesto completo **todavía no se ejecutó**.
+la referencia SQN-B. Elias autorizó esta corrida de presupuesto completo; su ejecución y monitoreo se registran en #125. La comparación con SQN-B se realizará al terminar, sin usar test.
 
 ```bash
 .venv/bin/python -m src.models.sac.train --config config/sac_b_candidate.yaml --gamma 0.5 --device mps --run-dir data/processed/runs/temporal/val/SAC_B_T384_seed42

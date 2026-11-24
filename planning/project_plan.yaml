@@ -1880,7 +1880,12 @@ phases:
           - config/sac_b_candidate.yaml
           - 'B-only prepilot complete: two SAC warm-ups and matched SQN control; 237 tests passed'
         remaining: Comparación anti-sesgo completa pendiente de dependencias, control ponderado y re-ranking.
-          La configuración B de presupuesto completo está preparada, todavía no ejecutada. No cerrar F10.9 con el prepiloto.
+          Entrenamiento completo SAC-B T384 autorizado por Elias; se registra y compara con SQN-B existente. No cerrar F10.9 con el prepiloto.
+
+        full_b_configuration: config/sac_b_candidate.yaml
+        full_b_run: data/processed/runs/temporal/val/SAC_B_T384_seed42
+        full_b_scope: Elias autoriza entrenar B con T384, monitorear y comparar al finalizar contra SQN-B;
+          no sustituye la comparación anti-sesgo pendiente.
 
       - id: F10.10
         issue: 127

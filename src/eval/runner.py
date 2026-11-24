@@ -24,7 +24,7 @@ def _rows(csr, u):
     return csr.indices[csr.indptr[u]:csr.indptr[u + 1]]
 
 
-def evaluate(model, data, k=10, batch=1000, exclude_seen=True, verbose=False):
+def _evaluate_legacy(model, data, k=10, batch=1000, exclude_seen=True, verbose=False):
     users = np.asarray(data.eval_user_idx)
     items = data.items.sort_values("item_idx")
     pop = items.popularity.to_numpy(dtype=np.float64)
@@ -55,7 +55,7 @@ def evaluate(model, data, k=10, batch=1000, exclude_seen=True, verbose=False):
     return df, recs_all
 
 
-def aggregate(per_user, k=10):
+def _aggregate_legacy(per_user, k=10):
     """Fila resumen de un modelo."""
     d = per_user.delta_median.to_numpy()
     ok = ~np.isnan(d)
@@ -79,7 +79,7 @@ def _aplt_col(per_user, k):
     return {f"APLT@{k}": float(per_user.aplt.mean())} if "aplt" in per_user.columns else {}
 
 
-def aggregate_by_group(per_user, k=10):
+def _aggregate_by_group_legacy(per_user, k=10):
     rows = {}
     for g in ("niche", "middle", "mainstream"):
         sub = per_user[per_user.user_group == g]
@@ -89,3 +89,49 @@ def aggregate_by_group(per_user, k=10):
                    "Median %ΔMedian": float(np.median(d[ok])), f"ARP@{k}": sub.arp.mean(),
                    **_aplt_col(sub, k), "usuarios": int(len(sub))}
     return pd.DataFrame(rows).T
+
+
+def evaluation_suite(data, suite=None):
+    """H1 remains reproducible; temporal work defaults to the configured final suite."""
+    if suite is None:
+        suite = getattr(data, "cfg", {}).get("evaluation", {}).get("suite", "final") if hasattr(data, "cut") else "legacy"
+    if suite not in ("final", "legacy"):
+        raise ValueError("suite must be final or legacy")
+    return suite
+
+
+def evaluate(model, data, k=10, batch=1000, exclude_seen=True, verbose=False, suite=None):
+    if evaluation_suite(data, suite) == "legacy":
+        return _evaluate_legacy(model, data, k, batch, exclude_seen, verbose)
+    from .final import FinalScorer
+    if batch < 1:
+        raise ValueError("batch must be positive")
+    users = np.asarray(data.eval_user_idx)
+    recs = np.empty((len(users), k), dtype=np.int64)
+    for start in range(0, len(users), batch):
+        part = users[start:start + batch]
+        got = np.asarray(model.recommend_batch(part, k, exclude_seen))
+        if got.shape != (len(part), k) or not np.issubdtype(got.dtype, np.integer):
+            raise ValueError("model must return exactly k integer item indices per user")
+        recs[start:start + len(part)] = got
+        if verbose:
+            print(f"  {model.name}: {start + len(part):,}/{len(users):,}", flush=True)
+    return FinalScorer(data).score(recs, users, k, exclude_seen), recs
+
+
+def aggregate(per_user, k=10, suite=None):
+    if suite not in (None, "final", "legacy"):
+        raise ValueError("suite must be final or legacy")
+    if suite == "final" or (suite is None and "abs_delta_median" in per_user):
+        from .final import aggregate_final
+        return aggregate_final(per_user, k)
+    return _aggregate_legacy(per_user, k)
+
+
+def aggregate_by_group(per_user, k=10, suite=None):
+    if suite not in (None, "final", "legacy"):
+        raise ValueError("suite must be final or legacy")
+    if suite == "final" or (suite is None and "abs_delta_median" in per_user):
+        from .final import GROUPS, aggregate_final
+        return pd.DataFrame({g: aggregate_final(per_user[per_user.user_group == g], k) for g in GROUPS}).T
+    return _aggregate_by_group_legacy(per_user, k)

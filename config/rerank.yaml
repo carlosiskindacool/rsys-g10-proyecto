@@ -1,0 +1,14 @@
+# ADR-010 / F12.1: functional pilot fixed before examining its quality.
+k: 10
+n_candidates: 100
+normalization: pool_softmax
+candidate_order: score_desc_item_idx_asc
+selection_order: q_desc_raw_desc_item_idx_asc
+population_order: popularity_asc_item_idx_asc
+smoke_users: 64
+batch_size: 16
+device: cpu
+smoke_lambdas: [0.0, 0.1]
+benchmark_users: 64
+benchmark_sizes: [20, 50, 100]
+benchmark_lambda: 0.1

@@ -164,9 +164,14 @@ def train_loop(rec, data, tcfg, step_loss=None, run_dir=None, verbose=True, load
         if (epoch + 1) % tcfg["eval_every"]:
             continue
         _, _, m = validate(rec, data, val_u)
-        hist["epochs"].append({"epoch": epoch, "ndcg": float(m[f"nDCG@{K}"]), "recall": float(m[f"Recall@{K}"]),
-                               "arp": float(m[f"ARP@{K}"]), "median_delta": float(m["Median %ΔMedian"]),
-                               "seconds": time.time() - t0})
+        epoch_metrics = {"epoch": epoch, "ndcg": float(m[f"nDCG@{K}"]), "recall": float(m[f"Recall@{K}"]),
+                         "median_delta": float(m["Median %ΔMedian"]), "seconds": time.time() - t0}
+        if "Median abs %ΔMedian" in m:
+            epoch_metrics.update(median_abs_delta=float(m["Median abs %ΔMedian"]),
+                                 delta_p25=float(m["p25 %ΔMedian"]), delta_p75=float(m["p75 %ΔMedian"]))
+        if f"ARP@{K}" in m:  # historical suite only
+            epoch_metrics["arp"] = float(m[f"ARP@{K}"])
+        hist["epochs"].append(epoch_metrics)
         if verbose:
             print(f"    época {epoch}: val nDCG@{K} {m[f'nDCG@{K}']:.4f}  Recall@{K} {m[f'Recall@{K}']:.4f}", flush=True)
         if m[f"nDCG@{K}"] > best:

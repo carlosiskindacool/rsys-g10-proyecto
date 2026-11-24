@@ -927,7 +927,7 @@ phases:
       - id: F5.5
         issue: 118
         name: Implementar GRU4Rec o un baseline secuencial independiente justificado
-        status: ready
+        status: done
         track: Deep Learning
         team_track: B
         owner: eayaach
@@ -950,10 +950,18 @@ phases:
           - Verificación breve de entrenamiento e inferencia con configuración reproducible y comando probado
           - Entrega lista para que F5.6 entrene sin modificar la arquitectura; comparación final usa F4.6/F16
         target_date: '2026-11-26'
+        evidence:
+          - src/models/gru_ce/
+          - config/gru_ce.yaml
+          - tests/test_gru_ce.py
+          - docs/gru_ce_baseline.md
+          - 'CPU smoke: 30 train users, 40 val users, 256 examples, one epoch; MPS forward/backward checked'
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
       - id: F5.6
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
-        status: backlog
+        status: ready
         track: Experiments
         team_track: A
         owner: carlosiskindacool
@@ -1099,7 +1107,7 @@ phases:
       - id: F6.5
         issue: 119
         name: Auditar y documentar el baseline SQN sin término anti-sesgo
-        status: ready
+        status: done
         track: Reinforcement Learning
         team_track: B
         owner: eayaach
@@ -1120,6 +1128,42 @@ phases:
           - Protocolo común con SQN-Bias y decisión justificada sobre reutilizar o repetir la referencia
           - Configuraciones y fuentes de cada cifra vinculadas
         target_date: '2026-11-24'
+        evidence:
+          - reports/sqn_reference_audit.md
+          - src/report/sqn_reference_audit.py
+          - tests/test_sqn_reference.py
+          - 'Prueba breve C histórica; corrida completa descartada por Elias en F6.6 #129'
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
+      - id: F6.6
+        name: Entrenar la referencia SQN de razón cinco con escala explícita
+        status: done
+        track: Experiments
+        team_track: A
+        owner: carlosiskindacool
+        priority: high
+        effort: 3
+        blocked_by:
+          - F6.5
+        milestone: H4
+        branch: f6/ratio-five-reference
+        target_date: '2026-11-26'
+        deliverable: Checkpoint y listas de SQN_ratio5_C; comparación descriptiva con B
+        description: 'Ejecutar config/sqn_reference.yaml con src.models.sqn.reference. La razón reescucha/descubrimiento
+          es cinco como en el paper; escala (0.2,1) elegida por el proyecto. Preservar B=(1,2), gamma, backbone, datos,
+          presupuesto comparable y peso L_Q=1. Si se adopta C como base de SQN-Bias, comparar Bias-C con control C;
+          B vs C no aísla el efecto anti-sesgo. Cierre de alcance 2026-11-24: Elias descarta esta corrida; no ejecutada.
+          Se conserva B como adaptación elegida por decisiones de investigación y validation.'
+        dod:
+          - Medir una época por hardware y registrar configuración, versión, seed, escala, gamma y presupuesto
+          - Entrenar/seleccionar solo en validation; preservar referencia B y usar directorio separado
+          - Guardar checkpoint, logs, listas y métricas de cohorte completa consumibles por suite final
+          - Reportar estabilidad y calidad junto al desajuste; efectos negativos se documentan, sin atribuir valores
+            absolutos de reward al paper
+        issue: 129
+        disposition: not_planned
+        evidence:
+          - 'Decisión explícita de Elias: no entrenar C; baseline central B fija'
 
     target_date: '2026-11-26'
 
@@ -1535,7 +1579,7 @@ phases:
   - id: F10
     issue: 58
     name: Controles y variante SAC de Xin
-    status: ready
+    status: in_progress
     milestone: H4
     track: Reinforcement Learning
     team_track: B
@@ -1742,7 +1786,7 @@ phases:
       - id: F10.8
         issue: 124
         name: Implementar SAC de Xin como extensión de SQN
-        status: backlog
+        status: in_progress
         track: Reinforcement Learning
         team_track: B
         owner: eayaach
@@ -1770,6 +1814,12 @@ phases:
             referencia
           - Validación breve con recompensa de referencia positiva y logs de pérdidas/pesos; protocolo temporal y
             capa de datos sin cambios
+
+        evidence:
+          - docs/research/sac_xin_investigacion.md
+          - docs/research/sac_xin_fuentes.json
+        remaining: Investigación de paper y código oficial publicada en PR 130. Implementación, pruebas de gradientes/transición,
+          configuración y smoke real de SAC pendientes; no hay entrenamiento SAC completo.
 
       - id: F10.9
         issue: 125
@@ -1869,7 +1919,7 @@ phases:
   - id: F12
     issue: 65
     name: Re-ranking por desviación de mediana respecto al historial
-    status: ready
+    status: in_progress
     milestone: H4
     track: Evaluation
     team_track: A
@@ -1901,7 +1951,7 @@ phases:
       - id: F12.1
         issue: 122
         name: Implementar el re-ranking por mediana y verificar su optimalidad en candidatos
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: eayaach
@@ -1930,12 +1980,23 @@ phases:
             declarado; registrar efecto del truncamiento
           - Mismo pool con/sin reranking para cada modelo; protocolo de candidatos común y diferencias entre pools
             de modelos declaradas
-          - Funciona sobre SASRec, SQN, control ponderado y SAC estable; guarda scores/listas y el desajuste individual
+          - Adaptador probado con SASRec/SQN y contrato supervisado genérico; control ponderado/SAC se integran por
+            esa interfaz cuando existan; guarda scores/listas y desajuste individual
         target_date: '2026-11-25'
+        evidence:
+          - src/rerank/
+          - config/rerank.yaml
+          - tests/test_median_rerank.py
+          - reports/rerank_optimizer_smoke_sasrec.md
+          - reports/rerank_optimizer_smoke_sqn.md
+          - docs/reranking_mediana.md
+          - 120 brute-force cases; 64 validation users per model; source/replay identity checked
+        remaining: Implementación verificada y publicada en PR 130; pendiente revisión e integración.
+          Los entrenamientos completos y la frontera siguen en las tareas de Carlos.
       - id: F12.2
         issue: 123
         name: Medir la frontera calidad-desajuste del re-ranking por mediana
-        status: backlog
+        status: ready
         track: Evaluation
         team_track: A
         owner: carlosiskindacool

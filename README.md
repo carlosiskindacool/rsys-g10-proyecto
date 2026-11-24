@@ -163,6 +163,12 @@ La suite final es la opción temporal configurada; los generadores históricos u
 Definiciones, API y artefactos: [guía de evaluación final](docs/evaluacion_final.md).
 Argumento y hallazgos: [hilo lógico](docs/hilo_logico_investigacion.md).
 
+## Implementaciones listas para handoff
+
+La guía [handoffs por persona](handoff/README.md) reúne el baseline GRU-CE adaptado,
+la auditoría SQN y el re-ranking de mediana, sus comandos y límites.
+Las verificaciones breves no sustituyen las corridas completas de sus issues.
+
 ## Modelos y métricas
 
 ```python
@@ -274,3 +280,6 @@ cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo 
 - Kang & McAuley (2018). *Self-Attentive Sequential Recommendation.* ICDM '18 (SASRec, el encoder elegido).
 - Moscati et al. (2022). *Music4All-Onion — A Large-Scale Multi-faceted Content-Centric Music
   Recommendation Dataset.* CIKM '22.
+
+Investigación previa a SAC (#124): [formulación, fuentes oficiales y plan de integración](docs/research/sac_xin_investigacion.md).
+El código SAC y su comparación experimental siguen pendientes.

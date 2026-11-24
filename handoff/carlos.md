@@ -1,0 +1,82 @@
+# Handoff para Carlos
+
+Fecha: 2026-11-24. Leer primero [contexto compartido](README.md).
+
+## Primero: pide contexto a tu agente
+
+Antes de ejecutar o editar, copia esta petición a tu agente:
+
+> Lee AGENTS.md, planning/README.md, planning/project_plan.yaml, docs/hilo_logico_investigacion.md,
+> docs/decisions/README.md, ADR-010 y ADR-011, docs/data_layer.md, docs/evaluacion_final.md y mi archivo
+> de handoff. Consulta también mis issues asignadas en GitHub: lee alcance, Definition of Done,
+> estado y Relationships. Dame primero un resumen del estado ACTUAL del trabajo y del hilo lógico
+> de la investigación: pregunta principal, comparación central, implementaciones disponibles,
+> experimentos realmente ejecutados, pendientes y bloqueos. Distingue smoke, piloto, resultado
+> completo y réplicas. Identifica diferencias entre lo que dicen GitHub, el YAML y los archivos.
+> Propón qué tarea puedo comenzar ahora y sus comandos; no inventes resultados ni repitas trabajo
+> ya implementado. Mantén la pregunta original y las decisiones acordadas.
+
+No tomar el handoff como sustituto de las issues: releerlas antes de empezar y comprobar sus
+dependencias. Registrar estados en YAML y Project con planning/plan.py. Los hallazgos importantes
+van al hilo lógico, enlazando reportes/corridas reproducibles y separando observación e interpretación.
+
+## Tu responsabilidad y orden de inicio
+
+1. **#126: entrenar y evaluar GRU-CE**, implementado en #118. Lee docs/gru_ce_baseline.md y
+   config/gru_ce.yaml. Haz una prueba breve en tu equipo, mide una época y acuerda presupuesto.
+2. **#123: frontera de validation del re-ranking**, implementado en #122. Lee
+   docs/reranking_mediana.md y sus reportes funcionales SASRec/SQN. Puedes avanzar este trabajo
+   mientras corre GRU, vigilando memoria y cómputo del equipo.
+3. Después del piloto de recompensas de Diego, **#64** fija la configuración SQN-Bias. Luego
+   **#120** contrasta gamma y **#125** compara SAC/SQN cuando Elias entregue #124 y sus dependencias
+   estén completas. No implementar otra arquitectura ni elegir parámetros usando test.
+4. **#68, #70 y #71** cubren estratificación final, réplicas y evaluación. Coordina las semillas
+   entre los tres equipos; tu responsabilidad principal no significa entrenarlas todas tú.
+
+**#129 fue descartada: no entrenar C.** B permanece como referencia de relevancia. #117 ya está
+implementada: revisa su guía y reutilízala, sin volver a diseñar las métricas.
+
+## Comandos disponibles
+
+Desde la raíz del repo, entrenamiento breve para verificar entorno:
+
+```bash
+.venv/bin/python -m src.models.gru_ce.train --device cpu --n-users 30 --n-val-users 40 --limit 256 --batch-size 32 --max-epochs 1 --run-dir /tmp/gru_smoke_carlos
+```
+
+Para la corrida completa, con presupuesto/configuración revisados:
+
+```bash
+.venv/bin/python -m src.models.gru_ce.train
+.venv/bin/python -m src.models.gru_ce.train --evaluate-run data/processed/runs/temporal/val/GRU_CE --cut val
+.venv/bin/python -m src.report.final_metrics --cut val
+```
+
+El entrenamiento guarda la muestra de validation; el segundo comando produce las listas de la
+cohorte completa en GRU_CE_eval. No sobrescribir directorios entre seeds. Las opciones de dispositivo,
+seed y ruta están en --help; registrar los cambios respecto a la configuración inicial.
+
+Prueba funcional del re-ranking y reutilización de candidatos:
+
+```bash
+.venv/bin/python -m src.rerank.run --model SASRec
+.venv/bin/python -m src.rerank.run --model SQN
+.venv/bin/python -m src.rerank.run --candidates data/processed/runs/rerank_smoke/val/SASRec
+```
+
+Esos comandos usan 64 usuarios y lambdas 0/0.1: verifican el componente, no completan #123.
+Para la frontera, guarda una configuración con el pequeño rango de lambda acordado, N/cohorte
+fijos y outputs separados. --limit 0 solicita cohorte completa; comenzar por medir costo.
+Los snapshots permiten reutilizar scores/candidatos sin repetir inferencia por cada lambda.
+
+## Qué resultados entregar
+
+- Configuración y versión de código/datos, seed, hardware, tiempo y presupuesto.
+- Checkpoint/logs y listas Top-K con métricas por usuario; resultados reproducibles desde código.
+- En #123: nDCG frente a mediana del desajuste absoluto, signo y cortes por grupos; base y lambda0
+  identificados. La regla de calidad es caída relativa de nDCG <=5% frente a SASRec global y en
+  los tres grupos, seleccionando solo con validation. Si ningún punto cumple, informarlo.
+- Diferenciar medias/medianas, bootstrap por usuario y semillas; no atribuir causalidad a grupos.
+- Actualizar issue/Project/YAML y docs/hilo_logico_investigacion.md con evidencia, incluidos efectos nulos.
+
+Para el paper y póster colaboras con Elias y Diego; revisar resultados y límites, no solo entregar números.

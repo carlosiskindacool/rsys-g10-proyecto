@@ -1,0 +1,68 @@
+# Handoff para Diego
+
+Fecha: 2026-11-24. Leer primero [contexto compartido](README.md).
+
+## Primero: pide contexto a tu agente
+
+Antes de ejecutar o editar, copia esta petición a tu agente:
+
+> Lee AGENTS.md, planning/README.md, planning/project_plan.yaml, docs/hilo_logico_investigacion.md,
+> docs/decisions/README.md, ADR-010 y ADR-011, docs/data_layer.md, docs/evaluacion_final.md y mi archivo
+> de handoff. Consulta también mis issues asignadas en GitHub: lee alcance, Definition of Done,
+> estado y Relationships. Dame primero un resumen del estado ACTUAL del trabajo y del hilo lógico
+> de la investigación: pregunta principal, comparación central, implementaciones disponibles,
+> experimentos realmente ejecutados, pendientes y bloqueos. Distingue smoke, piloto, resultado
+> completo y réplicas. Identifica diferencias entre lo que dicen GitHub, el YAML y los archivos.
+> Propón qué tarea puedo comenzar ahora y sus comandos; no inventes resultados ni repitas trabajo
+> ya implementado. Mantén la pregunta original y las decisiones acordadas.
+
+No tomar el handoff como sustituto de las issues: releerlas antes de empezar y comprobar sus
+dependencias. Registrar estados en YAML y Project con planning/plan.py. Los hallazgos importantes
+van al hilo lógico, enlazando reportes/corridas reproducibles y separando observación e interpretación.
+
+## Tu prioridad: introducir la señal de mitigación
+
+1. **#49: interfaz de recompensa**, reutilizando RewardLoader/TransitionLoader existentes.
+   Mantener B=(1,2) como base; permitir un término de popularidad configurable sin cambiar el encoder.
+2. **#50: definir e implementar una única penalización justificada** respecto al historial individual
+   de train. Escribir fórmula, sentido, escala y ejemplos. La función concreta sigue pendiente:
+   el esquema conceptual es r_alpha(u,i)=r_B(u,i)-alpha*c(u,i), no una fórmula de c ya aprobada.
+3. **#56 y #57: comprobar/fijar escala**, rango de pesos y magnitudes de pérdidas/gradientes.
+4. **#54: piloto acotado en validation**, incluyendo alpha=0 y pocos pesos. Misma muestra, datos,
+   backbone, presupuesto y regla de checkpoint. No ejecutar un barrido factorial de familias.
+
+La penalización por ítem debe tener una hipótesis explícita sobre la mediana de la lista; no hay
+garantía de optimizarla exactamente. Tratar ambos sentidos del desajuste o justificar cualquier
+asimetría. No dar por bueno recomendar siempre menos popular que el historial.
+
+**C (#129) está fuera del alcance.** No repetir A-E: eran señales de relevancia/estabilidad, no
+mitigación. Nuestro experimento mantiene B fija y varía la fuerza del término de popularidad.
+
+## Contrato que debe quedar claro antes del piloto
+
+- Qué es c(u,i), de qué datos de train depende y cómo trata medianas cero/unseen.
+- Alpha=0 reproduce exactamente la recompensa B; añadir pruebas de este caso y de signos/extremos.
+- Rango/normalización de c y de reward, valores finitos y configuración persistida.
+- No confundir alpha de reward, peso de L_Q, gamma y lambda del re-ranking; evitar modificarlos
+  simultáneamente para interpretar el efecto. Si cambian signo/escala de reward, coordinarlo con
+  Elias para los pesos Q de SAC y el control supervisado, sin transformaciones silenciosas.
+- Artefactos y presupuesto compatibles con Carlos; no usar test para elegir fórmula ni pesos.
+
+El criterio de selección está implementado en la suite final: reducir magnitud individual del
+desajuste con caída relativa de nDCG <=5% frente a SASRec global y en cada grupo. Conservar signo,
+distribución, calidad regional, tamaños y elegibilidad. Reportar cuando ningún candidato cumple.
+
+## Trabajo que puedes intercalar
+
+- **#45:** resumir estabilidad/ruido con logs existentes, sin convertirlo en bloqueo del diseño de reward.
+- **#121:** entrenar el control supervisado ponderado cuando Elias entregue #127 y #64 fije la
+  configuración. No rehacer esa arquitectura ni confundir CE ponderada con SQN gamma0.
+- **#69:** síntesis de ablaciones cuando existan resultados comparables.
+- **#74:** preparar póster con problema/método y espacios para resultados; colaboramos los tres.
+
+## Qué debes compartir
+
+Entregar a Carlos y Elias la ecuación y configuración, pruebas, comando reproducible del piloto,
+versiones/datos, seeds, presupuesto y artefactos. Registrar resultados por modelo/grupo/historial,
+incluidos nulos y adversos. Actualizar issue/Project/YAML y el hilo lógico con enlaces a reportes
+generados. El resumen de tu agente debe indicar claramente qué falta antes de lanzar cada corrida.

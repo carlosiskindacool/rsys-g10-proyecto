@@ -1,0 +1,16 @@
+# Independent recurrent baseline; adapted protocol, NOT a literal GRU4Rec replication.
+name: GRU_CE
+source: https://arxiv.org/abs/1511.06939
+model:
+  window: 50
+  d: 64
+  layers: 1
+  dropout: 0.2
+train:
+  lr: 0.001
+  batch_size: 512
+  max_epochs: 10
+  patience: 3
+  n_train_users: 10000
+  n_val_users: 5000
+  seed: 42

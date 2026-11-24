@@ -1,7 +1,7 @@
 # Hilo lógico de la investigación
 
 Documento vivo para contrastar el argumento del proyecto con la evidencia que vayamos obteniendo.
-Última actualización: 2026-11-23. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Última actualización: 2026-11-24. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Trabajo relacionado: [F4.5 #116](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/116),
 [F16 #71](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/71) y
 [F17 #72](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72).
@@ -178,13 +178,13 @@ resultado sea nulo o contradiga la expectativa.
 | ID | Pregunta/resultado | Estado de evidencia | Fuente | Implicación actual |
 |---|---|---|---|---|
 | E0 | SQN de referencia frente a SASRec en la entrega anterior. | Preliminar; suite anterior y una semilla por modelo principal. | [sqn_eval.md](../reports/sqn_eval.md) | La mejora leve de calidad no vino acompañada de menor desplazamiento positivo; motiva evaluar mitigación explícita. |
-| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. Baseline adicional pendiente F5.5/F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
-| E2 | Auditoría del SQN de referencia y estabilidad. | Pendiente F6.5/F7.2/F7.4. | Por completar. | Delimitar adaptaciones al paper y validez de la comparación. |
-| E3 | Frontera del re-ranking por mediana. | Pendiente F12. | Por completar. | Cuantificar cuánto logra la selección directa y su costo. |
+| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
+| E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
+| E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | Pendiente F10.8/F10.9. | Por completar. | Contrastar H5 o documentar descarte. |
+| E7 | SAC de Xin frente a SQN. | Investigación de F10.8 disponible; código/smoke y comparación F10.9 pendientes. | [Fuentes y plan de integración](research/sac_xin_investigacion.md) | Se verifica la formulación en código oficial; todavía no hay evidencia experimental para H5. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -262,6 +262,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-23 | Registro inicial del hilo, hipótesis, rutas de conclusión y pendientes. | Acuerdo con Elias tras feedback RL/RSYS; pregunta original y suite/re-ranking acordados en ADR-010. |
 | 2026-11-23 | Se separa implementación de entrenamiento y se aclara el cierre de F4.6 con modelos disponibles. | Elias implementa; Carlos/Diego ejecutan. F5.6 #126 y F10.10 #127 descomponen trabajo existente; alcance científico preservado. |
 | 2026-11-23 | F4.6 implementada y verificada: suite final, cohortes fijas y reportes desde listas existentes. | Reporte de validation enlazado en E1; no se ajustaron decisiones con test. |
+| 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -276,3 +277,22 @@ Plantilla breve para agregar un hallazgo:
   en estas corridas. Se mantiene la motivación de definir y probar explícitamente la recompensa.
 - Cambio al hilo: E1 pasa de pendiente a evidencia disponible para los modelos actuales.
 - Próximo paso: auditoría #119, recompensa #50, variantes/controles y réplicas #70, según dependencias.
+
+### Hallazgo: referencia y alcance de las nuevas implementaciones — 2026-11-24
+
+La auditoría confirma una diferencia material de razón de recompensas: B usa razón dos y el paper prescribe cinco. Se conserva B como adaptación de la misma familia de señal, ajustada por decisiones de investigación y validation. C se consideró inicialmente y luego fue descartada explícitamente por Elias; #129 no se ejecutó y no bloquea el estudio.
+
+El baseline adicional es GRU-CE adaptado, no réplica literal GRU4Rec; se justifica como contraste recurrente con el mismo protocolo y CE. El optimizador usa q y logits raw para desempates consistentes, incluidos ceros de softmax por precisión. Evidencia, límites y comandos están en ADR-011 y los reportes enlazados. Estas verificaciones no completan H1 ni la frontera de validation.
+
+
+### Ajuste de alcance y handoff — 2026-11-24
+
+Por decisión de Elias se descarta entrenar C y se mantiene B como base de relevancia. El foco pasa a B frente a B con penalización de popularidad, conservando protocolos comparables. Los handoffs por persona están en handoff/. SAC de Xin comienza con investigación de formulación e integración; todavía no es una variante entrenada.
+
+### Hallazgo: pérdida SAC verificada en código oficial — 2026-11-24
+
+- Evidencia: [investigación de integración](research/sac_xin_investigacion.md) y JSON de procedencia; seis archivos oficiales inspeccionados, sin ejecución de código externo.
+- Observación: el pseudocódigo y la figura difieren; los scripts oficiales suman TD a CE ponderada por Q con gradiente detenido. Hay diferencias de T/escala entre scripts.
+- Interpretación: el crítico debe seguir aprendiendo. Q lineal puede cambiar de signo, por lo que la recompensa de mitigación requiere coordinación con Diego; no se aplican desplazamientos o recortes silenciosos.
+- Cambio al hilo: se conserva H5 y la pregunta original. El re-ranking y la recompensa anti-sesgo siguen siendo componentes distintos; SAC por sí solo no introduce mitigación.
+- Próximo paso: implementar #124, comprobar gradientes y transición, y evitar que la selección devuelva solo un checkpoint de warm-up. Luego #125, según sus dependencias. No hay resultados SAC todavía.

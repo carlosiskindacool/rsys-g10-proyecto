@@ -71,6 +71,11 @@ class SQNRecommender(SASRecRecommender):
         """Como el de SASRec, con la clase del modelo de la corrida (`DoubleSQN` si se entrenó con "swap")."""
         t = json.loads((Path(run_dir) / "config.json").read_text())["train"]
         kw.setdefault("double_q", t.get("double_q", "target"))
+        for key in ("gamma", "reward", "next_topk"):
+            if key in t:
+                kw.setdefault(key, t[key])
+        if "target_every" in t:
+            kw.setdefault("target_every", t["target_every"])
         return super().from_run(run_dir, **kw)
 
     def training_setup(self):

@@ -76,6 +76,12 @@ No las cambies sin que la persona lo pida explícitamente:
   contradicción entre el plan y el código, regístrala en `discrepancies` del YAML y avisa.
 - Las decisiones metodológicas se documentan en `docs/decisions/` y pasan por PR.
 
+## Handoffs del equipo
+
+Las instrucciones por persona están en [`handoff/`](handoff/README.md). Al retomar trabajo, consulta
+el handoff correspondiente y las issues reales, y prepara un resumen del estado y del hilo lógico
+antes de ejecutar. B es la base de relevancia vigente; C/#129 está descartada y no debe relanzarse.
+
 ## Hilo lógico y hallazgos de investigación
 
 El argumento vivo del proyecto está en [`docs/hilo_logico_investigacion.md`](docs/hilo_logico_investigacion.md).

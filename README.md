@@ -163,6 +163,12 @@ La suite final es la opción temporal configurada; los generadores históricos u
 Definiciones, API y artefactos: [guía de evaluación final](docs/evaluacion_final.md).
 Argumento y hallazgos: [hilo lógico](docs/hilo_logico_investigacion.md).
 
+## Implementaciones listas para handoff
+
+La guía [handoffs por persona](handoff/README.md) reúne el baseline GRU-CE adaptado,
+la auditoría SQN y el re-ranking de mediana, sus comandos y límites.
+Las verificaciones breves no sustituyen las corridas completas de sus issues.
+
 ## Modelos y métricas
 
 ```python

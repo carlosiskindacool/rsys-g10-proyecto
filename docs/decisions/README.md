@@ -25,6 +25,7 @@ con la evidencia; se actualiza al obtener hallazgos importantes.
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
 | [009](ADR-009-evaluacion-nicho.md) | Propuesta histórica de evaluación de nicho | Selección sustituida por ADR-010 | F4 / F8 |
 | [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Implementada/verificada en val; PR pendiente | F4.5 #116 / F4.6 #117 / F12 #65 |
+| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Implementado/verificado; integración pendiente | #118 / #119 / #122 |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -545,3 +546,12 @@ las issues se cierran formalmente al integrar el PR. Cambios locales aún sin co
 
 Publicación autorizada por Elias: rama `f0/replan-final-feedback` y [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Implementación y plan subidos para revisión; el merge y el cierre formal de #116/#117 siguen pendientes.
+
+### 2026-11-24
+
+Se implementaron #118, #119 y #122 en paralelo. Evidencia: ADR-011, docs/handoff_carlos.md y reportes generados. Suite completa: 210 passed; verificación focalizada posterior al ajuste numérico del re-ranking: 26 passed.
+
+La auditoría requiere una referencia adicional de razón cinco: #129 (F6.6), Carlos. Escala C elegida por el proyecto; no atribuida como valor absoluto del paper. Se restauran correctamente parámetros de referencia al recargar SQN; los pesos históricos B no cambian. GRU-CE y el optimizador tienen smokes reales, no corridas completas.
+
+
+Ajuste explícito de Elias (2026-11-24): se descarta C/#129 como not planned, sin corrida completa; se mantiene B como adaptación elegida de la misma señal y se retira el bloqueo de F16. Se preparan handoff/carlos.md y handoff/diego.md, que exigen revisar issues y pedir al agente un resumen de estado e hilo lógico. SAC/#124 pasa a in_progress para investigación previa a implementación.

@@ -6,6 +6,7 @@ Este directorio conecta el plan maestro (`docs/project_plan_master.docx`) con el
 |---|---|
 | [`project_plan.yaml`](project_plan.yaml) | Representación versionada del plan: fases, tareas, dependencias, estados y número de issue. La leen personas y agentes. |
 | [`plan.py`](plan.py) | Cambia estados en el YAML y en el Project a la vez, y verifica que el YAML coincida con las issues. |
+| [`Hilo lógico`](../docs/hilo_logico_investigacion.md) | Argumento vivo, hipótesis y evidencia; se actualiza con hallazgos importantes. |
 | GitHub Issues | Una issue por fase (parent) y una por tarea (sub-issue), con dependencias `blocked by` / `blocking` reales. |
 | GitHub Project **RL Popularity Bias — Research Plan** | Vistas de trabajo: Kanban, por fase, por owner, roadmap, bloqueadas y entrega actual. |
 | Milestones | Solo entregas académicas: `H1 — Propuesta`, `H2 — Midterm`, `H4 — Póster`, `H3 — Paper final`. |
@@ -16,8 +17,8 @@ Este directorio conecta el plan maestro (`docs/project_plan_master.docx`) con el
   criterio de salida.
 - **Tarea → sub-issue** `[F5.1] Implementar el encoder secuencial elegido en PyTorch`. Contiene qué hacer,
   resultado esperado, Definition of Done, dependencias y branch sugerida.
-- F0–F10 están descompuestas en sub-issues. F11, F12 y F14–F17 todavía tienen solo una checklist en la parent
-  issue; se descomponen cuando se acerquen.
+- F0–F10 y F12 están descompuestas en sub-issues. F11 y F14–F17 tienen una checklist en la parent
+  issue; se descomponen cuando sea necesario.
 - `[H1]` agrupa lo ya entregado en la propuesta, con evidencia en el repo. `[D-H2]` y `[D-H4]` son las entregas
   académicas que no son fases científicas.
 - El id (`F5.1`) es el mismo en el título de la issue, en el YAML y en el campo `Phase` del Project.
@@ -107,3 +108,54 @@ como `done`.
 
 Cada tarea trae un track sugerido. Los owners se asignan en GitHub (campo *Assignees*) cuando el equipo
 reparta los tracks.
+
+## Reparto operativo (2026-11-23)
+
+| Persona | Responsabilidad actual |
+|---|---|
+| Elias (`eayaach`) | Track B e implementación/integración: baseline adicional, SAC, control ponderado y optimizador por mediana; documentación metodológica. |
+| Carlos (`carlosiskindacool`) | Track A: suite de evaluación, fronteras y análisis; entrenamiento del baseline adicional, comparación de gamma/SAC y selección de SQN-Bias. |
+| Diego (`dgolzm`) | Track C: recompensas, escala, piloto de pesos y entrenamiento del control ponderado; síntesis de resultados. |
+
+`owner` identifica al responsable principal de seguimiento/cierre. `collaborators` agrega colaboradores
+que también figuran como assignees en GitHub. En réplicas, paper y póster participan los tres.
+Los repartos fechados en entradas históricas de la bitácora describen su fecha, no este reparto vigente.
+
+Traspasos de implementación a ejecución:
+
+- F5.5 (#118), Elias → F5.6 (#126), Carlos: baseline secuencial adicional.
+- F10.8 (#124), Elias → F10.9 (#125), Carlos: SAC de Xin.
+- F10.10 (#127), Elias → F10.7 (#121), Diego: control supervisado ponderado.
+- F12.1 (#122), Elias → F12.2 (#123), Carlos: re-ranking por mediana.
+
+Antes de repartir una corrida, entregar implementación probada, configuración y comando; registrar
+versión del código/datos, seed y artefactos esperados. Medir una época por equipo antes de fijar
+presupuesto, conservar número de actualizaciones y selección en validation comparables, y registrar
+hardware/tiempo. Coordinar modelo × configuración × seed en un manifiesto para evitar duplicados.
+F15 coordina las réplicas entre equipos. Las configuraciones cambian por los controles acordados;
+los ejecutores conservan arquitectura y pérdida entregadas durante cada comparación.
+
+F4.6 verifica la suite con modelos/listas disponibles y una interfaz extensible. Las tablas de todos
+los modelos finales pertenecen a F13.2/F16; F4.6 no espera esos entrenamientos para cerrar.
+
+## Alcance de cierre (2026-11-23)
+
+Se mantiene la pregunta original: **¿Puede una variante de SQN con una recompensa sensible al sesgo
+reducirlo manteniendo calidad competitiva?** Los grupos niche/middle/mainstream y el control por largo
+de historial guían las conclusiones. El alcance actual está en `project_plan.yaml` y
+[ADR-010](../docs/decisions/ADR-010-reenfoque-cierre.md); el DOCX anterior es histórico.
+
+Suite acordada con Elias en #116 (F4.5): mediana de la magnitud del desajuste individual respecto al
+historial, desviación con signo y su distribución, nDCG/Recall@10 y calidad por regiones de ítems.
+Se retiran ARP, APLT, Coverage y Gini de las nuevas tablas. F4.6 (#117) implementó y verificó la decisión con los modelos disponibles.
+F12 compara un re-ranking que penaliza directamente la desviación absoluta de mediana; se elimina
+el objetivo composicional y su enumeración de 66 composiciones. No se incorpora JSD.
+
+F10 conserva controles de horizonte, supervisión ponderada y SAC de Xin (implementación #124,
+piloto #125). Son comparaciones para interpretar SQN dentro de la pregunta original.
+`done` junto a `disposition: not_planned` significa cierre de alcance, no ejecución. El objetivo
+interno es el 28 de noviembre; se conservan las fechas académicas. Registro local pendiente de PR.
+
+La implementación y verificación de F4.6 se documentan en [la guía de evaluación final](../docs/evaluacion_final.md)
+y [el reporte de validation generado](../reports/final_metrics_val.md). F4.5/F4.6 están completas en el
+registro local/Project; su cierre en GitHub se realizará mediante el PR de integración.

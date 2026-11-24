@@ -14,57 +14,135 @@
 
 project:
   name: RL Popularity Bias
-  title: "Popularity Bias en Recomendación Musical mediante SQN y optimización de listas"
+  title: Análisis y mitigación del sesgo de popularidad en sistemas de recomendación musical mediante aprendizaje
+    reforzado auto-supervisado
   repo: carlosiskindacool/rsys-g10-proyecto
-  course: "IIC3633 Sistemas Recomendadores (2026-2), grupo 10"
-  research_question: >-
-    ¿Cómo adaptar Self-Supervised Q-learning (SQN) para reducir popularity bias en
-    listas Top-K sin degradar de forma significativa la calidad de recomendación?
+  course: IIC3633 Sistemas Recomendadores (2026-2), grupo 10
+  research_question: ¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad
+    competitiva?
   sub_questions:
-    reward: "¿Qué formulación y normalización de la recompensa produce el mejor trade-off entre relevancia y sesgo?"
-    architecture: "¿Basta con usar Q como regularizador o mejora el resultado cuando Q influye directamente en el ranking?"
-    slate: "¿Controlar la composición del Top-K completo reduce mejor el sesgo que optimizar acciones individuales?"
-  experimental_principle: >-
-    Sequential Base -> SQN -> SQN + reward -> SQN + arquitectura -> SQN-Bias -> SQN-Bias-Slate.
-    Cada paso agrega una sola idea nueva para poder atribuir cualquier mejora.
+    RQ1: ¿Cuánto popularity bias presentan Random, Most Popular e ItemKNN?
+    RQ2: ¿Qué relación existe entre calidad de recomendación y popularity bias?
+    RQ2b: ¿Afecta el sesgo de forma distinta a usuarios niche, middle y mainstream?
+    RQ3: ¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad competitiva?
+  experimental_principle: SQN con recompensa sensible al sesgo mantiene el foco original. Los grupos de usuarios
+    y el largo del historial guían las conclusiones. SASRec es el backbone de las ablaciones y se agrega un baseline
+    secuencial independiente. El re-ranking por desviación de mediana es una comparación sin reentrenamiento;
+    gamma, supervisión ponderada y SAC de Xin son controles o variantes para interpretar el aporte de SQN. Un
+    resultado nulo o negativo también responde la pregunta original.
   source_document: docs/project_plan_master.docx
   github_project:
-    title: "RL Popularity Bias — Research Plan"
+    title: RL Popularity Bias — Research Plan
     owner: eayaach
     number: 5
     url: https://github.com/users/eayaach/projects/5
-  last_synced: 2026-11-01
+  last_synced: '2026-11-23'
+  final_metrics:
+    status: implemented_verified_validation
+    decision_task: F4.5
+    implementation_task: F4.6
+    reference: Popularidad P(i) = reproducciones totales de train; perfil = mediana sobre ítems distintos del
+      historial de train.
+    primary_bias: Mediana entre usuarios de |delta_u|, con delta_u = 100 * (mediana_P_Top10 - mediana_P_historial)
+      / mediana_P_historial; menor es mejor.
+    direction: Mediana y p25/p75 de delta_u con signo; 0 es la referencia. No usar una flecha hacia abajo para
+      el valor con signo.
+    quality:
+      - nDCG@10 medio
+      - Recall@10 medio
+    regional_quality:
+      - nDCG@10 por región de ítems head/middle/tail
+      - Recall micro@10 por región; reemplaza el nombre hit_rate
+    analysis: Global y por niche/middle/mainstream; controlar además quintiles de cantidad de ítems distintos
+      de train y reportar tamaños/elegibilidad.
+    quality_tolerance: 'Selección en validation: caída relativa de nDCG@10 <= 5% respecto de SASRec sin mitigación,
+      global y en cada uno de los tres grupos de usuario; reportar cualquier incumplimiento en evaluación final.'
+    excluded:
+      - ARP
+      - APLT
+      - Catalog Coverage
+      - Gini de exposición
+      - JSD
+      - nDCG ponderado por popularidad/IPS
+    reranking: Penalizar |delta_u|/100 de la lista, sin composición head/middle/tail como objetivo. Enumerar medianas
+      factibles dentro de candidatos acotados; no aplicar el argumento de 66 composiciones.
+    note: Suite ADR-010 implementada y verificada desde las listas de seis modelos sobre la cohorte completa de
+      validation; reporte e intervalos generados por código. Cambios locales pendientes de PR; test no se usó
+      para ajustar decisiones.
+  execution_window:
+    start: '2026-11-23'
+    internal_target: '2026-11-28'
+    note: Objetivo interno de cierre experimental y borrador; no sustituye las fechas académicas del póster y
+      paper.
+  scope_record: docs/decisions/ADR-010-reenfoque-cierre.md
 
 team:
   members:
-    - {github: carlosiskindacool, name: Carlos Rupallán}
-    - {github: dgolzm, name: Diego Lizama}
-    - {github: eayaach, name: Elias Ayaach}
-  # Tracks de trabajo del equipo (asignados el 2026-11-01): A -> eayaach, B -> carlosiskindacool, C -> dgolzm.
+    - github: carlosiskindacool
+      name: Carlos Rupallán
+    - github: dgolzm
+      name: Diego Lizama
+    - github: eayaach
+      name: Elias Ayaach
   tracks:
-    A: {name: "Data + Evaluation", owner: eayaach, scope: "split temporal, secuencias, EDA, baselines clásicos, evaluación. Deja la capa de datos lista para que B y C solo la consuman"}
-    B: {name: "Sequential + SQN Core", owner: carlosiskindacool, scope: "baseline DL, encoder secuencial, SQN, Q-head, variantes arquitectónicas"}
-    C: {name: "Metrics + Rewards + RL Experiments", owner: dgolzm, scope: "métricas nuevas, rewards, normalización, análisis de Q, infraestructura experimental"}
+    A:
+      name: Data + Evaluation
+      owner: carlosiskindacool
+      scope: split temporal, secuencias, EDA, baselines clásicos, evaluación. Deja la capa de datos lista para
+        que B y C solo la consuman
+    B:
+      name: Sequential + SQN Core
+      owner: eayaach
+      scope: baseline DL, encoder secuencial, SQN, Q-head, variantes arquitectónicas
+    C:
+      name: Metrics + Rewards + RL Experiments
+      owner: dgolzm
+      scope: métricas nuevas, rewards, normalización, análisis de Q, infraestructura experimental
+  assignment_updated: '2026-11-23'
+  assignment_policy: Elias concentra implementación/integración; Carlos evaluación y corridas; Diego recompensas/escala
+    y otras corridas. owner coordina y cierra; collaborators también figuran como assignees. Entrenamientos se
+    reparten después de recibir implementación/configuración probadas, preservando datos, presupuesto y selección
+    en validation.
 
 milestones:
-  - {id: H1, title: "H1 — Propuesta", due: 2026-10-09, state: closed,
-     description: "Propuesta escrita con análisis de datos y baselines (15%)."}
-  - {id: H2, title: "H2 — Midterm", due: 2026-11-06, state: open,
-     description: "Informe intermedio de 3–4 páginas: progreso, experimentación, análisis preliminar, problemas y revisión del plan (25%)."}
-  - {id: H4, title: "H4 — Póster", due: 2026-12-03, state: open,
-     description: "Sesión de pósters presencial (10%, reprobatoria). Requiere resultados finales."}
-  - {id: H3, title: "H3 — Paper final", due: 2026-12-08, state: open,
-     description: "Paper de máximo 8 planas (ACM/ICML/NeurIPS) + código reproducible + README (50%)."}
+  - id: H1
+    title: H1 — Propuesta
+    due: 2026-10-09
+    state: closed
+    description: Propuesta escrita con análisis de datos y baselines (15%).
+  - id: H2
+    title: H2 — Midterm
+    due: 2026-11-06
+    state: closed
+    description: 'Informe intermedio de 3–4 páginas: progreso, experimentación, análisis preliminar, problemas
+      y revisión del plan (25%).'
+  - id: H4
+    title: H4 — Póster
+    due: 2026-12-03
+    state: open
+    description: Sesión de pósters presencial (10%, reprobatoria). Requiere resultados finales.
+  - id: H3
+    title: H3 — Paper final
+    due: 2026-12-08
+    state: open
+    description: Paper de máximo 8 planas (ACM/ICML/NeurIPS) + código reproducible + README (50%).
 
-# Ruta crítica actual: camino más largo por effort entre tareas abiertas, derivado de blocked_by
-# (recalcular si cambian dependencias o esfuerzos). Effort total: 75. Recalculada el 2026-11-01 tras F1.1.
-critical_path: [F5.1, F5.3, F5.4, F6.3, F7.2, F7.4, F8.6, F9.1, F9.2, F10.5, F11, F12, F13.2, F14, F15, F16, F17]
-# Tres ramas de igual esfuerzo (5) convergen en F5.3: F5.1 (encoder), F1.4 -> F5.2 (sesiones y ventana)
-# y F1.5 (split temporal). Cualquier atraso en ellas atrasa SQN base.
-near_critical: [F1.4, F5.2, F1.5]
+critical_path:
+  - F8.1
+  - F8.2
+  - F9.1
+  - F9.2
+  - F8.6
+  - F11
+  - F10.9
+  - F15
+  - F16
+
+near_critical:
+  - F10.8
+  - F10.9
 
 phases:
-  # ------------------------------------------------------------------ H1
   - id: H1
     issue: 1
     name: "Pipeline reproducible y baselines iniciales"
@@ -172,26 +250,30 @@ phases:
           - "commits d1a33e4, d094b72"
 
   # ------------------------------------------------------------------ F0
+  # F0
   - id: F0
     issue: 8
-    name: "Revisión bibliográfica dirigida y selección del baseline DL"
-    status: in_progress
+    name: Revisión bibliográfica dirigida y selección del baseline DL
+    status: done
     milestone: H2
     track: Research
     team_track: null
     priority: critical
-    goal: "Convertir la bibliografía en decisiones de modelado: qué baseline secuencial DL usar y qué trabajos posteriores a Lesota et al. miden o mitigan popularity bias."
-    motivation: "El supervisor pidió un baseline DL de estado del arte y revisar trabajos que citan a Lesota et al.; el encoder no debe elegirse por conveniencia."
+    goal: 'Convertir la bibliografía en decisiones de modelado: qué baseline secuencial DL usar y qué trabajos
+      posteriores a Lesota et al. miden o mitigan popularity bias.'
+    motivation: El supervisor pidió un baseline DL de estado del arte y revisar trabajos que citan a Lesota et
+      al.; el encoder no debe elegirse por conveniencia.
     deliverables:
-      - "Tabla de revisión bibliográfica"
-      - "Decisión documentada del baseline DL"
-      - "Lista de métricas/métodos relevantes encontrados"
-    exit_criteria: "Existe una justificación clara y escrita para el modelo DL que se implementará a continuación."
-    plan_dependencies: [H1]
+      - Tabla de revisión bibliográfica
+      - Decisión documentada del baseline DL
+      - Lista de métricas/métodos relevantes encontrados
+    exit_criteria: Existe una justificación clara y escrita para el modelo DL que se implementará a continuación.
+    plan_dependencies:
+      - H1
     tasks:
       - id: F0.1
         issue: 9
-        name: "Mapear trabajos que citan a Lesota et al. y construir la matriz de trabajos relacionados"
+        name: Mapear trabajos que citan a Lesota et al. y construir la matriz de trabajos relacionados
         status: done
         track: Research
         team_track: C
@@ -201,49 +283,53 @@ phases:
         blocked_by: []
         deliverable: docs/literature/related_work.md
         branch: f0/related-work
-        description: >-
-          Lista corta de papers posteriores que miden o mitigan popularity bias. Por paper: dataset,
-          modelo, métrica de sesgo, tipo de mitigación y relación con este proyecto. Agrupa las
-          subtareas 'mapear citas' y 'actualizar matriz' del plan.
+        description: 'Lista corta de papers posteriores que miden o mitigan popularity bias. Por paper: dataset,
+          modelo, métrica de sesgo, tipo de mitigación y relación con este proyecto. Agrupa las subtareas ''mapear
+          citas'' y ''actualizar matriz'' del plan.'
         dod:
-          - "Tabla reutilizable en el informe con paper, aporte, modelo, dataset, métricas y relación"
-          - "Prácticas recurrentes y posibles baselines/métricas resumidos en un párrafo"
+          - Tabla reutilizable en el informe con paper, aporte, modelo, dataset, métricas y relación
+          - Prácticas recurrentes y posibles baselines/métricas resumidos en un párrafo
       - id: F0.2
         issue: 10
-        name: "Revisar baselines secuenciales DL (GRU4Rec, SASRec y otros recurrentes)"
+        name: Revisar baselines secuenciales DL (GRU4Rec, SASRec y otros recurrentes)
         status: done
         track: Research
         team_track: B
         priority: critical
         effort: 3
         blocked_by: []
-        deliverable: "Sección comparativa en docs/literature/sequential_baselines.md"
+        deliverable: Sección comparativa en docs/literature/sequential_baselines.md
         branch: f0/sequential-baselines
-        description: >-
-          Comparar al menos GRU4Rec y SASRec, más cualquier modelo que aparezca de forma consistente en
-          la literatura revisada: dificultad de implementación, costo computacional, compatibilidad con
-          Music4All-Onion (56k ítems, secuencias largas) y cercanía al setup de SQN (Xin et al. usan
-          GRU, Caser, NextItNet y SASRec como encoders).
+        description: 'Comparar al menos GRU4Rec y SASRec, más cualquier modelo que aparezca de forma consistente
+          en la literatura revisada: dificultad de implementación, costo computacional, compatibilidad con Music4All-Onion
+          (56k ítems, secuencias largas) y cercanía al setup de SQN (Xin et al. usan GRU, Caser, NextItNet y SASRec
+          como encoders).'
         dod:
-          - "Tabla comparativa con los criterios del plan"
-          - "Riesgos de cómputo identificados por modelo"
+          - Tabla comparativa con los criterios del plan
+          - Riesgos de cómputo identificados por modelo
       - id: F0.3
         issue: 11
-        name: "Elegir y documentar el baseline DL (encoder compartido)"
+        name: Elegir y documentar el baseline DL (encoder compartido)
         status: done
         track: Research
         team_track: B
         priority: critical
         effort: 2
-        blocked_by: [F0.2]
+        blocked_by:
+          - F0.2
         deliverable: docs/decisions/ADR-001-baseline-dl.md
         branch: f0/baseline-decision
-        description: "Seleccionar el modelo principal que será el encoder común del baseline secuencial y de SQN (mismo encoder, distinto entrenamiento)."
+        description: Seleccionar el modelo principal que será el encoder común del baseline secuencial y de SQN
+          (mismo encoder, distinto entrenamiento).
         dod:
-          - "Decisión escrita con alternativas descartadas y por qué"
-          - "Revisada por los tres integrantes"
+          - Decisión escrita con alternativas descartadas y por qué
+          - Revisada por los tres integrantes
+    evidence:
+      - docs/literature/related_work.md
+      - docs/literature/sequential_baselines.md
+      - docs/decisions/ADR-001-baseline-dl.md
+      - 'Sub-issues #9, #10 y #11 cerradas.'
 
-  # ------------------------------------------------------------------ F1
   - id: F1
     issue: 12
     name: "Protocolo experimental temporal y decisiones de secuencia"
@@ -374,51 +460,54 @@ phases:
           - "Tests existentes de 'popularidad solo con train' pasan sobre el split temporal"
 
   # ------------------------------------------------------------------ F2
+  # F2
   - id: F2
     issue: 19
-    name: "Análisis descriptivo visual del dataset"
-    status: in_progress
+    name: Análisis descriptivo visual del dataset
+    status: done
     milestone: H2
     track: Data
     team_track: A
     priority: medium
-    goal: "Evidencia visual de la long-tail de popularidad y de la factibilidad de entrenamiento secuencial."
-    motivation: "El supervisor observó que faltaban gráficos. El código ya genera fig1, fig2 y fig5, pero el PDF de la Entrega 1 solo incluyó fig3."
+    goal: Evidencia visual de la long-tail de popularidad y de la factibilidad de entrenamiento secuencial.
+    motivation: El supervisor observó que faltaban gráficos. El código ya genera fig1, fig2 y fig5, pero el PDF
+      de la Entrega 1 solo incluyó fig3.
     deliverables:
-      - "Figuras de EDA listas para el informe"
-      - "Resumen actualizado de factibilidad"
-    exit_criteria: "El informe puede justificar visualmente tanto el popularity bias como la factibilidad secuencial."
-    plan_dependencies: [F1]
+      - Figuras de EDA listas para el informe
+      - Resumen actualizado de factibilidad
+    exit_criteria: El informe puede justificar visualmente tanto el popularity bias como la factibilidad secuencial.
+    plan_dependencies:
+      - F1
     tasks:
       - id: F2.1
         issue: 20
-        name: "Long-tail log-log y curva acumulada de consumo"
+        name: Long-tail log-log y curva acumulada de consumo
         status: done
         track: Data
         team_track: A
         priority: medium
         effort: 2
         deliverable: reports/figures/fig2_long_tail.png
-        description: "Panel 1: rango vs play_count (log-log). Panel 2: % acumulado de escuchas vs % de catálogo."
+        description: 'Panel 1: rango vs play_count (log-log). Panel 2: % acumulado de escuchas vs % de catálogo.'
         evidence:
-          - "src/data/audit.py (fig_long_tail)"
+          - src/data/audit.py (fig_long_tail)
           - reports/figures/fig2_long_tail.png
       - id: F2.2
         issue: 21
-        name: "Distribución de largo de historial"
+        name: Distribución de largo de historial
         status: done
         track: Data
         team_track: A
         priority: medium
         effort: 1
         deliverable: reports/figures/fig1_interacciones_por_usuario.png
-        description: "CCDF de ítems distintos en train por usuario. Los bins corto/medio/largo se definen en F13.1."
+        description: CCDF de ítems distintos en train por usuario. Los bins corto/medio/largo se definen en F13.1.
         evidence:
-          - "src/data/audit.py (fig_user_activity)"
+          - src/data/audit.py (fig_user_activity)
           - reports/figures/fig1_interacciones_por_usuario.png
       - id: F2.3
         issue: 22
-        name: "Distribución de mainstreaminess con puntos de corte de terciles"
+        name: Distribución de mainstreaminess con puntos de corte de terciles
         status: done
         track: Data
         team_track: A
@@ -428,12 +517,13 @@ phases:
         blocked_by: []
         deliverable: reports/figures/fig6_mainstreaminess.png
         branch: f2/mainstreaminess-plot
-        description: "Histograma de mainstreaminess (mediana de P(i) del historial en train) con los cortes niche/middle/mainstream. Regenerar tras F1.6."
+        description: Histograma de mainstreaminess (mediana de P(i) del historial en train) con los cortes niche/middle/mainstream.
+          Regenerar tras F1.6.
         dod:
-          - "Figura generada por código desde user_profiles.parquet"
+          - Figura generada por código desde user_profiles.parquet
       - id: F2.4
         issue: 23
-        name: "Figura de cobertura temporal para la factibilidad secuencial"
+        name: Figura de cobertura temporal para la factibilidad secuencial
         status: done
         track: Data
         team_track: A
@@ -443,27 +533,35 @@ phases:
         blocked_by: []
         deliverable: reports/figures/fig7_cobertura_temporal.png
         branch: f2/temporal-coverage
-        description: "Ya existe fig5 (eventos por usuario) y las tablas de rl_feasibility.md. Falta visualizar la ventana de actividad por usuario o los eventos por período."
+        description: Ya existe fig5 (eventos por usuario) y las tablas de rl_feasibility.md. Falta visualizar
+          la ventana de actividad por usuario o los eventos por período.
         dod:
-          - "Figura generada desde data/processed/user_events.parquet"
+          - Figura generada desde data/processed/user_events.parquet
       - id: F2.5
         issue: 24
-        name: "Integrar las figuras de EDA en el informe"
-        status: ready
+        name: Integrar las figuras de EDA en el informe
+        status: done
         track: Writing
         team_track: A
         owner: eayaach
         priority: medium
         effort: 1
-        blocked_by: [F2.3, F2.4]
-        deliverable: "Sección de datos del informe Midterm con fig1, fig2, fig5–fig7"
+        blocked_by:
+          - F2.3
+          - F2.4
+        deliverable: Sección de datos del informe Midterm con fig1, fig2, fig5–fig7
         branch: f2/eda-report
         milestone: H2
-        description: "Incluir las figuras con lectura de 1–2 frases cada una."
+        description: Incluir las figuras con lectura de 1–2 frases cada una.
         dod:
-          - "Figuras citadas en el texto del informe"
+          - Figuras citadas en el texto del informe
+        evidence:
+          - 'Issue #24 cerrada como completada y checklist verificada en GitHub.'
+    evidence:
+      - 'Sub-issues #20 a #24 cerradas como completadas.'
+      - reports/data_analysis.md
+      - reports/sessions.md
 
-  # ------------------------------------------------------------------ F3
   - id: F3
     issue: 25
     name: "Baselines clásicos bajo el protocolo temporal"
@@ -533,26 +631,33 @@ phases:
           - "Diferencias con H1 explicadas"
 
   # ------------------------------------------------------------------ F4
+  # F4
   - id: F4
     issue: 29
-    name: "Suite de métricas de calidad, popularidad y exposición"
-    status: done
-    milestone: H2
+    name: 'Suite de evaluación: base implementada y acuerdo de métricas finales'
+    status: in_progress
+    milestone: H4
     track: Evaluation
     team_track: C
-    priority: high
-    goal: "Medir no solo el desplazamiento de popularidad sino cómo se redistribuye la exposición del catálogo."
-    motivation: "%ΔMedian y ARP no muestran por sí solos si el modelo expone más long-tail o amplía el catálogo recomendado."
+    priority: critical
+    goal: Evaluar el sesgo respecto al historial individual sin cambiar la pregunta original de SQN; implementar
+      la suite final acordada.
+    motivation: La desviación con signo existente sigue siendo útil, pero su agregado puede ocultar desajustes
+      individuales. Se añade magnitud individual y calidad por regiones; los grupos de usuarios son el eje de
+      análisis.
     deliverables:
-      - "Módulo de métricas ampliado"
-      - "Tests unitarios"
-      - "Definiciones listas para el informe"
-    exit_criteria: "Toda recomendación puede evaluarse con métricas de relevancia y de exposición sin ambigüedad."
-    plan_dependencies: [F1]
+      - Decisión documentada en ADR-010
+      - Suite final y tablas por grupo/historial, sin ARP/APLT/Coverage/Gini
+      - Definiciones y sentido de mejora en el cuerpo principal del informe
+    exit_criteria: F4.5 y F4.6 completas; las métricas históricas conservan su evidencia y no se exigen en los
+      nuevos experimentos.
+    plan_dependencies:
+      - F1
+    target_date: '2026-11-26'
     tasks:
       - id: F4.1
         issue: 30
-        name: "Implementar APLT@K (exposición long-tail) con tests"
+        name: Implementar APLT@K (exposición long-tail) con tests
         status: done
         track: Evaluation
         team_track: C
@@ -560,15 +665,15 @@ phases:
         priority: high
         effort: 2
         blocked_by: []
-        deliverable: "src/eval/ + tests/test_metrics.py"
+        deliverable: src/eval/ + tests/test_metrics.py
         branch: f4/aplt
-        description: "Proporción del Top-K en la cola larga, usando el item_group 'tail' ya calculado en item_popularity.parquet."
+        description: Proporción del Top-K en la cola larga, usando el item_group 'tail' ya calculado en item_popularity.parquet.
         dod:
-          - "Caso calculado a mano en tests"
-          - "Integrada en evaluate()/aggregate()"
+          - Caso calculado a mano en tests
+          - Integrada en evaluate()/aggregate()
       - id: F4.2
         issue: 31
-        name: "Implementar Catalog Coverage y Gini de exposición con tests"
+        name: Implementar Catalog Coverage y Gini de exposición con tests
         status: done
         track: Evaluation
         team_track: C
@@ -576,31 +681,34 @@ phases:
         priority: high
         effort: 2
         blocked_by: []
-        deliverable: "src/eval/ + tests/test_metrics.py"
+        deliverable: src/eval/ + tests/test_metrics.py
         branch: f4/coverage-gini
-        description: "Coverage: fracción del catálogo recomendada al menos una vez. Gini: concentración de la exposición entre ítems. Ambas se calculan sobre todas las listas."
+        description: 'Coverage: fracción del catálogo recomendada al menos una vez. Gini: concentración de la
+          exposición entre ítems. Ambas se calculan sobre todas las listas.'
         dod:
-          - "Casos calculados a mano en tests"
-          - "Calculables desde las listas persistidas de F3.1"
+          - Casos calculados a mano en tests
+          - Calculables desde las listas persistidas de F3.1
       - id: F4.3
         issue: 32
-        name: "Definiciones formales de la suite de métricas (incluye ARP@K)"
+        name: Definiciones formales de la suite de métricas (incluye ARP@K)
         status: done
         track: Writing
         team_track: C
         owner: dgolzm
         priority: medium
         effort: 1
-        blocked_by: [F4.1, F4.2]
-        deliverable: "Sección de métricas del informe"
+        blocked_by:
+          - F4.1
+          - F4.2
+        deliverable: Sección de métricas del informe
         branch: f4/metrics-definitions
-        description: "ARP@K ya está implementada y testeada (src/eval/bias.py), pero solo tiene una definición informal. Formalizar todas con la misma definición de popularidad."
+        description: ARP@K ya está implementada y testeada (src/eval/bias.py), pero solo tiene una definición
+          informal. Formalizar todas con la misma definición de popularidad.
         dod:
-          - "Fórmula y lectura de cada métrica en el informe"
-
+          - Fórmula y lectura de cada métrica en el informe
       - id: F4.4
         issue: 79
-        name: "Intervalos de confianza y test pareado por usuario para comparar modelos"
+        name: Intervalos de confianza y test pareado por usuario para comparar modelos
         status: done
         track: Evaluation
         team_track: C
@@ -608,76 +716,175 @@ phases:
         priority: high
         effort: 3
         blocked_by: []
-        deliverable: "src/eval/significance.py + tests + intervalos en la tabla de baselines"
+        deliverable: src/eval/significance.py + tests + intervalos en la tabla de baselines
         branch: f4/significance
         milestone: H2
-        description: >-
-          Bootstrap pareado por usuario (y/o test de Wilcoxon) para la diferencia de nDCG@10, Recall@10 y
-          %ΔMedian entre dos modelos, a partir de las métricas por usuario que ya guarda la evaluación. Se
-          adelanta desde F15 (robustez) porque el Midterm compara modelos con una sola seed. Se puede probar
-          ya con los resultados de H1 (data/processed/splits/seed_42/eval_k10_*.parquet).
+        description: Bootstrap pareado por usuario (y/o test de Wilcoxon) para la diferencia de nDCG@10, Recall@10
+          y %ΔMedian entre dos modelos, a partir de las métricas por usuario que ya guarda la evaluación. Se adelanta
+          desde F15 (robustez) porque el Midterm compara modelos con una sola seed. Se puede probar ya con los
+          resultados de H1 (data/processed/splits/seed_42/eval_k10_*.parquet).
         dod:
-          - "Casos con diferencia conocida en tests (incluye diferencia nula)"
-          - "Intervalos de confianza para ItemKNN k=100 vs k=50 y para los baselines de H1"
-          - "Listo para aplicarse a la tabla de baselines temporales (F3.3)"
-  # ------------------------------------------------------------------ F5
+          - Casos con diferencia conocida en tests (incluye diferencia nula)
+          - Intervalos de confianza para ItemKNN k=100 vs k=50 y para los baselines de H1
+          - Listo para aplicarse a la tabla de baselines temporales (F3.3)
+      - id: F4.5
+        issue: 116
+        name: Documentar las métricas finales y preservar la pregunta original de SQN
+        status: done
+        track: Evaluation
+        team_track: A
+        owner: eayaach
+        priority: critical
+        effort: 3
+        blocked_by:
+          - F4.3
+        deliverable: ADR-010 e hilo lógico con las definiciones finales y la pregunta original; revisión por PR pendiente
+        branch: f4/f4-5
+        milestone: H4
+        description: 'Acuerdo con Elias: conservar literalmente la RQ3 de la propuesta; evaluar contra el historial
+          individual y analizar por niche/middle/mainstream controlando largo de historial. Usar mediana de |delta_u|
+          como magnitud principal, mediana y p25/p75 de delta_u como dirección, nDCG/Recall@10 globales y por grupos,
+          y calidad por regiones de ítems. Excluir ARP, APLT, Coverage, Gini, JSD y nDCG ponderado/IPS de la suite
+          final. El re-ranking penaliza directamente la desviación absoluta de mediana; no usa composición. Registrar
+          fórmulas, agregación, elegibilidad y tolerancia de calidad en ADR-010 para revisión por PR.'
+        dod:
+          - RQ3 original preservada; grupos de usuarios como eje de análisis y controles experimentales subordinados
+            a esa pregunta
+          - Fórmulas, agregación, unidades y dirección/valor objetivo de cada métrica en ADR-010; mediana(|delta_u|)
+            distinta de |mediana(delta_u)|
+          - Popularidad/perfiles/regiones solo con train; historial con ítems distintos; ceros/unseen y elegibilidad
+            explícitos
+          - 'Tolerancia predefinida: pérdida relativa de nDCG <= 5% frente a SASRec, global y en cada grupo, con selección
+            solo en validation'
+          - ARP/APLT/Coverage/Gini fuera de las nuevas tablas; sin JSD ni IPS; listas y evidencia histórica preservadas
+          - Re-ranking por magnitud de desviación de mediana y límite de candidatos; limitaciones de evaluación offline
+            declaradas
+        target_date: '2026-11-24'
+        evidence:
+          - docs/decisions/ADR-010-reenfoque-cierre.md
+          - docs/hilo_logico_investigacion.md
+        remaining: Contenido metodológico completado; integración y cierre formal de la issue mediante PR pendientes.
+      - id: F4.6
+        issue: 117
+        name: Implementar y verificar las métricas acordadas y sus tablas
+        status: done
+        track: Evaluation
+        team_track: A
+        owner: carlosiskindacool
+        collaborators:
+          - eayaach
+        priority: critical
+        effort: 3
+        blocked_by:
+          - F4.5
+        deliverable: src/eval/ y tablas/definiciones finales
+        branch: f4/f4-6
+        milestone: H4
+        description: 'Implementar la suite acordada en ADR-010 reutilizando listas y resultados guardados: persistir
+          |delta_u|, resumir su mediana y la distribución con signo, integrar nDCG por región y renombrar hit_rate
+          a Recall micro por región. Extender las tablas a todos los modelos y a grupos de usuario por quintil de
+          historial, con cohortes fijas y conteos. Las nuevas salidas y la selección omiten ARP, APLT, Coverage y
+          Gini; conservar el código y reportes históricos. Actualizar config/data.yaml con las decisiones explícitas;
+          no implementar JSD ni IPS. El cierre exige probar los modelos ya disponibles y la interfaz para modelos
+          futuros; no esperar GRU4Rec, SQN-Bias o SAC entrenados. Las tablas finales completas corresponden a F13.2/F16.'
+        dod:
+          - Persistencia y bootstrap pareado de mediana(|delta_u|), mediana(delta_u), nDCG y Recall; incertidumbre
+            entre semillas separada del bootstrap por usuario; para Recall micro regional, bootstrap del cociente
+            recalculado desde aciertos/relevantes por usuario
+          - Pruebas pequeñas muestran que mediana(|delta_u|) y |mediana(delta_u)| difieren; cubren medianas pares,
+            ceros/unseen y valores indefinidos
+          - nDCG por región conserva posiciones del Top-10 completo y normaliza por relevantes de esa región; excluir
+            y contar usuarios sin relevantes allí
+          - Recall micro por región = suma de aciertos regionales / suma de relevantes regionales; no llamarlo hit
+            rate
+          - Tablas globales, por grupo y por grupo x quintil fijo de historial, con tamaños/elegibilidad e intervalos;
+            integración extensible verificada con los modelos/listas disponibles; tablas completas de futuros modelos
+            en F13.2/F16
+          - Salidas finales contienen solo la suite acordada; sin ARP/APLT/Coverage/Gini; pp definido como puntos
+            porcentuales de diferencias entre porcentajes
+          - Fórmulas y sentido (menor/mayor/objetivo 0) documentados para el cuerpo principal; config y guía reproducible
+            actualizadas; F17 integra la redacción al paper
+          - Reevaluación reproducible desde listas guardadas de baselines/SASRec/SQN, sin reentrenar; nDCG/Recall
+            y delta con signo conservan comparabilidad con resultados anteriores
+        target_date: '2026-11-24'
+        evidence:
+          - src/eval/final.py
+          - src/eval/final_statistics.py
+          - src/report/final_metrics.py
+          - tests/test_final_metrics.py
+          - reports/final_metrics_val.md
+          - docs/evaluacion_final.md
+          - 'pytest -q: 185 passed; verificación focalizada posterior: 36 passed'
+        remaining: Implementación y validación completadas; cambios locales pendientes de commit/PR. Las corridas
+          de modelos nuevos y las réplicas siguen en sus issues.
+
+  # F5
   - id: F5
     issue: 33
-    name: "Baseline secuencial Deep Learning"
-    status: done
-    milestone: H2
+    name: Baseline SASRec completado y baseline secuencial adicional
+    status: in_progress
+    milestone: H4
     track: Deep Learning
     team_track: B
     priority: critical
-    goal: "Primer modelo que usa el orden temporal; control directo de SQN (misma arquitectura, sin Q-learning)."
-    motivation: "Sin baseline secuencial no se puede saber si una mejora viene del RL o de usar un modelo DL más potente."
+    goal: Conservar SASRec como backbone de las ablaciones y añadir un comparador secuencial independiente.
+    motivation: Sin baseline secuencial no se puede saber si una mejora viene del RL o de usar un modelo DL más
+      potente.
     deliverables:
-      - "Modelo secuencial entrenado"
-      - "Checkpoint reproducible"
-      - "Resultados de calidad y sesgo"
-    exit_criteria: "El baseline entrena de forma estable y produce Top-K evaluables con la misma API que los baselines clásicos."
-    plan_dependencies: [F0, F1, F2, F3, F4]
+      - Modelo secuencial entrenado
+      - Checkpoint reproducible
+      - Resultados de calidad y sesgo
+    exit_criteria: F5.5 entrega una implementación reproducible y F5.6 produce checkpoint/configuración/listas del baseline adicional; la evaluación final usa la suite de F4.6.
+    plan_dependencies:
+      - F0
+      - F1
+      - F2
+      - F3
+      - F4
     tasks:
       - id: F5.1
         issue: 34
-        name: "Implementar el encoder secuencial elegido en PyTorch"
+        name: Implementar el encoder secuencial elegido en PyTorch
         status: done
         track: Deep Learning
         team_track: B
         owner: carlosiskindacool
         priority: critical
         effort: 5
-        blocked_by: [F0.3]
-        deliverable: "src/models/sequential/ + torch en requirements.txt"
+        blocked_by:
+          - F0.3
+        deliverable: src/models/sequential/ + torch en requirements.txt
         branch: f5/sequential-encoder
-        description: "Implementar el modelo de F0.3: recibe secuencias temporales y produce scores sobre el catálogo. Se puede desarrollar con datos sintéticos mientras F1 termina."
+        description: 'Implementar el modelo de F0.3: recibe secuencias temporales y produce scores sobre el catálogo.
+          Se puede desarrollar con datos sintéticos mientras F1 termina.'
         dod:
-          - "Forward y loss probados en datos de juguete"
-          - "Hereda la interfaz Recommender (fit / recommend_batch)"
+          - Forward y loss probados en datos de juguete
+          - Hereda la interfaz Recommender (fit / recommend_batch)
       - id: F5.2
         issue: 35
-        name: "Ventanas de contexto, muestreo de usuarios y candidate generation"
+        name: Ventanas de contexto, muestreo de usuarios y candidate generation
         status: done
         track: Deep Learning
         team_track: B
         owner: carlosiskindacool
         priority: high
         effort: 3
-        blocked_by: [F1.1, F1.4]
-        deliverable: "Configuración de ventana/truncamiento/muestreo en config + dataloader"
+        blocked_by:
+          - F1.1
+          - F1.4
+        deliverable: Configuración de ventana/truncamiento/muestreo en config + dataloader
         branch: f5/context-windows
-        description: >-
-          Largo máximo, truncamiento y padding, en eventos (ADR-003: trayectorias continuas; según
-          reports/sessions.md, 50 eventos abarcan ~110 días y ~15 ítems nuevos, 200 eventos ~289 días y
-          ~47 ítems nuevos). 253M eventos no caben en memoria: definir submuestreo
-          de usuarios (sample.n_users ya existe) o truncamiento a las últimas N escuchas. Si rankear 56k
-          ítems por paso es caro, definir candidatos reutilizables por SQN.
+        description: 'Largo máximo, truncamiento y padding, en eventos (ADR-003: trayectorias continuas; según
+          reports/sessions.md, 50 eventos abarcan ~110 días y ~15 ítems nuevos, 200 eventos ~289 días y ~47 ítems
+          nuevos). 253M eventos no caben en memoria: definir submuestreo de usuarios (sample.n_users ya existe)
+          o truncamiento a las últimas N escuchas. Si rankear 56k ítems por paso es caro, definir candidatos reutilizables
+          por SQN.'
         dod:
-          - "Costo de cómputo medido para la configuración elegida"
-          - "Decisión de candidatos documentada (o justificación de no usarlos)"
+          - Costo de cómputo medido para la configuración elegida
+          - Decisión de candidatos documentada (o justificación de no usarlos)
       - id: F5.3
         issue: 36
-        name: "Entrenamiento next-item e hiperparámetros sobre validation"
+        name: Entrenamiento next-item e hiperparámetros sobre validation
         status: done
         track: Experiments
         team_track: B
@@ -685,542 +892,1099 @@ phases:
         priority: critical
         effort: 5
         experiment: true
-        blocked_by: [F5.1, F5.2, F1.5, F1.3]
-        deliverable: "Modelo entrenado + registro de búsqueda de hiperparámetros"
+        blocked_by:
+          - F5.1
+          - F5.2
+          - F1.5
+          - F1.3
+        deliverable: Modelo entrenado + registro de búsqueda de hiperparámetros
         branch: f5/next-item-training
-        description: "Pérdida supervisada estándar. Ajustar learning rate, embedding size, batch size y largo de secuencia solo con validation."
+        description: Pérdida supervisada estándar. Ajustar learning rate, embedding size, batch size y largo de
+          secuencia solo con validation.
         dod:
-          - "nDCG/Recall de validation reportados por configuración"
-          - "Test no consultado durante la selección"
+          - nDCG/Recall de validation reportados por configuración
+          - Test no consultado durante la selección
       - id: F5.4
         issue: 37
-        name: "Checkpoints, curvas y evaluación Top-K con la API común"
+        name: Checkpoints, curvas y evaluación Top-K con la API común
         status: done
         track: Evaluation
         team_track: B
         owner: carlosiskindacool
         priority: critical
         effort: 3
-        blocked_by: [F5.3, F3.1]
-        deliverable: "Checkpoint + curvas train/val + resultados de calidad y sesgo"
+        blocked_by:
+          - F5.3
+          - F3.1
+        deliverable: Checkpoint + curvas train/val + resultados de calidad y sesgo
         branch: f5/sequential-eval
-        description: "Persistir modelo, configuración, pérdidas y métricas; generar Top-K con src/eval igual que los baselines."
+        description: Persistir modelo, configuración, pérdidas y métricas; generar Top-K con src/eval igual que
+          los baselines.
         dod:
-          - "Checkpoint recargable que reproduce las métricas"
-          - "Fila del modelo en la tabla comparativa con baselines"
-
-  # ------------------------------------------------------------------ F6
-  - id: F6
-    issue: 38
-    name: "SQN estándar sobre el mismo encoder"
-    status: done
-    milestone: H2
-    track: Reinforcement Learning
-    team_track: B
-    priority: critical
-    goal: "Añadir la cabeza Q y el entrenamiento TD al baseline secuencial, sin reward anti-bias todavía."
-    motivation: "Separar el efecto de 'añadir RL' del efecto de 'cambiar la reward'."
-    deliverables:
-      - "SQN estándar entrenable"
-      - "Tests del target TD"
-      - "Comparación Sequential vs SQN"
-    exit_criteria: "SQN funciona de forma estable y su diferencia respecto al baseline secuencial puede medirse."
-    plan_dependencies: [F5]
-    tasks:
-      - id: F6.1
-        issue: 39
-        name: "Transiciones offline (s_t, a_t, r_t, s_{t+1}) y pipeline de batches"
-        status: done
-        track: Reinforcement Learning
-        team_track: B
-        owner: carlosiskindacool
-        priority: high
-        effort: 3
-        blocked_by: [F5.2]
-        deliverable: "Dataset de transiciones compatible con el dataloader secuencial"
-        branch: f6/offline-transitions
-        description: "Generar transiciones desde la secuencia real de escucha, con la ventana de contexto de F5.2. Una transición por primera escucha (is_first_listen); las re-escuchas intermedias forman parte de s_{t+1} (ADR-002)."
-        dod:
-          - "Test de alineación s_t / a_t / s_{t+1} sobre una secuencia conocida"
-      - id: F6.2
-        issue: 40
-        name: "Q-head, TD loss con Double Q-learning y tests del target"
-        status: done
-        track: Reinforcement Learning
-        team_track: B
-        owner: carlosiskindacool
-        priority: critical
-        effort: 5
-        blocked_by: [F5.1]
-        deliverable: "src/models/sqn/ + tests del target TD"
-        branch: f6/sqn-q-head
-        description: "Q(s_t, a) desde el estado latente del encoder; TD loss con red target/copia según Xin et al. (2020). El max del target se toma solo sobre ítems que el usuario no ha escuchado en s_{t+1} (ADR-002)."
-        dod:
-          - "Target TD verificado a mano en un caso pequeño"
-          - "Máscara de acciones válidas (ítems no escuchados) testeada en el target"
-      - id: F6.4
-        issue: 41
-        name: "Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas"
-        status: done
-        track: Experiments
-        team_track: C
-        owner: eayaach
-        priority: high
-        effort: 2
-        blocked_by: [F6.2]
-        deliverable: "Logging de entrenamiento reutilizable por F7, F9 y F10"
-        branch: f6/stability-logging
-        description: "Registrar escala y varianza de Q, TD error, normas de gradiente y magnitudes de L_s y L_Q por paso."
-        dod:
-          - "Curvas generadas por código para una corrida de prueba"
-      - id: F6.4.1
-        issue: 100
-        name: "Validar que la recompensa, y no el ruido, cambia el Top-K: placebo y línea base de semilla"
-        status: done
-        track: Experiments
-        team_track: C
-        owner: eayaach
-        priority: high
-        effort: 2
-        experiment: true
-        blocked_by: [F6.4]
-        deliverable: "Sección de sesgo y solapamiento en reports/sqn_stability.md (placebo + semilla)"
-        branch: f6/stability-logging
-        description: >-
-          Agregada el 2026-11-04. El SQN con recompensa 1/5 (#98) cambia el top-10 de SASRec (solapamiento 47,6 %)
-          y aumenta el sesgo (%ΔMedian +14,9 % -> +27,2 %); la re-escucha crece con la popularidad. Para atribuirlo
-          a la recompensa se compara cada candidata con SASRec de otra semilla (ruido) y con un placebo de la
-          misma recompensa con las re-escuchas permutadas (perturbación sin contenido). Evidencia preliminar
-          para F7; no cambia el protocolo ni las métricas del plan.
-        dod:
-          - "Placebo y línea base de ruido implementados, con tests"
-          - "Tabla de sesgo y solapamiento por corrida generada por código (corte val)"
-      - id: F6.3
-        issue: 42
-        name: "Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial"
-        status: done
-        track: Experiments
-        team_track: B
-        owner: carlosiskindacool
-        priority: critical
-        effort: 5
-        experiment: true
-        blocked_by: [F6.1, F6.2, F6.4, F5.4]
-        deliverable: "Checkpoint SQN + tabla Sequential vs SQN"
-        branch: f6/sqn-training
-        description: "Reward de relevancia análoga a click/compra de SQN: descubrió el ítem vs lo descubrió y lo volvió a escuchar (ADR-002); valores exactos a fijar aquí. Sin peso extra en L_Q. Verificar estabilidad antes de cualquier experimento de sesgo."
-        dod:
-          - "Sin divergencia de Q ni escalas anómalas"
-          - "Diferencia con Sequential medida en calidad y sesgo"
-
-  # ------------------------------------------------------------------ F7
-  - id: F7
-    issue: 43
-    name: "Validación de que la señal Q modifica aprendizaje y ranking"
-    status: backlog
-    milestone: H4
-    track: Reinforcement Learning
-    team_track: C
-    priority: critical
-    goal: "Comprobar empíricamente que la cabeza Q no sea decorativa antes de diseñar rewards."
-    motivation: "En SQN offline la acción es la canción escuchada y la recomendación suele salir de la cabeza supervisada: una reward anti-bias podría tener un efecto débil sobre el Top-K."
-    deliverables:
-      - "Reporte de sensibilidad del Q-head"
-      - "Decisión sobre la necesidad de variantes arquitectónicas"
-    exit_criteria: "Se sabe qué tan fuerte es el canal de influencia de RL antes del estudio de rewards."
-    plan_dependencies: [F6]
-    tasks:
-      - id: F7.1
-        issue: 44
-        name: "Distribución de Q-values y relación con popularidad y relevancia"
-        status: ready
-        track: Reinforcement Learning
-        team_track: C
-        priority: high
-        effort: 2
-        blocked_by: [F6.3]
-        deliverable: "Figuras y tabla en reports/q_analysis.md"
-        branch: f7/q-distribution
-        description: "Escala, varianza y correlación de Q con P(i) y con la relevancia observada."
-        dod:
-          - "Figuras generadas por código"
-      - id: F7.2
-        issue: 45
-        name: "Perturbaciones controladas de reward y sensibilidad del Top-K"
-        status: ready
-        track: Experiments
-        team_track: C
-        priority: critical
-        effort: 3
-        experiment: true
-        blocked_by: [F6.3]
-        deliverable: "Tabla de solapamiento del Top-K frente a perturbaciones"
-        branch: f7/reward-perturbation
-        description: "Usar una reward artificial simple y variar el peso de L_Q para verificar si el ranking cambia en la dirección esperada y cuántos ítems del Top-K cambian. Agrupa dos subtareas del plan."
-        dod:
-          - "Cambio en Top-K cuantificado (p. ej. overlap@K) por perturbación"
-      - id: F7.3
-        issue: 46
-        name: "Comparar representaciones del encoder: Sequential vs SQN"
+          - Checkpoint recargable que reproduce las métricas
+          - Fila del modelo en la tabla comparativa con baselines
+      - id: F5.5
+        issue: 118
+        name: Implementar GRU4Rec o un baseline secuencial independiente justificado
         status: ready
         track: Deep Learning
         team_track: B
-        priority: medium
+        owner: eayaach
+        priority: high
         effort: 3
-        blocked_by: [F6.3]
-        deliverable: "Sección en reports/q_analysis.md"
-        branch: f7/representation-diff
-        description: "Medir si el encoder compartido cambia al activar la cabeza Q respecto del baseline secuencial."
+        blocked_by:
+          - F5.4
+          - F3.1
+        deliverable: Modelo integrado, configuración y comando probado para F5.6
+        branch: f5/f5-5
+        milestone: H4
+        description: Elias implementa o integra el baseline secuencial adicional, identificando origen, arquitectura
+          y pérdida. Conservar el protocolo temporal y la interfaz de recomendación/evaluación existente. Verificar
+          una ejecución breve y entregar configuración/comando a Carlos; el entrenamiento completo y la persistencia
+          de resultados se siguen en F5.6.
         dod:
-          - "Métrica de similitud de representaciones reportada"
+          - Implementación/origen y variante de pérdida identificados; no presentar una GRU genérica como réplica
+            completa de GRU4Rec
+          - Interfaz compatible con datos temporales, exclusiones, guardado de checkpoint y evaluación del proyecto
+          - Verificación breve de entrenamiento e inferencia con configuración reproducible y comando probado
+          - Entrega lista para que F5.6 entrene sin modificar la arquitectura; comparación final usa F4.6/F16
+        target_date: '2026-11-26'
+      - id: F5.6
+        issue: 126
+        name: Entrenar y validar el baseline secuencial adicional
+        status: backlog
+        track: Experiments
+        team_track: A
+        owner: carlosiskindacool
+        priority: high
+        effort: 2
+        blocked_by:
+          - F5.5
+        milestone: H4
+        branch: f5/train-additional-baseline
+        target_date: '2026-11-25'
+        deliverable: Checkpoint, configuración y listas guardadas del baseline adicional
+        description: Carlos ejecuta el baseline implementado por Elias en F5.5. Medir una época, fijar presupuesto
+          y seleccionar checkpoint solo en validation con el protocolo temporal existente. Guardar listas y métricas
+          disponibles; F4.6/F16 aplican la suite final sin exigir reentrenar por cambios de reporte.
+        dod:
+          - Implementación y configuración recibidas de F5.5 con comando probado y versión identificable
+          - Mismos datos, usuarios, exclusiones y protocolo de descubrimiento que SASRec; presupuesto y hardware registrados
+          - Checkpoint, configuración, seed, tiempo, listas y resultados por usuario persistidos; selección solo en
+            validation
+          - Artefactos consumibles por la suite final de F4.6 y la comparación de F16; diferencias de implementación
+            declaradas
+
+    target_date: '2026-11-26'
+
+  # F6
+  - id: F6
+    issue: 38
+    name: SQN estándar completado y auditoría de la recompensa de referencia
+    status: in_progress
+    milestone: H4
+    track: Reinforcement Learning
+    team_track: B
+    priority: critical
+    goal: Conservar SQN sin mitigación como control y documentar su fidelidad/adaptaciones al paper.
+    motivation: Separar el efecto de 'añadir RL' del efecto de 'cambiar la reward'.
+    deliverables:
+      - SQN estándar entrenable
+      - Tests del target TD
+      - Comparación Sequential vs SQN
+    exit_criteria: El baseline existente y la adaptación descubrimiento/re-escucha están especificados y auditados
+      en F6.5.
+    plan_dependencies:
+      - F5
+    tasks:
+      - id: F6.1
+        issue: 39
+        name: Transiciones offline (s_t, a_t, r_t, s_{t+1}) y pipeline de batches
+        status: done
+        track: Reinforcement Learning
+        team_track: B
+        owner: carlosiskindacool
+        priority: high
+        effort: 3
+        blocked_by:
+          - F5.2
+        deliverable: Dataset de transiciones compatible con el dataloader secuencial
+        branch: f6/offline-transitions
+        description: Generar transiciones desde la secuencia real de escucha, con la ventana de contexto de F5.2.
+          Una transición por primera escucha (is_first_listen); las re-escuchas intermedias forman parte de s_{t+1}
+          (ADR-002).
+        dod:
+          - Test de alineación s_t / a_t / s_{t+1} sobre una secuencia conocida
+      - id: F6.2
+        issue: 40
+        name: Q-head, TD loss con Double Q-learning y tests del target
+        status: done
+        track: Reinforcement Learning
+        team_track: B
+        owner: carlosiskindacool
+        priority: critical
+        effort: 5
+        blocked_by:
+          - F5.1
+        deliverable: src/models/sqn/ + tests del target TD
+        branch: f6/sqn-q-head
+        description: Q(s_t, a) desde el estado latente del encoder; TD loss con red target/copia según Xin et
+          al. (2020). El max del target se toma solo sobre ítems que el usuario no ha escuchado en s_{t+1} (ADR-002).
+        dod:
+          - Target TD verificado a mano en un caso pequeño
+          - Máscara de acciones válidas (ítems no escuchados) testeada en el target
+      - id: F6.4
+        issue: 41
+        name: 'Instrumentación de estabilidad: Q-values, TD error, gradientes y magnitud de pérdidas'
+        status: done
+        track: Experiments
+        team_track: C
+        owner: eayaach
+        priority: high
+        effort: 2
+        blocked_by:
+          - F6.2
+        deliverable: Logging de entrenamiento reutilizable por F7, F9 y F10
+        branch: f6/stability-logging
+        description: Registrar escala y varianza de Q, TD error, normas de gradiente y magnitudes de L_s y L_Q
+          por paso.
+        dod:
+          - Curvas generadas por código para una corrida de prueba
+      - id: F6.4.1
+        issue: 100
+        name: 'Validar que la recompensa, y no el ruido, cambia el Top-K: placebo y línea base de semilla'
+        status: done
+        track: Experiments
+        team_track: C
+        owner: eayaach
+        priority: high
+        effort: 2
+        experiment: true
+        blocked_by:
+          - F6.4
+        deliverable: Sección de sesgo y solapamiento en reports/sqn_stability.md (placebo + semilla)
+        branch: f6/stability-logging
+        description: Agregada el 2026-11-04. El SQN con recompensa 1/5 (#98) cambia el top-10 de SASRec (solapamiento
+          47,6 %) y aumenta el sesgo (%ΔMedian +14,9 % -> +27,2 %); la re-escucha crece con la popularidad. Para
+          atribuirlo a la recompensa se compara cada candidata con SASRec de otra semilla (ruido) y con un placebo
+          de la misma recompensa con las re-escuchas permutadas (perturbación sin contenido). Evidencia preliminar
+          para F7; no cambia el protocolo ni las métricas del plan.
+        dod:
+          - Placebo y línea base de ruido implementados, con tests
+          - Tabla de sesgo y solapamiento por corrida generada por código (corte val)
+      - id: F6.3
+        issue: 42
+        name: Entrenar SQN (L = L_s + L_Q) y comparar con el baseline secuencial
+        status: done
+        track: Experiments
+        team_track: B
+        owner: carlosiskindacool
+        priority: critical
+        effort: 5
+        experiment: true
+        blocked_by:
+          - F6.1
+          - F6.2
+          - F6.4
+          - F5.4
+        deliverable: Checkpoint SQN + tabla Sequential vs SQN
+        branch: f6/sqn-training
+        description: 'Reward de relevancia análoga a click/compra de SQN: descubrió el ítem vs lo descubrió y
+          lo volvió a escuchar (ADR-002); valores exactos a fijar aquí. Sin peso extra en L_Q. Verificar estabilidad
+          antes de cualquier experimento de sesgo.'
+        dod:
+          - Sin divergencia de Q ni escalas anómalas
+          - Diferencia con Sequential medida en calidad y sesgo
+      - id: F6.5
+        issue: 119
+        name: Auditar y documentar el baseline SQN sin término anti-sesgo
+        status: ready
+        track: Reinforcement Learning
+        team_track: B
+        owner: eayaach
+        priority: high
+        effort: 2
+        blocked_by:
+          - F6.3
+        deliverable: Reporte de fidelidad y baseline de referencia
+        branch: f6/f6-5
+        milestone: H4
+        description: 'Contrastar código y configuración con Xin et al. (2020): dos cabezas, Double Q, recomendación
+          supervisada, gamma y recompensa original. Music4All no tiene click/compra: explicitar la adaptación descubrimiento/re-escucha,
+          los valores 1/2 actuales frente a la razón del paper y las candidatas A-E. Son recompensas de relevancia/estabilidad,
+          no anti-sesgo. Reusar corridas existentes y repetir solo si la auditoría identifica una diferencia material.'
+        dod:
+          - Tabla paper vs implementación y ecuación por casos del baseline
+          - Candidatas A-E definidas con valores, propósito y escala; separación respecto del estudio anti-sesgo
+          - Protocolo común con SQN-Bias y decisión justificada sobre reutilizar o repetir la referencia
+          - Configuraciones y fuentes de cada cifra vinculadas
+        target_date: '2026-11-24'
+
+    target_date: '2026-11-26'
+
+  # F7
+  - id: F7
+    issue: 43
+    name: Diagnóstico acotado y límites de interpretación de SQN
+    status: ready
+    milestone: H4
+    track: Reinforcement Learning
+    team_track: C
+    priority: medium
+    goal: Resumir evidencia existente de estabilidad y sensibilidad sin bloquear los experimentos centrales.
+    motivation: Cambios de Q o del encoder no prueban una ventaja de RL. Los controles de horizonte y supervisión
+      pasan a F10.
+    deliverables:
+      - Curvas y diagnóstico desde logs existentes
+      - Formulación item-level y límites offline
+    exit_criteria: F7.2 y F7.4 documentan lo observado y sus límites; los estudios descartados figuran como not
+      planned.
+    plan_dependencies:
+      - F6
+    tasks:
+      - id: F7.1
+        issue: 44
+        name: Distribución de Q-values y relación con popularidad y relevancia
+        status: done
+        track: Reinforcement Learning
+        team_track: C
+        priority: low
+        effort: 2
+        blocked_by: []
+        deliverable: Figuras y tabla en reports/q_analysis.md
+        branch: f7/q-distribution
+        description: 'Escala, varianza y correlación de Q con P(i) y con la relevancia observada.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se descarta como estudio independiente para
+          el cierre. Escala y estabilidad de Q se resumen con los logs existentes en F7.2; un barrido de correlaciones
+          no prueba el aporte de RL.'
+        dod:
+          - Figuras generadas por código
+        disposition: not_planned
+        scope_reason: Se descarta como estudio independiente para el cierre. Escala y estabilidad de Q se resumen
+          con los logs existentes en F7.2; un barrido de correlaciones no prueba el aporte de RL.
+        previous_blocked_by:
+          - F6.3
+        milestone: H4
+      - id: F7.2
+        issue: 45
+        name: Resumir estabilidad, recompensa y ruido con las corridas existentes
+        status: ready
+        track: Experiments
+        team_track: C
+        priority: medium
+        effort: 2
+        experiment: true
+        blocked_by:
+          - F6.3
+        deliverable: Figuras reproducibles y diagnóstico acotado
+        branch: f7/reward-perturbation
+        description: Reutilizar F6.4/F6.4.1, history.json y reportes de estabilidad/placebo. Mostrar L_s, L_Q/TD,
+          escala Q y nDCG en validation; separar estabilidad de rendimiento. La media de rewards fijas del log no
+          mide mejora de política, y E[r]/(1-gamma) es una referencia aproximada, no certificado de convergencia.
+        dod:
+          - Curvas de pérdida/TD y validación comparables y etiquetadas
+          - Conclusiones sobre recompensa/placebo contrastadas con ruido entre entrenamientos
+          - No se exige un nuevo barrido artificial ni se afirma convergencia por un único promedio
+        milestone: H4
+        target_date: '2026-11-26'
+        owner: dgolzm
+
+      - id: F7.3
+        issue: 46
+        name: 'Comparar representaciones del encoder: Sequential vs SQN'
+        status: done
+        track: Deep Learning
+        team_track: B
+        priority: low
+        effort: 3
+        blocked_by: []
+        deliverable: Sección en reports/q_analysis.md
+        branch: f7/representation-diff
+        description: 'Medir si el encoder compartido cambia al activar la cabeza Q respecto del baseline secuencial.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se pospone la comparación de representaciones.
+          La prioridad es medir efectos observables sobre ranking, relevancia y popularidad, con controles de
+          entrenamiento.'
+        dod:
+          - Métrica de similitud de representaciones reportada
+        disposition: not_planned
+        scope_reason: Se pospone la comparación de representaciones. La prioridad es medir efectos observables
+          sobre ranking, relevancia y popularidad, con controles de entrenamiento.
+        previous_blocked_by:
+          - F6.3
+        milestone: H4
       - id: F7.4
         issue: 47
-        name: "Documentar el mecanismo observado y decidir sobre variantes"
+        name: Documentar formulación item-level, canal Q y límites offline
         status: backlog
         track: Research
         team_track: C
-        priority: critical
-        effort: 1
-        blocked_by: [F7.1, F7.2, F7.3]
+        priority: high
+        effort: 2
+        blocked_by:
+          - F7.2
+          - F6.5
         deliverable: docs/decisions/ADR-004-canal-q.md
         branch: f7/q-mechanism
-        description: "Determinar si Q actúa principalmente como regularizador del encoder o si influye lo suficiente en la salida."
+        description: Completar ADR-004 con estado, acción observada, transición, recompensa y gamma. Precisar que
+          las recomendaciones salen de la cabeza supervisada y que las escuchas registradas no identifican el efecto
+          causal de otras listas. No justificar SlateQ ni una mejora de largo plazo solo por gamma positivo.
         dod:
-          - "Decisión explícita sobre si F10 es necesaria y con qué foco"
+          - Diagrama o definición completa de la formulación y del canal Q
+          - Evidencia observada separada de interpretación causal
+          - Ablaciones de F10 identificadas como comparaciones empíricas, sin exigir una mejora positiva
+        milestone: H4
+        target_date: '2026-11-26'
+        owner: eayaach
 
-  # ------------------------------------------------------------------ F8
+    target_date: '2026-11-26'
+
+  # F8
   - id: F8
     issue: 48
-    name: "Estudio sistemático de rewards anti-bias"
-    status: backlog
+    name: Una recompensa anti-sesgo justificada y piloto acotado
+    status: ready
     milestone: H4
     track: Reinforcement Learning
     team_track: C
     priority: critical
-    goal: "Tratar la reward como variable de investigación, manteniendo fijo el resto del modelo."
-    motivation: "El supervisor pidió probar varias recompensas y no existe una definición única de 'reward anti-popularity'."
+    goal: Definir una hipótesis de recompensa alineada al objetivo acordado y estudiar pocos pesos en validation.
+    motivation: Se prioriza explicar qué se premia, por qué y cómo se compara contra controles, en vez de ejecutar
+      todas las familias.
     deliverables:
-      - "Rewards intercambiables"
-      - "Tabla comparativa preliminar en validation"
-    exit_criteria: "Hay evidencia de qué familias de reward transmiten una señal útil y cuáles degradan relevancia o no afectan el sesgo."
-    plan_dependencies: [F7]
+      - Interfaz reutilizable
+      - Una recompensa definida y normalizada
+      - Piloto acotado en validation
+    exit_criteria: Existe una configuración candidata reproducible, o evidencia documentada de que no mejora;
+      no se exige éxito positivo.
+    plan_dependencies:
+      - F4
+      - F6
+    target_date: '2026-11-26'
     tasks:
       - id: F8.1
         issue: 49
-        name: "Interfaz de rewards intercambiables y protocolo de comparación fijo"
+        name: Interfaz de rewards intercambiables y protocolo de comparación fijo
         status: ready
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
         priority: high
         effort: 3
-        blocked_by: [F1.6]
-        deliverable: "src/rl/rewards.py (o equivalente) + config de experimento"
+        blocked_by:
+          - F1.6
+        deliverable: src/rl/rewards.py (o equivalente) + config de experimento
         branch: f8/reward-interface
-        description: "Las rewards se eligen por configuración. Son funciones puras de la popularidad y el perfil del usuario en train (y de las re-escuchas dentro de train, ADR-002): no necesitan la Q-head, así que se pueden escribir antes de SQN. La integración con el entrenamiento ocurre en F6.3 y F8.6, con encoder, seed y entrenamiento fijos; solo varía la reward."
+        description: Reutilizar RewardLoader/TransitionLoader para elegir por configuración r_rel y un término
+          anti-sesgo por ítem. No construir un framework genérico. Especificar rango, unidades, coeficientes y
+          esquema de comparación; r_rel se conserva como referencia independiente.
         dod:
-          - "Cambiar de reward no requiere tocar el código del modelo"
+          - Cambiar recompensa por configuración sin modificar la arquitectura
+          - Funciones consumen solo estadísticas de train y contexto permitido
+          - Contrato de reward por ítem explícito; una penalización de lista no se atribuye sin más a cada acción
+        milestone: H4
+        target_date: '2026-11-26'
       - id: F8.2
         issue: 50
-        name: "Reward de desviación respecto del perfil (asimétrica y simétrica)"
+        name: Definir e implementar una recompensa anti-sesgo alineada al objetivo acordado
         status: backlog
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        priority: high
+        priority: critical
         effort: 2
-        blocked_by: [F8.1]
-        deliverable: "Reward implementada + test"
+        blocked_by:
+          - F8.1
+          - F4.5
+        deliverable: Reward implementada + test
         branch: f8/reward-profile-deviation
-        description: "Asimétrica: penalizar solo el exceso hacia lo mainstream (candidata de H1: r = -max(0, p_i - m_u), p_i = log(1+P(i))). Simétrica: penalizar cualquier descalibración."
+        description: Diseñar una única recompensa por ítem que busque reducir el desajuste respecto a la mediana del
+          historial de train. Escribir r(s,a), relevancia base, término anti-sesgo, signo, rango y escala. La evaluación
+          principal es |delta_u| sobre el Top-10; no es JSD ni una cuota head/middle/tail. Explicar por qué la señal
+          por ítem podría mejorar esa métrica de lista y por qué no lo garantiza. Conservar ambos sentidos del desajuste;
+          comparar contra SQN sin mitigación con la misma relevancia base y presupuesto.
         dod:
-          - "Ambas variantes testeadas con casos a mano"
+          - Una fórmula y ejemplos por casos antes de entrenar, con señal de relevancia base y coeficientes definidos
+          - Relación explícita entre reward por ítem y mediana de la lista; no atribuir a SQN optimización exacta
+            de |delta_u|
+          - Tratar recomendaciones por encima y por debajo del historial; cualquier asimetría debe justificarse
+          - Escala acotada o controlada usando solo train; pocos pesos elegidos en validation; sin nuevas familias
+            de composición/percentil
+        milestone: H4
+        target_date: '2026-11-26'
       - id: F8.3
         issue: 51
-        name: "Reward normalizada por percentil"
-        status: backlog
+        name: Reward normalizada por percentil
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        priority: medium
+        priority: low
         effort: 2
-        blocked_by: [F8.1]
-        deliverable: "Reward implementada + test"
+        blocked_by: []
+        deliverable: Reward implementada + test
         branch: f8/reward-percentile
-        description: "Transformar la popularidad a [0,1] por percentil (pop_percentile ya existe) y definir la señal en ese espacio."
+        description: 'Transformar la popularidad a [0,1] por percentil (pop_percentile ya existe) y definir la
+          señal en ese espacio.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se elimina la obligación de estudiar esta
+          familia por separado. Percentiles siguen siendo una opción de diseño/normalización en F8.2 y F9, tras
+          F4.5.'
         dod:
-          - "Test con casos a mano"
+          - Test con casos a mano
+        disposition: not_planned
+        scope_reason: Se elimina la obligación de estudiar esta familia por separado. Percentiles siguen siendo
+          una opción de diseño/normalización en F8.2 y F9, tras F4.5.
+        previous_blocked_by:
+          - F8.1
+        milestone: H4
       - id: F8.4
         issue: 52
-        name: "Reward de calibración head/mid/tail"
-        status: backlog
+        name: Reward de calibración head/mid/tail
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        priority: medium
+        priority: low
         effort: 3
-        blocked_by: [F8.1]
-        deliverable: "Reward implementada + test"
+        blocked_by: []
+        deliverable: Reward implementada + test
         branch: f8/reward-calibration
-        description: "Representar el historial como distribución sobre head/mid/tail y premiar acciones coherentes con ella."
+        description: 'Representar el historial como distribución sobre head/mid/tail y premiar acciones coherentes
+          con ella.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se elimina la obligación de entrenar una segunda
+          familia. La calibración por regiones sigue como candidata en F4.5 y F8.2; la composición de listas se
+          estudia en F12.'
         dod:
-          - "Test con casos a mano"
+          - Test con casos a mano
+        disposition: not_planned
+        scope_reason: Se elimina la obligación de entrenar una segunda familia. La calibración por regiones sigue
+          como candidata en F4.5 y F8.2; la composición de listas se estudia en F12.
+        previous_blocked_by:
+          - F8.1
+        milestone: H4
       - id: F8.5
         issue: 53
-        name: "Reward de fuerza de preferencia (play_count / re-escucha)"
-        status: backlog
+        name: Reward de fuerza de preferencia (play_count / re-escucha)
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        priority: medium
+        priority: low
         effort: 3
-        blocked_by: [F8.1, F1.3]
-        deliverable: "Reward implementada + test"
+        blocked_by: []
+        deliverable: Reward implementada + test
         branch: f8/reward-preference
-        description: "Music4All no tiene eventos click/purchase; estudiar variantes graduadas de la señal de re-escucha (p. ej. log(1 + re-escuchas)) frente a la binaria del SQN base (F6.3). Las re-escuchas se cuentan desde el archivo de eventos y solo dentro de la ventana de train; nunca desde el archivo de counts, que incluye test (ADR-002)."
+        description: 'Music4All no tiene eventos click/purchase; estudiar variantes graduadas de la señal de re-escucha
+          (p. ej. log(1 + re-escuchas)) frente a la binaria del SQN base (F6.3). Las re-escuchas se cuentan desde
+          el archivo de eventos y solo dentro de la ventana de train; nunca desde el archivo de counts, que incluye
+          test (ADR-002).
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): La señal de descubrimiento/re-escucha se conserva
+          en el baseline F6.3 y se audita en F6.5. No se abre otro barrido de fuerza de preferencia.'
         dod:
-          - "Test con casos a mano"
-          - "Consistente con la regla de re-escuchas de F1.3"
+          - Test con casos a mano
+          - Consistente con la regla de re-escuchas de F1.3
+        disposition: not_planned
+        scope_reason: La señal de descubrimiento/re-escucha se conserva en el baseline F6.3 y se audita en F6.5.
+          No se abre otro barrido de fuerza de preferencia.
+        previous_blocked_by:
+          - F8.1
+          - F1.3
+        milestone: H4
       - id: F8.6
         issue: 54
-        name: "Comparación de rewards en validation"
+        name: Piloto acotado de pesos de recompensa en validation
         status: backlog
         track: Experiments
         team_track: C
         priority: critical
-        effort: 5
+        effort: 3
         experiment: true
-        blocked_by: [F8.2, F8.3, F8.4, F8.5, F8.7, F7.4]
-        deliverable: "reports/reward_study.md con tabla en validation"
+        blocked_by:
+          - F8.2
+          - F9.2
+          - F4.6
+          - F6.5
+        deliverable: reports/reward_study.md + configuración piloto
         branch: f8/reward-study
-        description: "Correr todas las familias bajo el protocolo fijo de F8.1."
+        description: Comparar un número pequeño de coeficientes, incluyendo cero, de la recompensa acordada. Misma
+          muestra, backbone, exclusiones, presupuesto y seeds piloto. Usar validation y criterios fijados en F4.5;
+          no encadenar un barrido de familias ni esperar F7 o variantes arquitectónicas.
         dod:
-          - "Tabla relevancia vs sesgo por reward, solo en validation"
+          - Tabla de relevancia y popularidad por configuración solo en validation
+          - Estabilidad y magnitud de pérdidas registradas
+          - Selección o resultado negativo justificado; test no interviene
+        milestone: H4
+        target_date: '2026-11-26'
+        owner: dgolzm
 
       - id: F8.7
         issue: 85
-        name: "Reward por escasez de datos del ítem (bonus por soporte en train)"
-        status: backlog
+        name: Reward por escasez de datos del ítem (bonus por soporte en train)
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        priority: medium
+        priority: low
         effort: 2
-        blocked_by: [F8.1]
-        deliverable: "Reward implementada + test"
+        blocked_by: []
+        deliverable: Reward implementada + test
         branch: f8/reward-scarcity
-        description: >-
-          Hipótesis agregada el 2026-11-01 a partir del análisis de cold-start del split temporal (ADR-006):
-          premiar los descubrimientos de ítems con pocos usuarios en train, p. ej. r = β / sqrt(usuarios en
-          train). La señal es casi la misma que la popularidad (Spearman 0,973 entre usuarios y reproducciones
+        description: 'Hipótesis agregada el 2026-11-01 a partir del análisis de cold-start del split temporal
+          (ADR-006): premiar los descubrimientos de ítems con pocos usuarios en train, p. ej. r = β / sqrt(usuarios
+          en train). La señal es casi la misma que la popularidad (Spearman 0,973 entre usuarios y reproducciones
           en train), así que lo distinto es la forma: un bonus por escasez de datos, absoluto y no relativo al
           perfil del usuario. En RL offline solo se aplica a descubrimientos que ocurrieron, por lo que funciona
-          como reponderar el aprendizaje hacia la cola larga. Riesgos: amplificar ruido en ítems con
-          representaciones pobres y empujar hacia la cola a usuarios mainstream. El soporte se cuenta solo en
-          train; no ayuda con los 98 ítems sin ninguna escucha en train.
+          como reponderar el aprendizaje hacia la cola larga. Riesgos: amplificar ruido en ítems con representaciones
+          pobres y empujar hacia la cola a usuarios mainstream. El soporte se cuenta solo en train; no ayuda con
+          los 98 ítems sin ninguna escucha en train.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se pospone el bonus por escasez: amplía el
+          barrido y no está alineado necesariamente con el perfil individual. No se concluye que la hipótesis
+          sea falsa.'
         dod:
-          - "Test con casos a mano"
-          - "Comparada en F8.6 bajo el mismo protocolo que las demás familias"
-  # ------------------------------------------------------------------ F9
+          - Test con casos a mano
+          - Comparada en F8.6 bajo el mismo protocolo que las demás familias
+        disposition: not_planned
+        scope_reason: 'Se pospone el bonus por escasez: amplía el barrido y no está alineado necesariamente con
+          el perfil individual. No se concluye que la hipótesis sea falsa.'
+        previous_blocked_by:
+          - F8.1
+        milestone: H4
+    target_date: '2026-11-26'
+
+  # F9
   - id: F9
     issue: 55
-    name: "Normalización y escalamiento de rewards"
-    status: backlog
+    name: Control acotado de escala de la recompensa
+    status: ready
     milestone: H4
     track: Experiments
     team_track: C
     priority: high
-    goal: "Separar el efecto conceptual de una reward de su escala numérica."
-    motivation: "Con una popularidad heavy-tail, una mala escala puede dominar el TD error o anular la señal de sesgo."
+    goal: Fijar una escala reproducible antes del piloto, sin abrir otro estudio factorial.
+    motivation: Con una popularidad heavy-tail, una mala escala puede dominar el TD error o anular la señal de
+      sesgo.
     deliverables:
-      - "Curvas de estabilidad"
-      - "Comparación de normalizaciones"
-      - "Escala seleccionada"
-    exit_criteria: "La reward elegida tiene una escala controlada y reproducible."
-    plan_dependencies: [F8]
+      - Diagnóstico de rango y pérdidas
+      - Escala fijada para todas las ablaciones
+    exit_criteria: La normalización y sus límites son explícitos y se conservan entre controles.
+    plan_dependencies:
+      - F8.1
+      - F8.2
     tasks:
       - id: F9.1
         issue: 56
-        name: "Comparar escalas raw / log / percentil (y robust scaling si se justifica) y magnitudes de L_s y L_Q"
+        name: Verificar rango de reward y magnitudes de L_s y L_Q
         status: backlog
         track: Experiments
         team_track: C
         priority: high
-        effort: 3
+        effort: 2
         experiment: true
-        blocked_by: [F8.6, F6.4]
-        deliverable: "Curvas de estabilidad y tabla por escala"
+        blocked_by:
+          - F8.2
+          - F6.4
+        deliverable: Curvas de estabilidad y tabla por escala
         branch: f9/reward-scaling
-        description: "Agrupa las subtareas raw vs log, percentiles, z-score/robust y medición de L_s vs L_Q del plan: se obtienen de las mismas corridas."
+        description: Inspeccionar estadísticas de train y logs piloto. Elegir una transformación acotada/normalización
+          motivada y verificar pérdidas y gradientes. No barrer raw/log/percentil/z-score como experimentos independientes.
         dod:
-          - "Ninguna pérdida domina a la otra por escala sin que se documente"
+          - Rango, media y dispersión documentados con datos de train
+          - L_s, L_Q y estabilidad comparables; ajustar solo si se detecta un problema material
+        milestone: H4
+        target_date: '2026-11-26'
+        owner: dgolzm
+
       - id: F9.2
         issue: 57
-        name: "Seleccionar la normalización por validation"
+        name: Fijar escala y pequeño rango de pesos antes del piloto
         status: backlog
         track: Experiments
         team_track: C
-        priority: critical
+        priority: high
         effort: 1
-        blocked_by: [F9.1]
-        deliverable: "Escala seleccionada en config + justificación"
+        blocked_by:
+          - F9.1
+        deliverable: Escala seleccionada en config + justificación
         branch: f9/scaling-selection
-        description: "Elegir por trade-off y estabilidad, no por la menor pérdida."
+        description: Registrar normalización y pequeño rango de coeficientes usando train y, si hace falta, estabilidad
+          en validation. La selección de rendimiento corresponde a F8.6. Distinguir coeficiente de recompensa, peso
+          de L_Q y lambda del re-ranking.
         dod:
-          - "Decisión registrada en config y en el reporte"
+          - Escala y rango de coeficientes en configuración y reporte
+          - Regla fija para todas las ablaciones; sin ajuste usando test
+        milestone: H4
+        target_date: '2026-11-26'
+        owner: dgolzm
 
-  # ------------------------------------------------------------------ F10
+    target_date: '2026-11-26'
+
+  # F10
+  # F10
   - id: F10
     issue: 58
-    name: "Variantes arquitectónicas de SQN"
-    status: backlog
+    name: Controles y variante SAC de Xin
+    status: ready
     milestone: H4
     track: Reinforcement Learning
     team_track: B
-    priority: high
-    goal: "Aumentar o controlar la influencia de RL sin abandonar SQN."
-    motivation: "Si la Q-head solo regulariza débilmente al encoder, hay que cambiar cómo se combina con la pérdida o con el ranking."
+    priority: critical
+    goal: Separar el aporte de la recompensa inmediata, el bootstrap y la ponderación supervisada por Q aprendido.
+    motivation: Se conserva SASRec como backbone. SAC de Xin es la variante acotada aprobada por Elias; no reabre
+      la búsqueda general de arquitecturas.
     deliverables:
-      - "Variantes SQN comparadas"
-      - "Valores α/β seleccionados"
-      - "Decisión de arquitectura final"
-    exit_criteria: "Existe una variante de SQN donde la señal RL afecta de forma medible al Top-K sin destruir relevancia."
-    plan_dependencies: [F7, F8, F9]
+      - Comparación gamma 0 vs 0.5
+      - Control con pérdida supervisada ponderada
+      - SAC de Xin y comparación controlada contra SQN
+    exit_criteria: F10.6 a F10.9 documentan controles y comparación SAC/SQN. Se admiten resultados nulos y fallos
+      de estabilidad; la extensión de SAC requiere decisión en validation.
+    plan_dependencies:
+      - F11
     tasks:
       - id: F10.1
         issue: 59
-        name: "Ponderación explícita α de L_Q"
-        status: backlog
+        name: Ponderación explícita α de L_Q
+        status: done
         track: Experiments
         team_track: B
-        priority: high
+        priority: low
         effort: 3
         experiment: true
-        blocked_by: [F7.4]
-        deliverable: "Barrido de α en validation"
+        blocked_by: []
+        deliverable: Barrido de α en validation
         branch: f10/lq-weight
-        description: "L = L_s + α·L_Q con α elegido en validation."
+        description: 'L = L_s + α·L_Q con α elegido en validation.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se fija la arquitectura SQN y se controla
+          la escala en F9. El barrido independiente de alpha se pospone para no mezclar factores con las ablaciones
+          de horizonte.'
         dod:
-          - "Curva calidad/sesgo vs α en validation"
+          - Curva calidad/sesgo vs α en validation
+        disposition: not_planned
+        scope_reason: Se fija la arquitectura SQN y se controla la escala en F9. El barrido independiente de alpha
+          se pospone para no mezclar factores con las ablaciones de horizonte.
+        previous_blocked_by:
+          - F7.4
+        milestone: H4
       - id: F10.2
         issue: 60
-        name: "Q-aware inference: score = score_sup + β·Q normalizado"
-        status: backlog
+        name: 'Q-aware inference: score = score_sup + β·Q normalizado'
+        status: done
         track: Reinforcement Learning
         team_track: B
-        priority: high
+        priority: low
         effort: 3
         experiment: true
-        blocked_by: [F7.4]
-        deliverable: "Modo de inferencia Q-aware + barrido de β"
+        blocked_by: []
+        deliverable: Modo de inferencia Q-aware + barrido de β
         branch: f10/q-aware-inference
-        description: "Que Q influya directamente en el ranking sin cambiar de familia de método."
+        description: 'Que Q influya directamente en el ranking sin cambiar de familia de método.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se pospone mezclar Q con logits en inferencia:
+          cambia el mecanismo y confunde el aporte del entrenamiento. F12 compara un mismo re-ranking explícito
+          sobre cada modelo.'
         dod:
-          - "Curva calidad/sesgo vs β en validation"
+          - Curva calidad/sesgo vs β en validation
+        disposition: not_planned
+        scope_reason: 'Se pospone mezclar Q con logits en inferencia: cambia el mecanismo y confunde el aporte
+          del entrenamiento. F12 compara un mismo re-ranking explícito sobre cada modelo.'
+        previous_blocked_by:
+          - F7.4
+        milestone: H4
       - id: F10.3
         issue: 61
-        name: "Warm-up o activación progresiva de L_Q"
-        status: backlog
+        name: Warm-up o activación progresiva de L_Q
+        status: done
         track: Experiments
         team_track: B
-        priority: medium
+        priority: low
         effort: 2
         experiment: true
-        blocked_by: [F7.4]
-        deliverable: "Comparación con y sin warm-up"
+        blocked_by: []
+        deliverable: Comparación con y sin warm-up
         branch: f10/warmup
-        description: "Entrenar primero la cabeza supervisada y activar Q después."
+        description: 'Entrenar primero la cabeza supervisada y activar Q después.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se pospone el warm-up: el SQN existente ya
+          entrena estable y esta variante no responde la comparación central.'
         dod:
-          - "Estabilidad comparada con F6.4"
+          - Estabilidad comparada con F6.4
+        disposition: not_planned
+        scope_reason: 'Se pospone el warm-up: el SQN existente ya entrena estable y esta variante no responde
+          la comparación central.'
+        previous_blocked_by:
+          - F7.4
+        milestone: H4
       - id: F10.4
         issue: 62
-        name: "Compartición parcial del encoder (condicional)"
-        status: backlog
+        name: Compartición parcial del encoder (condicional)
+        status: done
         track: Deep Learning
         team_track: B
         priority: low
         effort: 5
         experiment: true
-        blocked_by: [F10.1, F10.2, F10.3]
-        deliverable: "Variante con encoder parcialmente separado, solo si hace falta"
+        blocked_by: []
+        deliverable: Variante con encoder parcialmente separado, solo si hace falta
         branch: f10/partial-sharing
-        description: "Solo si F10.1–F10.3 no logran que Q afecte el Top-K. Puede cerrarse como 'no necesario' con justificación."
+        description: 'Solo si F10.1–F10.3 no logran que Q afecte el Top-K. Puede cerrarse como ''no necesario''
+          con justificación.
+
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): Se pospone compartir parcialmente el encoder.
+          Se mantiene el backbone fijo para una comparación atribuible.'
         dod:
-          - "Ejecutada o descartada con justificación escrita"
+          - Ejecutada o descartada con justificación escrita
+        disposition: not_planned
+        scope_reason: Se pospone compartir parcialmente el encoder. Se mantiene el backbone fijo para una comparación
+          atribuible.
+        previous_blocked_by:
+          - F10.1
+          - F10.2
+          - F10.3
+        milestone: H4
       - id: F10.5
         issue: 63
-        name: "Comparación controlada y decisión de arquitectura final"
-        status: backlog
+        name: Comparación controlada y decisión de arquitectura final
+        status: done
         track: Experiments
         team_track: B
-        priority: critical
+        priority: low
         effort: 3
         experiment: true
-        blocked_by: [F10.1, F10.2, F10.3, F9.2]
-        deliverable: "reports/sqn_variants.md + decisión de arquitectura"
+        blocked_by: []
+        deliverable: reports/sqn_variants.md + decisión de arquitectura
         branch: f10/architecture-decision
-        description: "Con la reward fija para no mezclar factores. Las variantes se implementan en paralelo a F8–F9; la comparación final usa la reward y la escala elegidas (dependencia 7–9 del plan)."
-        dod:
-          - "α/β seleccionados en validation"
-          - "Arquitectura final elegida y justificada"
+        description: 'Con la reward fija para no mezclar factores. Las variantes se implementan en paralelo a
+          F8–F9; la comparación final usa la reward y la escala elegidas (dependencia 7–9 del plan).
 
-  # ------------------------------------------------------------------ F11–F17 (sin descomponer todavía)
+
+          Cierre de alcance 2026-11-23 (not planned; no ejecutada): El barrido de arquitecturas se sustituye por
+          controles de horizonte y pérdida supervisada en F10.6 y F10.7; la selección por validation queda en
+          F11.'
+        dod:
+          - α/β seleccionados en validation
+          - Arquitectura final elegida y justificada
+        disposition: not_planned
+        scope_reason: El barrido de arquitecturas se sustituye por controles de horizonte y pérdida supervisada
+          en F10.6 y F10.7; la selección por validation queda en F11.
+        previous_blocked_by:
+          - F10.1
+          - F10.2
+          - F10.3
+          - F9.2
+        milestone: H4
+      - id: F10.6
+        issue: 120
+        name: Comparar gamma = 0 y gamma = 0.5 con la misma recompensa
+        status: backlog
+        track: Reinforcement Learning
+        team_track: B
+        owner: carlosiskindacool
+        priority: critical
+        effort: 3
+        blocked_by:
+          - F11
+        deliverable: Ablación de horizonte y métricas por usuario
+        branch: f10/f10-6
+        milestone: H4
+        description: Mismos datos, recompensa, normalización, backbone, política de selección y presupuesto de actualizaciones
+          por red. gamma = 0 elimina el bootstrap pero mantiene la pérdida auxiliar Q; no equivale por identidad a
+          cross-entropy ponderada. Comparar también tras aplicar el mismo re-ranking.
+        dod:
+          - Configuraciones difieren solo en gamma y cambios estrictamente necesarios documentados
+          - Resultados por usuario, checkpoints, pérdidas y tiempos guardados
+          - Aporte del bootstrap reportado como observación offline, sin afirmación causal de largo plazo
+        target_date: '2026-11-26'
+
+      - id: F10.7
+        issue: 121
+        name: Entrenar un control supervisado ponderado por la misma señal de recompensa
+        status: backlog
+        track: Deep Learning
+        team_track: C
+        owner: dgolzm
+        priority: high
+        effort: 3
+        blocked_by:
+          - F11
+          - F10.10
+        deliverable: Baseline supervisado ponderado y reporte
+        branch: f10/f10-7
+        milestone: H4
+        description: Diego entrena el control supervisado ponderado entregado por Elias en F10.10. Usar recompensa,
+          transformación de pesos y configuración fijadas antes de la comparación, con la selección de F11. Mantener
+          datos, presupuesto y regla de checkpoint comparables. Persistir resultados antes y después del re-ranking;
+          no rediseñar la arquitectura durante la corrida.
+        dod:
+          - Implementación/configuración recibidas de F10.10; señal y pesos acordados, sin cabeza Q ni bootstrap
+          - Datos, actualizaciones, selección de checkpoint y presupuesto comparables; hardware y duración registrados
+          - Checkpoint, listas y métricas por usuario guardados; resultados con/sin el mismo re-ranking según disponibilidad
+            del componente
+          - Comparación en validation y condiciones finales congeladas; interpretación separada de la señal auxiliar
+            TD de SQN
+        target_date: '2026-11-26'
+
+      - id: F10.8
+        issue: 124
+        name: Implementar SAC de Xin como extensión de SQN
+        status: backlog
+        track: Reinforcement Learning
+        team_track: B
+        owner: eayaach
+        priority: high
+        effort: 3
+        blocked_by:
+          - F6.5
+        milestone: H4
+        branch: f10/sac-xin
+        target_date: '2026-11-25'
+        deliverable: Modo SAC de Xin, configuración y verificaciones del entrenamiento
+        description: Añadir Self-Supervised Actor-Critic de Xin et al. (2020), reutilizando SASRec, las dos cabezas,
+          Double Q, loaders y evaluación existentes. La cross-entropy se calcula por ejemplo y se pondera con Q(s,a)
+          aprendido, deteniendo el gradiente por la rama del peso. El crítico sigue entrenándose mediante TD. Comenzar
+          con actualizaciones SQN durante T pasos y activar después la ponderación. Las recomendaciones siguen saliendo
+          de la cabeza supervisada.
+        dod:
+          - Contrastar sección 3.2, ecuación 9, algoritmo 2 y código de referencia; documentar pérdida total y actualizaciones
+            de actor/crítico
+          - Ponderación por ejemplo antes de promediar; verificar que el actor no envía gradiente a Q a través del
+            peso y que el crítico recibe gradientes TD
+          - T, modo de entrenamiento y tratamiento de signo/escala de Q configurables y registrados; cualquier adaptación
+            al paper queda explícita
+          - Verificar transición SQN a SAC y equivalencia de inferencia supervisada; conservar el checkpoint SQN de
+            referencia
+          - Validación breve con recompensa de referencia positiva y logs de pérdidas/pesos; protocolo temporal y
+            capa de datos sin cambios
+
+      - id: F10.9
+        issue: 125
+        name: Comparar SAC y SQN con recompensa y presupuesto fijos
+        status: backlog
+        track: Experiments
+        team_track: C
+        owner: carlosiskindacool
+        priority: high
+        effort: 5
+        blocked_by:
+          - F10.8
+          - F11
+          - F12.2
+        milestone: H4
+        branch: f10/sac-comparison
+        target_date: '2026-11-26'
+        deliverable: reports/sac_comparison.md con piloto controlado y decisión de alcance
+        description: Comparar SQN y SAC de Xin con el mismo backbone SASRec, datos, recompensa anti-sesgo seleccionada,
+          normalización y gamma. Mantener presupuesto de actualizaciones por red y regla de selección comparables.
+          Aplicar el mismo re-ranking y rango de lambda. Empezar con un piloto acotado en validation; fijar T sin
+          un gran barrido. Mantener el control supervisado ponderado de F10.7. Un resultado nulo o de inestabilidad
+          documentada también cierra el experimento.
+        dod:
+          - Tabla de configuración que identifica cambios del mecanismo de entrenamiento y mantiene recompensa, gamma,
+            datos y presupuesto comparables
+          - Piloto de validation con métricas de F4.5/F4.6, estabilidad, distribución de Q/pesos, pérdidas y costo;
+            test no se usa para elegir
+          - Resultados con y sin el mismo re-ranking; comparar contra SQN y control supervisado ponderado cuando estén
+            disponibles
+          - Decidir con validation si SAC pasa a la comparación central; si se descarta, registrar evidencia y límite
+            sin abrir un barrido adicional
+          - Si SAC se adopta como método principal, comparar gamma 0 y 0.5 dentro de SAC y repetir sus semillas en
+            F15; no atribuirle el resultado de la ablación de SQN
+          - Checkpoint/configuración y métricas por usuario persistidos para corridas estables; fallos registrados
+            explícitamente, sin exigir una mejora positiva
+      - id: F10.10
+        issue: 127
+        name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
+        status: backlog
+        track: Deep Learning
+        team_track: B
+        owner: eayaach
+        priority: high
+        effort: 2
+        blocked_by:
+          - F8.1
+          - F8.2
+        milestone: H4
+        branch: f10/weighted-supervised-implementation
+        target_date: '2026-11-25'
+        deliverable: Modo CE ponderada sin Q, pruebas y configuración/comando para F10.7
+        description: Elias implementa en el backbone SASRec la cross-entropy ponderada por ejemplo, sin cabeza Q ni
+          bootstrap. Usar la señal de recompensa definida en F8.2; documentar la transformación a pesos no negativos
+          y su normalización. Entregar a Diego un comando probado y configuración de validación breve. Esta tarea
+          puede completarse antes de seleccionar los pesos finales en F11; F10.7 realiza el entrenamiento comparativo
+          con esa configuración congelada.
+        dod:
+          - Pérdida por ejemplo ponderada antes de promediar; pesos no negativos y normalización explícitos, incluidos
+            rewards negativos
+          - Sin cabeza Q ni bootstrap; equivalencia con CE base para pesos constantes y resto del protocolo comparable
+          - Prueba breve reproducible con configuración y comando documentados; no requiere una corrida completa
+          - F10.7 puede ejecutar el control con pesos/reward congelados en F11 sin modificar arquitectura ni pérdida
+
+    target_date: '2026-11-26'
+
   - id: F11
     issue: 64
-    name: "Modelo SQN-Bias seleccionado por validación"
+    name: Fijar configuración candidata SQN-Bias en validation
     status: backlog
     milestone: H4
     track: Reinforcement Learning
     team_track: B
     priority: critical
-    effort: 8
-    blocked_by: [F9.2, F10.5]
-    goal: "Combinar la mejor reward, escala y arquitectura encontradas en validation en el modelo principal."
-    motivation: "Consolidar los experimentos en una configuración única comparable con Sequential y SQN estándar."
-    deliverables: ["Modelo SQN-Bias", "Checkpoint y configuración final", "Tabla Sequential vs SQN vs SQN-Bias"]
-    exit_criteria: "Existe una variante de SQN con una señal de mitigación lo bastante clara para extenderla a nivel de lista."
+    effort: 3
+    blocked_by:
+      - F8.6
+      - F9.2
+      - F6.5
+    goal: Congelar recompensa y configuración candidata con arquitectura SQN fija para las ablaciones y réplicas.
+    motivation: La selección no espera a variantes arquitectónicas ni requiere superar un umbral de mejora inventado
+      después de ver resultados.
+    deliverables:
+      - Configuración y checkpoint candidato
+      - Manifiesto de datos, seeds, versiones y presupuesto
+    exit_criteria: La configuración está fijada con validation y puede reproducirse aunque la hipótesis de mejora
+      no se cumpla.
     checklist:
-      - "Seleccionar configuración solo con validation (reward, escala, α/β, γ)"
-      - "Entrenamiento completo con checkpoints reproducibles"
-      - "Evaluación inicial vs Sequential y SQN"
-      - "Estabilidad entre seeds preliminares"
+      - Criterio de selección de F4.5 aplicado exclusivamente en validation
+      - Medir una época y fijar presupuesto en cada equipo antes de lanzar las corridas completas
+      - Guardar semilla, hash de datos, versión del código, reward, escala, gamma y criterio de checkpoint
+      - Registrar explícitamente si el test ya se examinó en entregas anteriores
+    target_date: '2026-11-26'
+    owner: carlosiskindacool
+
+  # F12
   - id: F12
     issue: 65
-    name: "SQN-Bias a nivel de slate (inspirado en SlateQ)"
-    status: backlog
+    name: Re-ranking por desviación de mediana respecto al historial
+    status: ready
     milestone: H4
-    track: Reinforcement Learning
-    team_track: B
-    priority: high
-    effort: 8
-    blocked_by: [F11]
-    goal: "Llevar la mitigación desde ítems individuales a propiedades del Top-K completo."
-    motivation: "El sesgo se mide sobre listas; optimizar solo Q(s,i) puede no controlar la composición del Top-K. No es una réplica de SlateQ: el dataset no contiene los slates mostrados."
-    deliverables: ["Variante SQN-Bias-Slate", "Comparación item-level vs slate-level"]
-    exit_criteria: "Se produce un Top-K cuya composición responde a la señal anti-bias y se evalúa si mejora sobre SQN-Bias."
+    track: Evaluation
+    team_track: A
+    priority: critical
+    effort: 5
+    blocked_by: []
+    goal: Comparar la mitigación aprendida por SQN con reducir directamente el mismo desajuste de mediana al seleccionar
+      el Top-10, sin reentrenar.
+    motivation: Elias elige alinear el re-ranking al criterio principal. Se sustituye la propuesta composicional
+      por una penalización de mediana; la enumeración de 66 composiciones y JSD quedan fuera del alcance activo.
+    deliverables:
+      - Re-ranker de mediana reproducible con costo medido
+      - Fronteras de validation sobre SASRec y SQN de referencia
+    exit_criteria: F12.1 y F12.2 completas; objetivo alineado a |delta_u| y optimalidad/costo delimitados al universo
+      de candidatos declarado.
     checklist:
-      - "Representación de slate a partir de candidatos"
-      - "Reward de lista basada en mediana"
-      - "Reward de lista basada en calibración head/mid/tail"
-      - "Selección tractable con candidatos Top-N"
-      - "Comparación item-level vs slate-level"
+      - 'Objetivo: suma de scores de relevancia estimada menos lambda * |delta_u|/100 de la lista seleccionada'
+      - Popularidad y mediana del historial fijas desde train; el signo se evalúa además de la magnitud
+      - Comparaciones con y sin reranking sobre los mismos candidatos por modelo; declarar protocolo de candidatos
+        y diferencias entre modelos
+      - Optimizador de mediana, sin enumeración de composiciones; no afirmar optimalidad de nDCG ni sobre todo
+        el catálogo si hay truncamiento
+    plan_dependencies:
+      - F4.5
+    previous_scope: 'SQN-Bias a nivel de slate / SlateQ: descartado para este cierre por falta de un entorno de
+      exposición y respuesta.'
+    target_date: '2026-11-26'
+    tasks:
+      - id: F12.1
+        issue: 122
+        name: Implementar el re-ranking por mediana y verificar su optimalidad en candidatos
+        status: ready
+        track: Evaluation
+        team_track: A
+        owner: eayaach
+        priority: critical
+        effort: 3
+        blocked_by:
+          - F4.5
+          - F5.4
+        deliverable: Re-ranker por mediana, verificación exhaustiva pequeña y benchmark de costo
+        branch: f12/f12-1
+        milestone: H4
+        description: 'Para S de 10 ítems, maximizar suma_i q_u(i) - lambda * |mediana(P(S))-m_u|/m_u, con m_u la mediana
+          del historial de train. Fijar transformación/escala de q antes del barrido; es una señal del modelo, no
+          relevancia real. Prototipo exacto en candidatos acotados: ordenar por P (desempate item_id), enumerar los
+          posibles ítems centrales 5 y 6, y para cada pareja elegir los cuatro mejores scores anteriores y cuatro
+          posteriores; precomputar esos mejores conjuntos. Ordenar la lista final por q. Medir costo antes de fijar
+          N; comparar con búsqueda exhaustiva pequeña, incluidos empates. No usar 66 composiciones ni JSD. La optimalidad
+          solo cubre este objetivo aditivo en los candidatos declarados, no nDCG, preferencias ni todo el catálogo.
+          Definir fallback para m_u <= 0 y listas/candidatos insuficientes.'
+        dod:
+          - Objetivo, scores/normalización, mediana de train, desempates y universo/regla de candidatos documentados
+            y reproducibles
+          - Verificación contra búsqueda exhaustiva con K par, empates de popularidad y lambda=0 reproduciendo el
+            Top-K base
+          - Medir N y costo en validation antes de evaluar la cohorte completa; optimizador exacto solo en el pool
+            declarado; registrar efecto del truncamiento
+          - Mismo pool con/sin reranking para cada modelo; protocolo de candidatos común y diferencias entre pools
+            de modelos declaradas
+          - Funciona sobre SASRec, SQN, control ponderado y SAC estable; guarda scores/listas y el desajuste individual
+        target_date: '2026-11-25'
+      - id: F12.2
+        issue: 123
+        name: Medir la frontera calidad-desajuste del re-ranking por mediana
+        status: backlog
+        track: Evaluation
+        team_track: A
+        owner: carlosiskindacool
+        priority: critical
+        effort: 3
+        blocked_by:
+          - F12.1
+          - F4.6
+          - F6.5
+        deliverable: reports/reranking.md y fronteras de validation
+        branch: f12/f12-2
+        milestone: H4
+        description: Barrer pocos lambda en validation sobre SASRec y SQN de referencia con perfiles de train y protocolo
+          común de candidatos. Comparar nDCG@10 contra mediana(|delta_u|), conservando el desajuste con signo y los
+          tres grupos de usuarios. Seleccionar bajo la tolerancia relativa de nDCG <= 5% frente a SASRec, global y
+          en cada grupo. Si ningún punto cumple, reportarlo; no ampliar el umbral con test. Reutilizar el mismo procedimiento
+          para SQN-Bias, controles y SAC cuando estén disponibles, sin convertir el re-ranking en una nueva pregunta
+          principal.
+        dod:
+          - Frontera nDCG vs mediana(|delta_u|), con lambda=0 y desviación con signo, global y por grupo
+          - Mismo componente sobre SASRec y SQN; pools, truncamiento, escalas y costo registrados
+          - Puntos elegidos solo con validation bajo el umbral acordado; regla de selección y restricciones fijadas
+            antes de nuevos resultados de test
+          - Regiones head/middle/tail se usan para calidad observada, no para cuotas, JSD ni objetivo composicional
+        target_date: '2026-11-25'
+
+  # F13
+  # F13
   - id: F13
     issue: 66
-    name: "Análisis niche/middle/mainstream controlando history length"
+    name: Análisis niche/middle/mainstream controlando history length
     status: in_progress
     milestone: H4
     track: Evaluation
     team_track: A
     priority: high
-    goal: "Separar el efecto de mainstreaminess del largo de historial."
-    motivation: "El análisis posterior a H1 mostró que history length explica gran parte de las diferencias de nDCG y modifica %ΔMedian; además, el resultado por grupo de MostPopular es tautológico."
-    deliverables: ["Tablas estratificadas", "Conclusiones corregidas sobre RQ2b"]
-    exit_criteria: "Toda afirmación sobre niche/mainstream controla explícitamente por cantidad de historial."
-    plan_dependencies: [F11, F12]
+    goal: Separar el efecto de mainstreaminess del largo de historial.
+    motivation: El análisis posterior a H1 mostró que history length explica gran parte de las diferencias de
+      nDCG y modifica %ΔMedian; además, el resultado por grupo de MostPopular es tautológico.
+    deliverables:
+      - Tablas estratificadas
+      - Conclusiones corregidas sobre RQ2b
+    exit_criteria: Toda afirmación sobre niche/mainstream controla explícitamente por cantidad de historial.
+    plan_dependencies:
+      - F11
+      - F12
     tasks:
       - id: F13.1
         issue: 67
-        name: "Herramienta de análisis estratificado por history length aplicada a los baselines"
+        name: Herramienta de análisis estratificado por history length aplicada a los baselines
         status: done
         track: Evaluation
         team_track: A
@@ -1229,116 +1993,195 @@ phases:
         effort: 3
         blocked_by: []
         milestone: H2
-        deliverable: "src/report/stratified.py + tablas por grupo × quintil de historial"
+        deliverable: src/report/stratified.py + tablas por grupo × quintil de historial
         branch: f13/stratified-baselines
-        description: >-
-          Quintiles (o bins) de n_train_items y métricas por modelo × grupo × estrato. Se puede correr ya
-          sobre el split de H1 y volver a correr tras F3.3. Debe señalar que el resultado por grupo de
-          MostPopular es tautológico (los grupos se definen por el denominador de %ΔMedian). Insumo para
-          corregir RQ2b en el Midterm.
+        description: Quintiles (o bins) de n_train_items y métricas por modelo × grupo × estrato. Se puede correr
+          ya sobre el split de H1 y volver a correr tras F3.3. Debe señalar que el resultado por grupo de MostPopular
+          es tautológico (los grupos se definen por el denominador de %ΔMedian). Insumo para corregir RQ2b en
+          el Midterm.
         dod:
-          - "Tablas generadas por código desde los resultados persistidos"
-          - "Lectura corregida de RQ2b escrita"
+          - Tablas generadas por código desde los resultados persistidos
+          - Lectura corregida de RQ2b escrita
       - id: F13.2
         issue: 68
-        name: "Análisis estratificado final sobre todos los modelos"
+        name: Análisis estratificado final sobre todos los modelos
         status: backlog
         track: Evaluation
         team_track: A
         priority: medium
         effort: 2
-        blocked_by: [F13.1, F11, F12]
-        deliverable: "Tablas estratificadas finales"
+        blocked_by:
+          - F13.1
+          - F11
+          - F10.6
+          - F10.7
+          - F12.2
+          - F10.9
+        deliverable: Tablas estratificadas finales
         branch: f13/stratified-final
-        description: "Aplicar F13.1 a Sequential, SQN, SQN-Bias y SQN-Bias-Slate."
+        description: Comparar modelos finales con y sin el mismo re-ranking por grupos de usuario y quintiles de historial.
+          Reportar tamaño de estratos y distribución de la desviación individual; usar las métricas acordadas en F4.5
+          y evitar inferir causalidad del grupo. Incluir SAC si hay una corrida estable; si se descarta en el piloto,
+          identificar la exclusión y su motivo.
         dod:
-          - "Tablas incluidas en la evaluación final"
+          - Tablas por grupo y quintil con tamaños y métricas acordadas
+          - Comparaciones pareadas sobre los mismos usuarios e interpretación de heterogeneidad
+        milestone: H4
+        target_date: '2026-11-27'
+        owner: carlosiskindacool
+
+  # F14
   - id: F14
     issue: 69
-    name: "Ablation study del aporte de cada componente"
+    name: 'Síntesis de ablaciones: re-ranking de mediana, recompensa y bootstrap'
     status: backlog
     milestone: H4
     track: Experiments
     team_track: C
     priority: high
     effort: 5
-    blocked_by: [F11, F12, F13.2]
-    goal: "Mostrar qué parte del sistema produce cada mejora."
-    motivation: "Una mejora conjunta no dice si viene de la reward, del Q-head, de usar Q en inferencia o del slate."
-    deliverables: ["Tabla de ablaciones", "Interpretación de cada componente"]
-    exit_criteria: "El proyecto explica no solo qué modelo gana, sino por qué."
+    blocked_by:
+      - F10.6
+      - F10.7
+      - F12.2
+      - F10.9
+    goal: Interpretar el resultado de SQN en la pregunta original usando controles de selección de lista, recompensa
+      y bootstrap.
+    motivation: Los controles explican qué aporta SQN a reducir el desajuste con el historial; no sustituyen la
+      pregunta original por una investigación de composición.
+    deliverables:
+      - Tabla de ablaciones
+      - Interpretación de cada componente
+    exit_criteria: Cada pregunta se responde con evidencia, incluyendo efectos nulos o negativos.
     checklist:
-      - "Sequential vs SQN"
-      - "SQN vs SQN-Bias"
-      - "SQN-Bias vs Q-aware"
-      - "Item-level vs slate-level"
-      - "Matriz de componentes activos por experimento"
+      - SASRec vs SQN sin mitigación vs SQN-Bias
+      - Gamma 0 vs 0.5 con configuración fija
+      - Control supervisado ponderado sin Q
+      - SQN vs SAC con la misma recompensa y gamma; distinguir ponderación por Q aprendido del peso por recompensa
+        inmediata
+      - Cada modelo con y sin el mismo re-ranking por mediana; mismo criterio |delta_u| y protocolo de candidatos
+      - Matriz de componentes y afirmaciones delimitadas al experimento offline
+    target_date: '2026-11-27'
+    owner: dgolzm
+
+  # F15
   - id: F15
     issue: 70
-    name: "Robustez, múltiples seeds y significancia estadística"
+    name: Réplicas de la comparación central, incertidumbre y costo
     status: backlog
     milestone: H4
     track: Experiments
     team_track: C
     priority: high
     effort: 5
-    blocked_by: [F14]
-    goal: "Comprobar que las mejoras no dependen de una inicialización, de una definición de popularidad o de ruido de muestreo."
-    motivation: "Los modelos DL/RL son sensibles a la seed y el supervisor pidió más rigor."
-    deliverables: ["Resultados multi-seed", "Intervalos de confianza", "Robustness checks"]
-    exit_criteria: "Las conclusiones principales se mantienen bajo variaciones razonables del setup."
+    blocked_by:
+      - F11
+      - F10.6
+      - F10.7
+      - F10.9
+    goal: Separar variación entre entrenamientos de incertidumbre entre usuarios, con presupuesto acotado.
+    motivation: El bootstrap por usuario no mide variación entre semillas y un efecto pequeño requiere réplicas.
+    deliverables:
+      - Resultados multi-seed
+      - Intervalos de confianza
+      - Robustness checks
+    exit_criteria: La comparación central tiene al menos tres semillas y evidencia pareada; otras sensibilidades
+      quedan fuera del cierre.
     checklist:
-      - "Al menos 3 seeds para los modelos principales (mean ± std)"
-      - "Bootstrap o test pareado por usuario para ΔnDCG y Δ%ΔMedian"
-      - "Repetir con play_count y unique_user_count"
-      - "Sensibilidad de λ/α/β/γ"
-      - "Costo computacional registrado"
+      - Al menos 3 seeds para la comparación central; declarar cuáles modelos tienen una sola corrida
+      - Media y dispersión entre seeds y diferencias pareadas sobre los mismos usuarios
+      - Reutilizar F4.4; adaptar bootstrap a los estadísticos acordados en F4.5
+      - Fijar muestra y presupuesto tras medir hardware, antes de la evaluación final
+      - Registrar tiempo, memoria y costo; posponer otra definición de popularidad y grandes barridos de hiperparámetros
+      - Si SAC se selecciona como modelo central en F10.9, incluir al menos 3 seeds y su ablación de gamma; un
+        piloto aislado se declara preliminar
+    target_date: '2026-11-27'
+    owner: carlosiskindacool
+    collaborators:
+      - eayaach
+      - dgolzm
+
+  # F16
   - id: F16
     issue: 71
-    name: "Evaluación final y frontera relevancia–bias"
+    name: Evaluación final de la mitigación con SQN y conclusiones por grupos de usuario
     status: backlog
     milestone: H4
     track: Evaluation
     team_track: A
     priority: high
     effort: 5
-    blocked_by: [F15]
-    goal: "Comparar todos los modelos y responder las RQs con una lectura conjunta de calidad y sesgo."
-    motivation: "No se busca minimizar el sesgo a cualquier costo, sino mejorar el trade-off."
-    deliverables: ["Tabla final", "Gráficos finales", "Respuesta cuantitativa a las RQs"]
-    exit_criteria: "Todas las RQs pueden responderse con evidencia experimental consistente."
+    blocked_by:
+      - F15
+      - F14
+      - F13.2
+      - F5.6
+      - F12.2
+    goal: ¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad competitiva?
+      Responder con los grupos de usuarios como eje de conclusiones, controlando el largo del historial.
+    motivation: No se busca minimizar el sesgo a cualquier costo, sino mejorar el trade-off.
+    deliverables:
+      - Tabla final
+      - Gráficos finales
+      - Respuesta cuantitativa a las RQs
+    exit_criteria: Respuesta reproducible a la RQ original, con magnitud/dirección del sesgo, calidad y heterogeneidad
+      por grupo; declarar efectos nulos, umbral incumplido o controles superiores.
     checklist:
-      - "Tabla final: Random, MostPop, ItemKNN, Sequential, SQN, SQN-Bias, SQN-Bias-Slate × nDCG, Recall, %ΔMedian, ARP, APLT, Coverage, Gini"
-      - "Curva nDCG vs %ΔMedian"
-      - "Resultados por grupo controlados por historial"
-      - "Modelo recomendado justificado con varias métricas"
+      - Tabla con Random/MostPopular/ItemKNN, SASRec, baseline secuencial adicional, SQN de referencia, SQN-Bias,
+        gamma 0 y control ponderado; incorporar SAC de Xin con su alcance y número de seeds, o documentar su descarte
+        por inestabilidad
+      - Resultados con y sin el mismo re-ranking por mediana en los modelos centrales; sin objetivo de composición
+      - 'Solo suite acordada: mediana(|delta_u|), desviación con signo, nDCG/Recall y calidad por regiones; sin
+        ARP/APLT/Coverage/Gini; unidades y definiciones en el cuerpo'
+      - Curvas y puntos seleccionados en validation; test sin ajustar decisiones a sus resultados
+      - Heterogeneidad por grupo/historial, incertidumbre y limitaciones de relevancia observada
+      - 'Calidad competitiva: verificar la caída relativa de nDCG <= 5% frente a SASRec global y por cada grupo;
+        incumplimientos visibles, sin cambiar el criterio tras test'
+    target_date: '2026-11-27'
+    owner: carlosiskindacool
+
   - id: F17
     issue: 72
-    name: "Cierre, limitaciones y entrega final reproducible"
-    status: backlog
+    name: Cierre, limitaciones y entrega final reproducible
+    status: ready
     milestone: H3
     track: Writing
     team_track: null
     priority: high
     effort: 8
-    blocked_by: [F16]
-    goal: "Convertir los experimentos en una entrega defendible y reproducible."
-    motivation: "Es RL offline sobre logs de escucha, no exposición real: las conclusiones deben respetar ese límite."
-    deliverables: ["Paper final", "Repo reproducible", "README de reproducción", "Artefactos experimentales"]
-    exit_criteria: "Otra persona puede entender, ejecutar y auditar el pipeline completo, y las conclusiones se limitan al alcance real de los datos."
+    blocked_by: []
+    goal: Redactar en paralelo y entregar resultados, código y límites del estudio de forma reproducible.
+    motivation: La escritura y organización de artefactos pueden empezar con los resultados existentes; la versión
+      final necesita F16.
+    deliverables:
+      - Paper final
+      - Repo reproducible
+      - README de reproducción
+      - Artefactos experimentales
+    exit_criteria: Otra persona puede entender, ejecutar y auditar el pipeline completo, y las conclusiones se
+      limitan al alcance real de los datos.
     checklist:
-      - "Conclusiones por RQ (principal, reward, arquitectura)"
-      - "Limitaciones: escuchas, no slates mostrados ni rechazos; evaluación offline"
-      - "Pipeline reproducible: descarga, preprocessing, splits, entrenamiento, evaluación"
-      - "Revisión de estilo académico del texto final"
-      - "Checkpoints, configs, tablas, figuras y README"
+      - 'Borrador desde ahora: problema, trabajos relacionados (SQN, SMORL y calibración/re-ranking), método y
+        protocolo'
+      - Definir ecuaciones y motivación de recompensas y métricas en el cuerpo principal
+      - Mostrar pérdidas, TD/Q como diagnóstico y métricas de validation; explicar por qué la reward media del
+        log no evalúa una política
+      - Explicar explícitamente las métricas de popularidad que empeoran y los efectos nulos
+      - Condensar cambios del plan y justificaciones en la sección correspondiente
+      - 'Para cerrar: incorporar F16, conclusiones por pregunta y límites offline/MNAR'
+      - Enlace de GitHub en el documento y código/configs/comandos de reproducción dentro de la entrega
+      - README, checkpoints/manifiesto, tablas/figuras generadas por código y revisión grupal
+    target_date: '2026-11-28'
+    owner: eayaach
+    collaborators:
+      - carlosiskindacool
+      - dgolzm
 
-# Entregas académicas que no son fases científicas del plan.
 deliveries:
   - id: D-H2
     issue: 73
-    name: "Informe Midterm (H2)"
-    status: ready
+    name: Informe Midterm (H2)
+    status: done
     milestone: H2
     track: Writing
     team_track: null
@@ -1346,68 +2189,133 @@ deliveries:
     effort: 5
     blocked_by: []
     deliverable: reports/entrega_2/
-    description: >-
-      Informe de 3–4 páginas exigido por el enunciado: progreso de la solución, experimentación y
-      evaluación intermedia, análisis preliminar, problemas identificados y revisión del plan con
-      justificación de ajustes (plan maestro de 18 fases, corrección de RQ2b). Meta de resultados:
-      baselines bajo split temporal, baseline secuencial (F5) y SQN base (F6) comparados.
+    description: 'Informe de 3–4 páginas exigido por el enunciado: progreso de la solución, experimentación y
+      evaluación intermedia, análisis preliminar, problemas identificados y revisión del plan con justificación
+      de ajustes (plan maestro de 18 fases, corrección de RQ2b). Meta de resultados: baselines bajo split temporal,
+      baseline secuencial (F5) y SQN base (F6) comparados. Cierre administrativo 2026-11-23: la entrega ya fue
+      evaluada y Elias compartió el feedback y nota 3.9. No se afirma que la PR histórica #113 esté mergeada.'
     dod:
-      - "PDF entregado en Canvas antes del 6 nov 20:00"
-      - "Toda cifra respaldada por código del repo"
+      - PDF entregado en Canvas antes del 6 nov 20:00
+      - Toda cifra respaldada por código del repo
+    evidence:
+      - Feedback de la entrega y nota 3.9 compartidos por Elias el 2026-11-23.
   - id: D-H4
     issue: 74
-    name: "Póster (H4)"
-    status: backlog
+    name: Póster (H4)
+    status: ready
     milestone: H4
     track: Writing
     team_track: null
     priority: high
     effort: 3
-    blocked_by: [F16]
-    deliverable: "Póster impreso (LaTeX/Overleaf o PowerPoint)"
-    description: "Sesión presencial y reprobatoria; asistencia obligatoria."
+    blocked_by: []
+    deliverable: Póster impreso (LaTeX/Overleaf o PowerPoint)
+    description: Diseñar el póster desde ahora con resultados preliminares. La versión impresa final incorpora
+      F16 y las métricas acordadas; la impresión y asistencia siguen siendo obligatorias.
     dod:
-      - "Póster impreso y llevado a la sesión"
+      - Borrador del póster con formulación y comparaciones centrales
+      - Versión final consistente con F16 y figuras reproducibles
+      - Póster impreso y llevado a la sesión
+    target_date: '2026-12-03'
+    owner: dgolzm
+    collaborators:
+      - eayaach
+      - carlosiskindacool
 
-# Diferencias entre el plan maestro y el estado real del repositorio.
+  - id: D-H2-IA
+    issue: 110
+    name: Registro de IA y revisión histórica del Midterm
+    status: done
+    milestone: H2
+    track: Writing
+    team_track: null
+    priority: low
+    effort: 1
+    blocked_by: []
+    disposition: not_planned
+    description: 'Cierre administrativo 2026-11-23: registros de Carlos y Diego integrados en main mediante PRs
+      #112 y #114. La revisión pendiente del Midterm evaluado se sustituye por la revisión de la entrega final
+      en F17. No se afirma que ambos revisaran el informe completo ni se modifica la PR histórica #113.'
+    dod:
+      - Registros personales existentes en main; revisión pendiente trasladada a F17
+    evidence:
+      - reports/entrega_2/uso_ia_carlos.md
+      - reports/entrega_2/uso_ia_diego.md
+      - 'PRs #112 y #114 mergeadas.'
+
 discrepancies:
   - id: D1
-    topic: "Curso"
-    plan: "El encabezado del plan decía 'IIC3675 Aprendizaje Reforzado'."
-    repo: "README, propuesta y enunciado corresponden a IIC3633 Sistemas Recomendadores."
-    resolution: "Resuelta el 2026-11-01: el proyecto es de IIC3633 Sistemas Recomendadores; el plan maestro se corrigió."
+    topic: Curso
+    plan: El encabezado del plan decía 'IIC3675 Aprendizaje Reforzado'.
+    repo: README, propuesta y enunciado corresponden a IIC3633 Sistemas Recomendadores.
+    resolution: 'Resuelta el 2026-11-01: el proyecto es de IIC3633 Sistemas Recomendadores; el plan maestro se
+      corrigió.'
   - id: D2
-    topic: "F2 EDA"
-    plan: "PARCIAL; el supervisor notó que faltaban gráficos."
-    repo: "El código ya genera fig1 (historial), fig2 (long-tail log-log + curva acumulada) y fig5 (largo de secuencia), pero el PDF de la Entrega 1 solo incluye fig3. Faltan mainstreaminess y cobertura temporal."
+    topic: F2 EDA
+    plan: PARCIAL; el supervisor notó que faltaban gráficos.
+    repo: El código ya genera fig1 (historial), fig2 (long-tail log-log + curva acumulada) y fig5 (largo de secuencia),
+      pero el PDF de la Entrega 1 solo incluye fig3. Faltan mainstreaminess y cobertura temporal.
   - id: D3
-    topic: "F4 métricas"
-    plan: "PARCIAL; documentar ARP@K."
-    repo: "ARP@K está implementada y testeada (src/eval/bias.py, tests/test_metrics.py). Falta la definición formal y APLT, Coverage y Gini."
+    topic: F4 métricas
+    plan: PARCIAL; documentar ARP@K.
+    repo: ARP@K está implementada y testeada (src/eval/bias.py, tests/test_metrics.py). Falta la definición formal
+      y APLT, Coverage y Gini.
   - id: D4
-    topic: "F1 secuencias"
-    plan: "PENDIENTE."
-    repo: "Existen el lector streaming y un barrido con estadísticas por usuario (event_scan.json, user_events.parquet), pero no secuencias persistidas por par/evento."
-    resolution: "Resuelta el 2026-11-01 con F1.1: src/data/temporal.py persiste las secuencias en data/processed/sequences/."
+    topic: F1 secuencias
+    plan: PENDIENTE.
+    repo: Existen el lector streaming y un barrido con estadísticas por usuario (event_scan.json, user_events.parquet),
+      pero no secuencias persistidas por par/evento.
+    resolution: 'Resuelta el 2026-11-01 con F1.1: src/data/temporal.py persiste las secuencias en data/processed/sequences/.'
   - id: D5
-    topic: "Dependencias de fase"
-    plan: "F2, F3 y F4 dependen de F1; F5 depende de F0–F4; F10 de F7–F9; F13 de F11–F12."
-    repo: "Se modelan solo bloqueos técnicos a nivel de tarea: F2.3/F2.4, F3.1, F4.1/F4.2 y F13.1 pueden avanzar ya; F10.1–F10.3 se implementan tras F7.4 y solo F10.5 espera a F9.2. Las dependencias de fase del plan se conservan en plan_dependencies."
+    topic: Dependencias de fase
+    plan: F2, F3 y F4 dependen de F1; F5 depende de F0–F4; F10 de F7–F9; F13 de F11–F12.
+    repo: 'Se modelan solo bloqueos técnicos a nivel de tarea: F2.3/F2.4, F3.1, F4.1/F4.2 y F13.1 pueden avanzar
+      ya; F10.1–F10.3 se implementan tras F7.4 y solo F10.5 espera a F9.2. Las dependencias de fase del plan se
+      conservan en plan_dependencies.'
   - id: D6
-    topic: "Análisis estratificado (F13)"
-    plan: "F13 depende de F11–F12."
-    repo: "Se agregó F13.1 para corregir RQ2b sobre los baselines (insumo del Midterm). El análisis por quintiles hecho en la sesión del 1 nov no está versionado en el repo."
+    topic: Análisis estratificado (F13)
+    plan: F13 depende de F11–F12.
+    repo: Se agregó F13.1 para corregir RQ2b sobre los baselines (insumo del Midterm). El análisis por quintiles
+      hecho en la sesión del 1 nov no está versionado en el repo.
   - id: D7
-    topic: "Alcance del Midterm"
-    plan: "Objetivo de corto plazo: avanzar hasta F10."
-    repo: "El enunciado pide 'resultados preliminares de métodos nuevos' para el 6 nov."
-    resolution: "Resuelta el 2026-11-01: el equipo apunta a llegar al Midterm con SQN base (F6) entrenado y comparado con el baseline secuencial. F6 entra al milestone H2; F7 en adelante (validación de Q, estudio de rewards y variantes) queda para H4."
+    topic: Alcance del Midterm
+    plan: 'Objetivo de corto plazo: avanzar hasta F10.'
+    repo: El enunciado pide 'resultados preliminares de métodos nuevos' para el 6 nov.
+    resolution: 'Resuelta el 2026-11-01: el equipo apunta a llegar al Midterm con SQN base (F6) entrenado y comparado
+      con el baseline secuencial. F6 entra al milestone H2; F7 en adelante (validación de Q, estudio de rewards
+      y variantes) queda para H4.'
   - id: D8
-    topic: "Estructura del archivo de eventos (descubierta en F1.1)"
-    plan: "reports/rl_feasibility.md (H1) dice que el archivo viene agrupado por usuario y que no hace falta un sort global."
-    repo: "Falso: los usuarios aparecen intercalados en tramos cortos (en las primeras 2M filas, ~2.000 usuarios en ~63.000 tramos). Los conteos de empates (95.915) y de eventos fuera de orden (2.361.732) de ese reporte comparan solo filas adyacentes, así que no son exactos. Sí son correctas las estadísticas por usuario (n_events, primera y última escucha). src/data/temporal.py ordena en dos pasadas; el conteo exacto de empates es 404.713 (0,16%, en data/processed/sequences/info.json). El reporte de H1 no se modifica: es un resultado entregado."
+    topic: Estructura del archivo de eventos (descubierta en F1.1)
+    plan: reports/rl_feasibility.md (H1) dice que el archivo viene agrupado por usuario y que no hace falta un
+      sort global.
+    repo: 'Falso: los usuarios aparecen intercalados en tramos cortos (en las primeras 2M filas, ~2.000 usuarios
+      en ~63.000 tramos). Los conteos de empates (95.915) y de eventos fuera de orden (2.361.732) de ese reporte
+      comparan solo filas adyacentes, así que no son exactos. Sí son correctas las estadísticas por usuario (n_events,
+      primera y última escucha). src/data/temporal.py ordena en dos pasadas; el conteo exacto de empates es 404.713
+      (0,16%, en data/processed/sequences/info.json). El reporte de H1 no se modifica: es un resultado entregado.'
   - id: D9
-    topic: "Double Q-learning del SQN (F6.2)"
-    plan: "F6.2: 'TD loss con red target/copia según Xin et al. (2020)'."
-    repo: "El Algoritmo 1 de Xin et al. (2020) usa dos redes que aprenden y se alternan con una moneda en cada paso, sin sincronizarse (van Hasselt 2010). F6.2 implementó una copia congelada que se sincroniza cada target_every pasos (estilo DQN). En F6.4 Q sube un escalón en cada sincronización y no converge con ninguna recompensa ni con el placebo. src/report/sqn_td_variants.py compara la variante del paper (double_q: swap) y un max restringido al top-10 supervisado (next_topk: 10) con la actual; la ruta la decide el equipo en F6.3 y va en un ADR."
-    resolution: "Resuelta el 2026-11-04 con ADR-008: SQN usa el Double Q del Algoritmo 1 (double_q: swap) con el doble de épocas y paciencia que SASRec (sequential.sqn.train). La copia sincronizada de F6.2 queda solo para reproducir F6.4 y reports/sqn_td_variants.md."
+    topic: Double Q-learning del SQN (F6.2)
+    plan: 'F6.2: ''TD loss con red target/copia según Xin et al. (2020)''.'
+    repo: 'El Algoritmo 1 de Xin et al. (2020) usa dos redes que aprenden y se alternan con una moneda en cada
+      paso, sin sincronizarse (van Hasselt 2010). F6.2 implementó una copia congelada que se sincroniza cada target_every
+      pasos (estilo DQN). En F6.4 Q sube un escalón en cada sincronización y no converge con ninguna recompensa
+      ni con el placebo. src/report/sqn_td_variants.py compara la variante del paper (double_q: swap) y un max
+      restringido al top-10 supervisado (next_topk: 10) con la actual; la ruta la decide el equipo en F6.3 y va
+      en un ADR.'
+    resolution: 'Resuelta el 2026-11-04 con ADR-008: SQN usa el Double Q del Algoritmo 1 (double_q: swap) con
+      el doble de épocas y paciencia que SASRec (sequential.sqn.train). La copia sincronizada de F6.2 queda solo
+      para reproducir F6.4 y reports/sqn_td_variants.md.'
+  - id: D10
+    date: '2026-11-23'
+    status: resolved_in_current_plan
+    description: 'Reenfoque solicitado por Elias tras feedback RL/RSYS: reemplazar SlateQ y búsqueda arquitectónica/factorial
+      por re-ranking y controles; elegir métricas con Elias antes de nuevos experimentos. Se conserva el plan
+      maestro DOCX como histórico; el alcance actual vive en YAML y ADR-010. Se reconcilia F2.5, cerrada en GitHub
+      pero ready en YAML.'
+  - id: D11
+    date: '2026-11-23'
+    status: resolved_in_current_plan
+    description: 'Corrección explícita de Elias: preservar RQ3 original, retirar ARP/APLT/Coverage/Gini de la
+      suite final y reemplazar re-ranking por composición por uno que penaliza directamente la magnitud de desviación
+      de mediana. Grupos de usuario e historial son el eje de análisis; implementación pendiente en F4.6/F12.1.
+      ADR-010 sustituye la selección de métricas propuesta en ADR-009.'

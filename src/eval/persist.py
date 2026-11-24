@@ -1,7 +1,7 @@
 """F3.1 — Guardar las listas Top-K de una evaluación con su configuración exacta, y volver a puntuarlas.
 
-Guardar las listas (y no solo las métricas) permite calcular métricas nuevas (APLT, Coverage, Gini, F4) o
-cortes por grupo sin volver a correr los modelos.
+Guardar las listas permite aplicar la suite final (ADR-010) y cortes por grupo sin volver a correr
+los modelos. La suite histórica sigue disponible mediante suite="legacy".
 
     run_dir/topk.parquet      user_idx, rank (1..k), item_idx
     run_dir/per_user.parquet  métricas por usuario (mismas columnas que `evaluate`)
@@ -31,7 +31,12 @@ def save_run(run_dir, users, recs, per_user, config):
 def load_topk(run_dir):
     """(users, recs) con recs de forma (n_users, k), en el orden en que se guardaron."""
     t = pd.read_parquet(run_dir / "topk.parquet").sort_values(["user_idx", "rank"], kind="stable")
+    if t.empty or not np.issubdtype(t["rank"].dtype, np.integer) or not np.issubdtype(t["item_idx"].dtype, np.integer):
+        raise ValueError("saved lists must be nonempty with integer ranks and items")
     k = int(t["rank"].max())
+    counts = t.groupby("user_idx", sort=False).size()
+    if k < 1 or not (counts == k).all() or not np.array_equal(t["rank"].to_numpy(), np.tile(np.arange(1,k+1),len(counts))):
+        raise ValueError("saved lists require consecutive ranks 1..k for every user")
     users = t.user_idx.to_numpy()[::k]
     return users, t.item_idx.to_numpy().reshape(-1, k)
 
@@ -41,8 +46,12 @@ def load_run(run_dir):
             pd.read_parquet(run_dir / "per_user.parquet"))
 
 
-def score_lists(recs, users, data, k=None):
+def score_lists(recs, users, data, k=None, suite=None):
     """Métricas por usuario de listas ya generadas. Mismo cálculo que `evaluate`, sin el modelo."""
+    from .runner import evaluation_suite
+    if evaluation_suite(data, suite) == "final":
+        from .final import FinalScorer
+        return FinalScorer(data).score(recs, users, k)
     users = np.asarray(users)
     k = k or recs.shape[1]
     items = data.items.sort_values("item_idx")

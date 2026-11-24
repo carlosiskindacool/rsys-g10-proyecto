@@ -25,8 +25,8 @@ import pandas as pd
 from scipy.stats import wilcoxon as _wilcoxon
 
 # Estadístico con que se reporta cada métrica por usuario (columnas de `evaluate`).
-STATS = {"ndcg": "mean", "recall": "mean", "arp": "mean", "aplt": "mean", "delta_median": "median"}
-LABELS = {"ndcg": "nDCG@10", "recall": "Recall@10", "arp": "ARP@10", "aplt": "APLT@10",
+STATS = {"abs_delta_median": "median", "ndcg": "mean", "recall": "mean", "arp": "mean", "aplt": "mean", "delta_median": "median"}
+LABELS = {"abs_delta_median": "Median abs %ΔMedian", "ndcg": "nDCG@10", "recall": "Recall@10", "arp": "ARP@10", "aplt": "APLT@10",
           "delta_median": "Median %ΔMedian"}
 N_BOOT = 1000
 

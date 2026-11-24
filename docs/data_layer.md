@@ -118,8 +118,9 @@ Una ventana de 50 eventos abarca ~110 días y ~15 ítems nuevos; una de 200, ~28
 ## 7. Evaluación
 
 - Se rankea el catálogo completo menos lo que el usuario ya escuchó (`exclude_seen`, como en H1).
-- Métricas: nDCG@10, Recall@10, ARP@10 y %ΔMedian (`src/eval/`). Las de exposición (APLT, Coverage, Gini)
-  llegan con F4.
+- Suite final (ADR-010): nDCG/Recall@10, magnitud y signo del desajuste de mediana y calidad regional,
+  con grupos/quintiles fijados desde train. [API y reproducción](evaluacion_final.md). Las métricas de
+  exposición quedan únicamente en compatibilidad histórica; no forman parte de las salidas finales.
 - **Popularidad y perfiles (F1.6):** calculados solo con el train temporal, con las mismas definiciones que H1.
 
   ```python
@@ -163,7 +164,7 @@ from src.eval.persist import save_run
 d = load_temporal_dataset("val")       # o "test" al final
 m.fit(d)                               # baselines; tu modelo se entrena con train
 m.set_history(d.history_csr)           # lo escuchado antes del corte
-per_user, recs = evaluate(m, d, k=10)  # mismas métricas que H1
+per_user, recs = evaluate(m, d, k=10)  # suite final temporal (ADR-010)
 save_run(run_dir, d.eval_user_idx, recs, per_user, config)   # F3.1: guarda listas y configuración
 ```
 

@@ -76,6 +76,21 @@ No las cambies sin que la persona lo pida explícitamente:
   contradicción entre el plan y el código, regístrala en `discrepancies` del YAML y avisa.
 - Las decisiones metodológicas se documentan en `docs/decisions/` y pasan por PR.
 
+## Hilo lógico y hallazgos de investigación
+
+El argumento vivo del proyecto está en [`docs/hilo_logico_investigacion.md`](docs/hilo_logico_investigacion.md).
+Léelo antes de interpretar resultados o proponer cambios a métricas, recompensas o experimentos.
+
+- A medida que iteres, documenta allí los hallazgos importantes: mejoras, efectos nulos o negativos,
+  diferencias entre grupos, fallos de estabilidad y observaciones que cambien una hipótesis o conclusión.
+  Actualiza el registro de evidencia y los párrafos afectados; separa observación, interpretación y próximo paso.
+- Enlaza el reporte generado por código y la corrida/configuración que respaldan el hallazgo. Distingue
+  validation de test, pilotos de resultados replicados y bootstrap de variación entre semillas.
+  Conserva las reglas científicas sobre resultados reproducibles y uso de test.
+- Este documento mantiene el hilo del argumento. Las decisiones metodológicas siguen en `docs/decisions/`
+  y los estados/dependencias en `planning/project_plan.yaml` y GitHub. Si un hallazgo exige cambiar el método,
+  registra también la decisión y el ajuste del plan siguiendo las reglas vigentes.
+
 ## Convenciones
 
 - Python con el entorno de `requirements.txt` (`.venv/`). Antes de abrir un PR, corre `pytest -q`.

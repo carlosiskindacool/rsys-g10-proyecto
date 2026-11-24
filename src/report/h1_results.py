@@ -117,7 +117,7 @@ def run(cfg=None, seed=42, k=10, extra_knn=True, reuse=True):
             print(f"{name}: evaluación reutilizada de {cache.name}", flush=True)
         else:
             m.fit(d)
-            pu, _ = evaluate(m, d, k=k, batch=1000, verbose=True)
+            pu, _ = evaluate(m, d, k=k, batch=1000, verbose=True, suite="legacy")
             pu.to_parquet(cache, index=False)
         per_user[name] = pu
         rows[name] = aggregate(pu, k)

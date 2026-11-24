@@ -146,6 +146,23 @@ d = load_temporal_dataset("val")         # F3.2: misma API que load_dataset, en 
 ([ADR-006](docs/decisions/ADR-006-split-temporal.md)). Para un modelo secuencial, los eventos de un usuario
 en `load_sequences` con posición `< train_end` son train, `< val_end` val y el resto test.
 
+## Evaluación final acordada (ADR-010)
+
+```bash
+.venv/bin/python -m src.report.final_metrics --cut val
+```
+
+Reevalúa las listas guardadas de los modelos disponibles sin reentrenar. Genera
+`reports/final_metrics_val.md` y artefactos completos en `data/processed/runs/final_metrics/val/`:
+magnitud individual y dirección del desajuste, nDCG/Recall y calidad regional, por grupo y
+quintil fijo de historial, con bootstrap y restricciones de calidad. Descubre modelos nuevos
+por sus listas/configuraciones, exige la misma cohorte y enumera pilotos omitidos.
+
+La suite final es la opción temporal configurada; los generadores históricos usan compatibilidad
+`legacy`. Para el resultado final se usa `--cut test`, con las decisiones ya fijadas en validation.
+Definiciones, API y artefactos: [guía de evaluación final](docs/evaluacion_final.md).
+Argumento y hallazgos: [hilo lógico](docs/hilo_logico_investigacion.md).
+
 ## Modelos y métricas
 
 ```python

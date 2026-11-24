@@ -1832,10 +1832,12 @@ phases:
       - id: F10.9
         issue: 125
         name: Comparar SAC y SQN con recompensa y presupuesto fijos
-        status: backlog
+        status: in_progress
         track: Experiments
         team_track: C
         owner: carlosiskindacool
+        collaborators:
+          - eayaach
         priority: high
         effort: 5
         blocked_by:
@@ -1864,6 +1866,22 @@ phases:
             F15; no atribuirle el resultado de la ablación de SQN
           - Checkpoint/configuración y métricas por usuario persistidos para corridas estables; fallos registrados
             explícitamente, sin exigir una mejora positiva
+        prepilot_scope: Elias autoriza prepiloto con B para calibrar SAC antes de la señal anti-sesgo. Mantener
+          dependencias originales para comparación final; no cerrar F10.9 con este prepiloto.
+        prepilot_configuration: config/sac_b_pilot.yaml
+
+        evidence:
+          - config/sac_b_pilot.yaml
+          - src/report/sac_b_pilot.py
+          - src/report/sac_b_pilot_report.py
+          - reports/sac_b_pilot.md
+          - docs/decisions/ADR-013-sac-b-pilot.md
+          - docs/sac_b_pilot.md
+          - config/sac_b_candidate.yaml
+          - 'B-only prepilot complete: two SAC warm-ups and matched SQN control; 237 tests passed'
+        remaining: Comparación anti-sesgo completa pendiente de dependencias, control ponderado y re-ranking.
+          La configuración B de presupuesto completo está preparada, todavía no ejecutada. No cerrar F10.9 con el prepiloto.
+
       - id: F10.10
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable

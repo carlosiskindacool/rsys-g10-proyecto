@@ -1,0 +1,29 @@
+# Candidate for a longer B-only run; NOT yet trained at the full budget.
+# T=384 had the best point estimates of the two fixed-budget prepilot variants.
+# This does not freeze T for a different anti-bias reward.
+# Run with --gamma 0.5; gamma is an explicit CLI argument.
+name: SAC
+source: https://arxiv.org/abs/2006.05779
+sac:
+  window: 50
+  d: 64
+  heads: 2
+  layers: 2
+  dropout: 0.2
+  double_q: swap
+  next_topk: null
+  reward: {discover: 1.0, relisten: 2.0}
+  warmup_updates: 384
+  negative_q: allow
+  td_weight: 1.0
+monitor: {enabled: true, every: 25, probe_every: 50}
+train:
+  n_train_users: 10000
+  n_val_users: 5000
+  batch_size: 512
+  max_epochs: 20
+  patience: 6
+  lr: 0.001
+  seed: 42
+  log_every: 200
+  selection_start_update: 385

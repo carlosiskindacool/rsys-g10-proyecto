@@ -24,8 +24,10 @@ con la evidencia; se actualiza al obtener hallazgos importantes.
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
 | [009](ADR-009-evaluacion-nicho.md) | Propuesta histórica de evaluación de nicho | Selección sustituida por ADR-010 | F4 / F8 |
-| [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Implementada/verificada en val; PR pendiente | F4.5 #116 / F4.6 #117 / F12 #65 |
-| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Implementado/verificado; integración pendiente | #118 / #119 / #122 |
+| [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Integrada en main (#128) | F4.5 #116 / F4.6 #117 / F12 #65 |
+| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Integrada en main (#130 vía #128) | #118 / #119 / #122 |
+| [012](ADR-012-sac-xin.md) | SAC de Xin separado de SQN | Implementado/verificado; PR #131 | #124 |
+| [013](ADR-013-sac-b-pilot.md) | Prepiloto B con presupuesto común | Ejecutado; comparación final pendiente | #125 (parcial) |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -571,3 +573,9 @@ distintos, no una ablación causal de warm-up ni una comparación final. Se mant
 y #49/#50/#56/#57 para señal/escala; #127 sigue pendiente. Los hallazgos están en el hilo lógico.
 
 Cierre administrativo de #118/#119/#122: su código y evidencia ya están integrados en main mediante #130 y #128. Al haberse integrado #130 primero sobre una rama intermedia, las issues no se cerraron automáticamente; se cierran como completed, con YAML done ya presente en main.
+
+Prepiloto B autorizado por Elias, con Carlos como owner de #125 y Elias colaborador. Diseño fijado en ADR-013/config/sac_b_pilot.yaml antes de resultados: dos warm-ups y un control SQN pequeño, mismo presupuesto, inicialización y ventana de selección. Fuente: [reporte generado](../../reports/sac_b_pilot.md). Suite completa: 237 passed.
+
+Ambas variantes SAC mejoran las estimaciones de calidad frente al control acotado; T384 es el mejor punto observado. Los snapshots de MPS muestran pequeñas diferencias numéricas previas a la transición, pese a inicialización idéntica. Los intervalos por usuario no cubren esa variación ni las semillas. Se conserva SQN-B completo sin reentrenarlo y sus hashes no cambian. No es una demostración de mitigación ni de calidad competitiva frente a la referencia de mayor presupuesto.
+
+Se prepara config/sac_b_candidate.yaml para una corrida más larga con B: arquitectura, muestras y máximo presupuesto iguales al SQN-B existente. Fue validada su construcción y hashes de muestras; todavía no se entrena ese presupuesto completo. #125 permanece in_progress y conserva sus dependencias para la comparación anti-sesgo, re-ranking y control ponderado.

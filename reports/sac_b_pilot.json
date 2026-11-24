@@ -1,0 +1,296 @@
+{
+  "run_dir": "data/processed/runs/sac_b_pilot/v1",
+  "manifest": {
+    "spec": {
+      "name": "sac_b_calibration_v1",
+      "reward": {
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "gamma": 0.5,
+      "warmup_updates": [
+        128,
+        384
+      ],
+      "train": {
+        "n_train_users": 1000,
+        "n_val_users": 1000,
+        "limit": 65536,
+        "batch_size": 512,
+        "max_epochs": 6,
+        "patience": 6,
+        "lr": 0.001,
+        "seed": 42,
+        "log_every": 64,
+        "selection_start_update": 385
+      },
+      "monitor": {
+        "enabled": true,
+        "every": 32,
+        "probe_every": 128
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "alpha": 0.05
+      }
+    },
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+    "provenance": {
+      "base_commit": "4f9f2bd4e24bc2ecaaec3fcd7d8b1dbb8bb1708a",
+      "source_sha256": {
+        "src/models/sac/loss.py": "4fdf85e0d313df6f5e87b7c1129785ad38c28eeed77c8ded464259931d92e47d",
+        "src/models/sac/monitor.py": "920400742785a758bf9b0d65aab1b4844a3b9a212ebe598856c35a6df11db5c2",
+        "src/models/sac/recommender.py": "a83bc53390cc488e840abaa05cc5811653109b56f6e4058fc531a5a7bb3ed70e",
+        "src/models/sac/train.py": "41836f2e0b7c4ab4b6cc333dc6ed3fb0c2d45ab2a8f7af6938ed4ab19284fc75",
+        "src/models/sqn/model.py": "8fa8d14a68ce07f574dcedffac955e485b3ce0ad0aae7fcbe3186de21c508103",
+        "src/models/sqn/loss.py": "226493a40015c5aa87fb626b02d484de314a9ba8e7d13fdcff023d6ae61027a0",
+        "src/models/sqn/data.py": "87a4a6c38e96204b423739d9ca574d608557f0ee9ae1a672ded2624570cc80e8",
+        "src/models/sequential/train.py": "8ab65acfde50739ed5823d59dac7ee0dbb436a90697c498ca76100f9b9efa2cf",
+        "src/models/sequential/recommender.py": "2a08da8dc39336c7281daa9183e2db084ef034f3338c5baba0930e79986885c8",
+        "src/models/sequential/sasrec.py": "149d276788581fa5d2b46422a9a620d6ff1ca6ffeba5a848e7c7e93d0a416103",
+        "config/data.yaml": "099d826b81c8d64d068fc85d854f6aeb56ef5ef93fe72f75ab0b019c03b806e2",
+        "src/report/sac_b_pilot.py": "5a2cf3fc225ce4f4794dc6065b60d26fd2d810bf1fe7887ac7caa9086412cdd3"
+      },
+      "python": "3.12.14",
+      "torch": "2.15.0",
+      "platform": "macOS-15.3.1-arm64-arm-64bit",
+      "requested_device": "mps",
+      "arguments": [
+        "--device",
+        "mps"
+      ]
+    },
+    "created_at": "2026-11-24T15:56:34.797592+00:00",
+    "steps_per_epoch": 128,
+    "total_updates": 768,
+    "train_users_sha256": "a5945f07a324256e5c786005e5c332a2d27e63de3315c25bf88b199d2cab01a0",
+    "val_users_sha256": "4002b1704a7df96c0b8baa104ba5380b8eaa905f2b53e3686cfebaf3fd44d853",
+    "sqn_reference_before": {
+      "model.pt": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
+      "config.json": "415d925f175d0379e3b616064ea1bb0a6e9d2120720dacdc459337c4f3acbd19",
+      "history.json": "d2af0814d3fd37f7e3f542df28197d0c7de3f0dc8d187e1ea465854a7adcf8d3"
+    },
+    "existing_sqn_configuration": {
+      "arch": {
+        "n_items": 56512,
+        "window": 50,
+        "d": 64,
+        "heads": 2,
+        "layers": 2,
+        "dropout": 0.2
+      },
+      "train": {
+        "optimizer": "adam",
+        "lr": 0.001,
+        "batch_size": 512,
+        "max_epochs": 20,
+        "patience": 6,
+        "eval_every": 1,
+        "log_every": 200,
+        "seed": 42,
+        "n_train_users": 10000,
+        "n_val_users": 5000,
+        "limit": null,
+        "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+        "loss": "sqn_next_item_cross_entropy+td",
+        "gamma": 0.5,
+        "target_every": 1000,
+        "reward": {
+          "discover": 1.0,
+          "relisten": 2.0
+        },
+        "double_q": "swap"
+      },
+      "best": {
+        "epoch": 16,
+        "ndcg": 0.2060158694357873,
+        "recall": 0.10299422618070474
+      },
+      "epochs_run": 20,
+      "status": "ok"
+    }
+  },
+  "sqn_reference_unchanged": true,
+  "source_matches_current": true,
+  "initial_state_equal": true,
+  "network_update_counts": {
+    "a": 389,
+    "b": 379
+  },
+  "warmup_snapshots": {
+    "128": {
+      "bitwise_equal": false,
+      "max_absolute_difference": 2.7252361178398132e-05
+    },
+    "384": {
+      "bitwise_equal": false,
+      "max_absolute_difference": 0.0002773962914943695
+    }
+  },
+  "reload_same_topk": {
+    "SQN_B_control": true,
+    "SAC_B_T128": true,
+    "SAC_B_T384": true
+  },
+  "budget": {
+    "historical_sqn_hours": 5.371789572503832,
+    "reference_steps_per_epoch_bounds": [
+      6800,
+      6999
+    ],
+    "reference_epochs": 20,
+    "rough_full_budget_scaling": {
+      "SQN_B_control": {
+        "lower_hours": 5.448955158116641,
+        "upper_hours": 5.608417228185055
+      },
+      "SAC_B_T128": {
+        "lower_hours": 5.5622900698196,
+        "upper_hours": 5.725068852745204
+      },
+      "SAC_B_T384": {
+        "lower_hours": 6.528617964574585,
+        "upper_hours": 6.719676049126106
+      }
+    },
+    "caveat": "Trainer includes validation/checkpoints/diagnostics; tests ran concurrently during part of the pilot. Full data/validation costs differ; this is not a runtime guarantee."
+  },
+  "models": [
+    {
+      "model": "SQN_B_control",
+      "role": "budget_matched",
+      "nDCG@10": 0.0158197855,
+      "Recall@10": 0.0047116456,
+      "Median abs %\u0394Median": 871.6180656517,
+      "Median %\u0394Median": 871.6180656517,
+      "users": 1000,
+      "warmup": 0.0,
+      "completed_updates": 768.0,
+      "weighted_updates": 0.0,
+      "best_epoch_1based": 6.0,
+      "last_epoch_ndcg": 0.0158197855,
+      "trainer_seconds": 110.7740530968,
+      "mean_raw_q_negative_fraction": 0.110921224,
+      "mean_applied_negative_fraction": 0.0,
+      "last_q_mean": 2.3675863892,
+      "last_CE": 9.9817894995,
+      "finite_losses": true,
+      "original_n_train_users": null,
+      "original_max_epochs": null
+    },
+    {
+      "model": "SAC_B_T128",
+      "role": "budget_matched",
+      "nDCG@10": 0.0203293372,
+      "Recall@10": 0.006589792,
+      "Median abs %\u0394Median": 710.4349226823,
+      "Median %\u0394Median": 710.4349226823,
+      "users": 1000,
+      "warmup": 128.0,
+      "completed_updates": 768.0,
+      "weighted_updates": 640.0,
+      "best_epoch_1based": 6.0,
+      "last_epoch_ndcg": 0.0203293372,
+      "trainer_seconds": 113.0780851841,
+      "mean_raw_q_negative_fraction": 0.059487915,
+      "mean_applied_negative_fraction": 0.059487915,
+      "last_q_mean": 2.3434560522,
+      "last_CE": 10.0131338239,
+      "finite_losses": true,
+      "original_n_train_users": null,
+      "original_max_epochs": null
+    },
+    {
+      "model": "SAC_B_T384",
+      "role": "budget_matched",
+      "nDCG@10": 0.0240251712,
+      "Recall@10": 0.0079102735,
+      "Median abs %\u0394Median": 671.6493115264,
+      "Median %\u0394Median": 671.6493115264,
+      "users": 1000,
+      "warmup": 384.0,
+      "completed_updates": 768.0,
+      "weighted_updates": 384.0,
+      "best_epoch_1based": 6.0,
+      "last_epoch_ndcg": 0.0240251712,
+      "trainer_seconds": 132.7229628563,
+      "mean_raw_q_negative_fraction": 0.0332387288,
+      "mean_applied_negative_fraction": 0.0332387288,
+      "last_q_mean": 2.3746814281,
+      "last_CE": 9.9256504774,
+      "finite_losses": true,
+      "original_n_train_users": null,
+      "original_max_epochs": null
+    },
+    {
+      "model": "SQN_B_existing",
+      "role": "context_larger_budget",
+      "nDCG@10": 0.2091832557,
+      "Recall@10": 0.1000103988,
+      "Median abs %\u0394Median": 56.1423003464,
+      "Median %\u0394Median": 8.7177666429,
+      "users": 1000,
+      "warmup": null,
+      "completed_updates": null,
+      "weighted_updates": null,
+      "best_epoch_1based": null,
+      "last_epoch_ndcg": null,
+      "trainer_seconds": null,
+      "mean_raw_q_negative_fraction": null,
+      "mean_applied_negative_fraction": null,
+      "last_q_mean": null,
+      "last_CE": null,
+      "finite_losses": null,
+      "original_n_train_users": 10000.0,
+      "original_max_epochs": 20.0
+    },
+    {
+      "model": "SASRec_existing",
+      "role": "context_larger_budget",
+      "nDCG@10": 0.2091765809,
+      "Recall@10": 0.0998164843,
+      "Median abs %\u0394Median": 54.1713488247,
+      "Median %\u0394Median": 7.3233678248,
+      "users": 1000,
+      "warmup": null,
+      "completed_updates": null,
+      "weighted_updates": null,
+      "best_epoch_1based": null,
+      "last_epoch_ndcg": null,
+      "trainer_seconds": null,
+      "mean_raw_q_negative_fraction": null,
+      "mean_applied_negative_fraction": null,
+      "last_q_mean": null,
+      "last_CE": null,
+      "finite_losses": null,
+      "original_n_train_users": 10000.0,
+      "original_max_epochs": 10.0
+    }
+  ],
+  "checkpoint_sha256": {
+    "SQN_B_control": "ac110b143df421c804507d7cf67717190d3774346e10c3583927120968db5b4e",
+    "SAC_B_T128": "2f41016e7aa8fcced8e64e8fe100e098ce770b148b16708d3aa1c14ea47f7dab",
+    "SAC_B_T384": "47a7066c485c291107fd3a4eccfebebca109e842c71129b040ca0d61aa3ed253"
+  },
+  "artifact_sha256": {
+    "SQN_B_control": {
+      "config.json": "1d73f48d92bf730d909f6f739b0d922885e0f66f8e0e07dd5dbf40e84e15b458",
+      "history.json": "f902e2c64b3f2abe422054fb46181f3c4bae66bc37075703fd921d31600dda03",
+      "per_user.parquet": "3ce319f56abc9af46dde823fce574d8e8751fb948c851d7fb304636171b58fa8",
+      "topk.parquet": "b1d4b1f4407657d599c7dd1cb06f29e31c7df9d80459e982d6d31fab28332e00"
+    },
+    "SAC_B_T128": {
+      "config.json": "272da5dcffb25e724e43940c7124125d237b0a104ebc0a0a9ce7020bc0021985",
+      "history.json": "dc45d399d6e0f7cbe753c4a67583b07c62aa0d4916361f2b2eaf401a25827440",
+      "per_user.parquet": "37e6329acfca99c5b34c9e7024158f21e90612360a444321d17fc0cb4e81a13f",
+      "topk.parquet": "8814cc0d56f0c4d386b438669d4d3f6b28516d030bd24ffb02bbcdaad46ae520"
+    },
+    "SAC_B_T384": {
+      "config.json": "d61510ea70ba812518795005f2a985b5d920c17c03cb21bbe0b50e0a8f4c5af5",
+      "history.json": "0ed454c7525494464339d337697e098d69224fbd4fc7de7dd810f7b682da2b06",
+      "per_user.parquet": "3261b696b96afeb15cab562c3f39766e42a582e08d8f02ccbe0251b843801b1e",
+      "topk.parquet": "b7f7ea4f6f6385b230cc181c481f1def94416cd4923d8d4ca8189506a2fc567e"
+    }
+  }
+}

@@ -1291,7 +1291,7 @@ phases:
   - id: F8
     issue: 48
     name: Dos recompensas anti-sesgo justificadas y piloto acotado
-    status: ready
+    status: in_progress
     milestone: H4
     track: Reinforcement Learning
     team_track: C
@@ -1338,10 +1338,12 @@ phases:
       - id: F8.2
         issue: 50
         name: Definir e implementar dos recompensas anti-sesgo respecto al historial
-        status: backlog
+        status: in_progress
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
+        collaborators:
+          - eayaach
         priority: critical
         effort: 2
         blocked_by:
@@ -1365,6 +1367,19 @@ phases:
           - Diego entrega implementación y configuración para el piloto; no se reabren A-E, C ni el objetivo composicional/JSD
         milestone: H4
         target_date: '2026-11-26'
+        preliminary_scope: Elias autoriza exploración teórica y diagnóstico train-only antes de cerrar F8.1; integración y piloto siguen pendientes.
+        evidence:
+          - docs/research/recompensas_preliminar.md
+          - src/report/reward_candidates_explore.py
+          - config/reward_candidates_exploration.yaml
+          - reports/reward_candidates_exploration.md
+          - tests/test_reward_candidates_explore.py
+        preliminary_candidate_proposals:
+          - relative_clipped
+          - symmetric_ratio
+        remaining: Integrar el contrato de F8.1/F8.2, revisar/concretar las dos propuestas y fijar escala/alphas
+          en F9.1/F9.2 antes del piloto F8.6. El diagnóstico no es una mejora medida ni una recompensa seleccionada.
+
       - id: F8.3
         issue: 51
         name: Reward normalizada por percentil

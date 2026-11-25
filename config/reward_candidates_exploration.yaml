@@ -1,0 +1,4 @@
+# Descriptive study only; not a production reward selection or training configuration.
+users_per_group: 300
+seed: 42
+illustrative_relative_attenuation: [0.05, 0.15]

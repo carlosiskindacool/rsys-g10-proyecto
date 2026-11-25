@@ -1,7 +1,7 @@
 # Hilo lógico de la investigación
 
 Documento vivo para contrastar el argumento del proyecto con la evidencia que vayamos obteniendo.
-Última actualización: 2026-11-24. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Última actualización: 2026-11-25. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Trabajo relacionado: [F4.5 #116](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/116),
 [F16 #71](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/71) y
 [F17 #72](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72).
@@ -182,7 +182,7 @@ resultado sea nulo o contradiga la expectativa.
 | E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
-| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
+| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Exploración teórica y diagnóstico train-only disponibles; integración, piloto y selección pendientes. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md) | Dos señales por historial y escala comparable propuestas; no hay todavía evidencia de mitigación de H1. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
@@ -348,3 +348,7 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 ### Ajuste solicitado: dos candidatas de mitigación — 2026-11-24
 
 Elias amplía el diseño de Diego a dos penalizaciones distintas, manteniendo B y la referencia al historial. [ADR-014](decisions/ADR-014-dos-candidatas-recompensa.md) fija cinco configuraciones de piloto: B compartida y dos intensidades por candidata. Las fórmulas/alphas aún no están seleccionados ni implementados. Carlos congela una candidata/alpha para controles y réplicas, con el criterio de calidad y desajuste ya acordado; un resultado negativo sigue siendo válido. El [control supervisado](control_supervisado_ponderado.md) pondera CE con la señal inmediata, sin Q/TD/bootstrap. Este cambio amplía la comparación de recompensas y no cambia la RQ ni aporta resultados nuevos.
+
+### Exploración preliminar de dos recompensas — 2026-11-25
+
+Elias contribuye a #50 por solicitud explícita, manteniendo a Diego como responsable. [Investigación con fuentes](research/recompensas_preliminar.md) y [reporte generado](../reports/reward_candidates_exploration.md). Se proponen desviación relativa recortada y distancia simétrica entre popularidades, ambas respecto al historial individual y con B fija. El diagnóstico de train muestra que igual alpha no implica igual castigo; se ilustra calibración por atenuación media de B. No selecciona pesos por rendimiento. Los contraejemplos confirman que costo por ítem y mediana de lista son objetivos diferentes; el re-ranking conserva su papel. La integración productiva, evaluación de modelos y selección siguen pendientes: F8.2 pasa a in_progress, no a done, y no cambia la RQ ni se utiliza test.

@@ -595,3 +595,9 @@ Al interpretar SAC-B se registró en el [hilo lógico](../hilo_logico_investigac
 **ADR-014: dos candidatas de mitigación y control supervisado inmediato**
 
 Por solicitud de Elias, Diego debe definir/implementar dos penalizaciones distintas respecto al historial y ejecutar un piloto de cinco configuraciones: B y dos intensidades por candidata. [Decisión](ADR-014-dos-candidatas-recompensa.md). #56/#57 fijan escalas y alphas antes de comparar rendimiento; #64 selecciona una para gamma, SAC, control ponderado y réplicas. No se cambia la suite ni se reabren A-E/C/composición. [Control supervisado](../control_supervisado_ponderado.md): SASRec con CE ponderada por recompensa inmediata transformada y normalizada, sin Q/TD/bootstrap; Elias implementa #127 y Diego entrena #121. Fórmulas y código siguen pendientes: se ajustan alcance/DoD en YAML, issues y handoffs, conservando responsables, estados y dependencias.
+
+## 2026-11-25
+
+**Exploración preliminar autorizada de recompensas (#50)**
+
+Elias añade [dos propuestas documentadas y fuentes primarias](../research/recompensas_preliminar.md), con [diagnóstico train-only generado](../../reports/reward_candidates_exploration.md), configuración, CSV y figura. Se mantienen B y el historial individual, sin cambiar capa de datos o modelos. Igual alpha penaliza más con la desviación recortada que con la distancia simétrica; se proponen intensidades comparables por atenuación media, todavía no fijadas para el piloto. Se conserva el contraejemplo de listas con mediana correcta y costo individual positivo. No hay entrenamiento ni selección con validation/test. Diego sigue owner, Elias colaborador; F8.2/Project pasan a in_progress como avance parcial. No hay nueva decisión metodológica definitiva ni cierre de #50.

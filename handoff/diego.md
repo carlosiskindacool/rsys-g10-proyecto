@@ -87,3 +87,7 @@ El [prepiloto SAC-B](../reports/sac_b_pilot.md) deja CSV de diagnostics/probes p
 ## SAC-B completo para interpretar escala — 2026-11-24
 
 La corrida B/T384 terminó: [reporte y curvas](../reports/sac_b_full_comparison.md), [guía](../docs/sac_b_full_training.md). Frente al SQN-B existente, SAC pierde algo de nDCG y aumenta el desajuste; la ventaja del prepiloto no se trasladó al presupuesto completo. El bootstrap mide variación por usuarios, no por semillas. Esto no prueba tu señal anti-sesgo ni cambia #49/#50: B no la incorpora. Usa los diagnósticos de Q/pesos/gradientes para coordinar #56/#57; no asumir que T384 o el comportamiento con B se transferirán sin verificar a r_alpha. #125 sigue parcial.
+
+## Exploración preliminar disponible — 2026-11-25
+
+Elias contribuyó a #50 con [fuentes y propuestas](../docs/research/recompensas_preliminar.md), [sondeo reproducible de train](../reports/reward_candidates_exploration.md) y funciones analíticas probadas. Revisa desviación relativa recortada y distancia simétrica respecto a m_u antes de diseñar desde cero. No están integradas en RewardLoader ni seleccionadas por rendimiento. Las intensidades ilustrativas igualan atenuación media de B: igual alpha sería una comparación de fuerzas distinta. #56/#57 deben revisar/fijar la escala en la muestra del piloto; #54 sigue pendiente. Fuente de usuario en el loader: store.users[self.rows[sel]], sin exigir un user_idx que el batch actual no expone. No cambian tu responsabilidad, la suite o el número de configuraciones.

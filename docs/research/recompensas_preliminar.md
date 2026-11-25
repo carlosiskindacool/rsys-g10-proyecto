@@ -39,6 +39,11 @@ Cada señal trata desvíos hacia arriba y hacia abajo. Un mismo ítem puede enca
 mainstream y estar muy por encima de un perfil niche; el premio no depende solo de ser cola larga.
 Las dos candidatas no introducen objetivos nuevos ni prometen optimizar exactamente la lista.
 
+La referencia es el historial observado, que también refleja exposición previa. Acercarse a él
+mide calibración de popularidad histórica: no identifica por sí solo las preferencias sin sesgo
+ni demuestra eliminar causalmente el sesgo de exposición. La mediana resume solo parte de la
+distribución; calidad y cortes por grupos siguen siendo necesarios para interpretar los resultados.
+
 ## Candidata 1: desviación relativa recortada
 
     c1(u,i) = min(abs(P(i)/m_u - 1), 1)       para m_u>0

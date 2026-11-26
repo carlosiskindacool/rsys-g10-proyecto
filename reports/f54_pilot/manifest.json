@@ -1,0 +1,51 @@
+{
+  "training_commit": "2e72cff",
+  "split": "acc206cba619c281738a7c159dc7bb50",
+  "hashes": {
+    "SASRec_eval_topk": "77921f6231f1e5623e85fab9b84f8d1deaa5383cd249754f7df2f4bb44802578",
+    "calibration": "23a67ccfcb65d3c0602b41e2e35df663d19dbac5a799a81cd4cd3a8106460adf",
+    "B": {
+      "model.pt": "641722a0d88810b21e3b4ef58ae5cefc89cea60a20812695f1fc61d78f691b6f",
+      "config.json": "dacb1d55f4c610c8d03149c52bd99779f4a6c5cade634e82a22e1d9b69b133ed",
+      "history.json": "895cefac6eaa6912d04ceb61dd66879770e30f27a72cd9397cb90ec6003dc4c0",
+      "topk.parquet": "86b79b3735f51e49feee66fa60020f97b620e460d2bf71d86371a79817e01ad1",
+      "per_user.parquet": "c3af3a176c4671a8e6631639a8e490bdb83f98620a379b50c225cb68e8a29c9f"
+    },
+    "relative_clipped_5pct": {
+      "model.pt": "e43c26d50c29f0b21686ed4c95b19d691964f80cfdfb7b082ec4dbf70e6bbfd0",
+      "config.json": "2b6c78056278e660d11dd47aed452e5c1fbadc531ca4d33512ecc1d28860d3d9",
+      "history.json": "ceb6b2a64f64fc6a32d7ebd9e66d49febb78980a6fa84b4535ac1a9d395571cf",
+      "topk.parquet": "9e8cf3fe7f58710d8c1f8715e05b4c207481502106959ae87cf4e7500fce6f73",
+      "per_user.parquet": "780237a67416138685be041a68bab6c2be3fa890193f464317bcc875d6506f76"
+    },
+    "relative_clipped_15pct": {
+      "model.pt": "783b3f2ba08d1bad3f423d881d7a4ad7cddbe85e85eaa83b4abedcd8a4fec989",
+      "config.json": "4754e366aeb972149dbe12c7b28a629cf543e9f5c04b1aa26eb12711c938dbdf",
+      "history.json": "eb17e8c05cc28f380a707445efaae93748655cb359b40de55f4f1c7c51804011",
+      "topk.parquet": "1184ec8e7e4d0df7d6fb4ef95ddc8a7df89b40e5e901069210fd861aea8b38cd",
+      "per_user.parquet": "c50739f2a01b8212d49f3a656bd902f5d3a5fc997053341df9ed0a86845ac0fd"
+    },
+    "symmetric_ratio_5pct": {
+      "model.pt": "5d3b8059259f337efd1b0d2e26944352da04dad476eed52430f90855ce52ce8f",
+      "config.json": "ee8656085b6545c9c294b30be7fd24b9bebf28021fc3bd6c851794298ce62757",
+      "history.json": "4449b014a7fd2172adf5a0dde3d1745e8482aea81d8d39d6a37eb45325ea7d79",
+      "topk.parquet": "520b7e38760074628c59e68f1780f1b43c3421e57563576f809e10dbb22ea8bb",
+      "per_user.parquet": "344a3b17d0d6dc6efc6abfed3d286ef2257f246db7b6b33fd7b66aaf8858c8b8"
+    },
+    "symmetric_ratio_15pct": {
+      "model.pt": "6b1caccd3c6e724e9e42696e1ce08ac311753ef3b04dda0d839e079ae5ccbc8d",
+      "config.json": "3fae06fdfa175ebe384b06426bf8825ae57174a9a09184183888504e7d537dfa",
+      "history.json": "1e88780d35a4de7ec564b0dc8ee3c76dc95123663a5b9c69ca074dbc8f8e7370",
+      "topk.parquet": "37c27daf12506207bc0dd7656c231c473f7aced64531eb19370239e7b39ef480",
+      "per_user.parquet": "fff437ce20add92015c16c27032cfb52d7d574f4cfbca2b6276d0840d684d4d2"
+    }
+  },
+  "cohort_sha256": "4002b1704a7df96c0b8baa104ba5380b8eaa905f2b53e3686cfebaf3fd44d853",
+  "device": "mps",
+  "seed": 42,
+  "train_users": 1000,
+  "val_users": 1000,
+  "updates_per_run": 768,
+  "updates_a": 389,
+  "updates_b": 379
+}

@@ -607,3 +607,5 @@ Elias añade [dos propuestas documentadas y fuentes primarias](../research/recom
 [ADR-015](ADR-015-recompensa-por-cancion.md) integra las dos recompensas por canción de #49/#50 y justifica su relación con el feedback del profesor. [Evidencia funcional](../../reports/profile_reward_smoke.json).
 
 **F9.1/F9.2 · Intensidades congeladas para el piloto.** Adoptamos reducción relativa media por transición de B del 5% y del 15%, calibrada sobre las seis épocas planificadas. Conservamos la escala original de cada costo y los mismos α en los controles posteriores. [Configuraciones, presupuesto, diagnóstico y comandos](../../reports/f54_calibration/README.md).
+
+**#54 · Piloto SQN finalizado.** [Reporte, cinco checkpoints identificados, calidad y desajuste por grupo](../../reports/reward_study.md). Todas las recompensas mejoran el desajuste respecto al control pareado. Ninguna queda admisible por ADR-010 frente al SASRec de referencia. #64 recibe el resultado negativo para el criterio conjunto.

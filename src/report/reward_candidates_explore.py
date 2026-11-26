@@ -17,24 +17,9 @@ from ..data.temporal import load_sequences
 from ..data.temporal_split import temporal_split_dir
 from .final_metrics import _table
 
-CANDIDATES = ('relative_clipped', 'symmetric_ratio')
+from ..models.sqn.profile_reward import CANDIDATES, penalty
+
 GROUPS = ('niche', 'middle', 'mainstream')
-
-
-def penalty(popularity, median, kind):
-    """Costs in [0,1]; invalid user reference falls back to B and is counted separately."""
-    p, m = np.broadcast_arrays(np.asarray(popularity, float), np.asarray(median, float))
-    if not np.isfinite(p).all() or (p < 0).any():
-        raise ValueError('item popularity must be finite and nonnegative')
-    valid = np.isfinite(m) & (m > 0)
-    out = np.zeros(p.shape, dtype=float)
-    if kind == 'relative_clipped':
-        out[valid] = np.minimum(np.abs(p[valid] / m[valid] - 1), 1)
-    elif kind == 'symmetric_ratio':
-        out[valid] = np.abs(p[valid] - m[valid]) / (p[valid] + m[valid])
-    else:
-        raise ValueError(kind)
-    return out, valid
 
 
 def immediate_reward(base, cost, alpha):

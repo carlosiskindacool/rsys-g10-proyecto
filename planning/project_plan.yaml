@@ -1314,10 +1314,15 @@ phases:
       - id: F8.1
         issue: 49
         name: Interfaz de rewards intercambiables y protocolo de comparación fijo
-        status: ready
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
+        collaborators:
+          - eayaach
+        evidence:
+          - docs/decisions/ADR-015-recompensa-por-cancion.md
+          - src/models/sqn/profile_reward.py
         priority: high
         effort: 3
         blocked_by:
@@ -1338,7 +1343,7 @@ phases:
       - id: F8.2
         issue: 50
         name: Definir e implementar dos recompensas anti-sesgo respecto al historial
-        status: in_progress
+        status: done
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
@@ -1374,10 +1379,12 @@ phases:
           - config/reward_candidates_exploration.yaml
           - reports/reward_candidates_exploration.md
           - tests/test_reward_candidates_explore.py
+          - tests/test_profile_reward_integration.py
+          - reports/profile_reward_smoke.json
         preliminary_candidate_proposals:
           - relative_clipped
           - symmetric_ratio
-        remaining: Integrar el contrato de F8.1/F8.2, revisar/concretar las dos propuestas y fijar escala/alphas
+        remaining: Fijar escala/alphas
           en F9.1/F9.2 antes del piloto F8.6. El diagnóstico no es una mejora medida ni una recompensa seleccionada.
 
       - id: F8.3
@@ -1557,7 +1564,7 @@ phases:
       - id: F9.1
         issue: 56
         name: Verificar rango de ambas recompensas y magnitudes de pérdidas
-        status: backlog
+        status: ready
         track: Experiments
         team_track: C
         priority: high
@@ -1930,7 +1937,7 @@ phases:
       - id: F10.10
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: B
         owner: eayaach

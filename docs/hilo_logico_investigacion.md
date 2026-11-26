@@ -352,3 +352,7 @@ Elias amplía el diseño de Diego a dos penalizaciones distintas, manteniendo B 
 ### Exploración preliminar de dos recompensas — 2026-11-25
 
 Elias contribuye a #50 por solicitud explícita, manteniendo a Diego como responsable. [Investigación con fuentes](research/recompensas_preliminar.md) y [reporte generado](../reports/reward_candidates_exploration.md). Se proponen desviación relativa recortada y distancia simétrica entre popularidades, ambas respecto al historial individual y con B fija. El diagnóstico de train muestra que igual alpha no implica igual castigo; se ilustra calibración por atenuación media de B. No selecciona pesos por rendimiento. Los contraejemplos confirman que costo por ítem y mediana de lista son objetivos diferentes; el re-ranking conserva su papel. La integración productiva, evaluación de modelos y selección siguen pendientes: F8.2 pasa a in_progress, no a done, y no cambia la RQ ni se utiliza test.
+
+### 2026-11-26 · Señal por canción implementada
+
+[ADR-015](decisions/ADR-015-recompensa-por-cancion.md) conecta el feedback de RL y el signo observado por grupo con dos penalizaciones continuas respecto al historial. La prueba corta verifica que ambas arquitecturas puedan consumir la recompensa y recargar su ranking. Falta medir el efecto en validación bajo el presupuesto común de #54.

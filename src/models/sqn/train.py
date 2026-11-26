@@ -10,6 +10,7 @@ Guarda model.pt, config.json, history.json y topk/per_user igual que SASRec (F5.
 `SQNRecommender.from_run(run_dir)` lo recarga y `evaluate` lo mide con el mismo protocolo (ADR-007).
 """
 import argparse
+from ..sqn.profile_reward import read_profile_reward
 from pathlib import Path
 
 from ...data.build import processed_dir
@@ -20,6 +21,7 @@ from .recommender import SQNRecommender, sqn_train_config
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--reward-config", type=Path, help="train with an ADR-015 profile reward in a separate --run-dir")
     ap.add_argument("--run-dir", type=Path, help="por defecto data/processed/runs/temporal/val/SQN")
     ap.add_argument("--limit", type=int, help="recorta la época a este número de transiciones")
     ap.add_argument("--max-epochs", type=int)
@@ -27,17 +29,21 @@ def main(argv=None):
     ap.add_argument("--gamma", type=float)
     ap.add_argument("--every", type=int, help="pasos entre copias online -> target (solo con --double-q target)")
     ap.add_argument("--double-q", choices=["swap", "target"], help="por defecto sequential.sqn.double_q (ADR-008)")
+    ap.add_argument("--n-val-users", type=int)
     a = ap.parse_args(argv)
+    if a.reward_config and not a.run_dir:
+        ap.error("--reward-config requires a separate --run-dir")
+    reward = read_profile_reward(a.reward_config) if a.reward_config else None
     d = load_temporal_dataset("val")
     run_dir = a.run_dir or processed_dir(d.cfg) / "runs" / "temporal" / "val" / "SQN"
     sel = d.cfg["sequential"]["selected"]                       # F5.3: lr y batch_size elegidos
     over = {"lr": sel["lr"], "batch_size": sel["batch_size"]}
-    over.update({k: v for k, v in (("limit", a.limit), ("max_epochs", a.max_epochs), ("n_train_users", a.n_users))
+    over.update({k: v for k, v in (("limit", a.limit), ("max_epochs", a.max_epochs), ("n_train_users", a.n_users), ("n_val_users", a.n_val_users))
                  if v is not None})
     tcfg = sqn_train_config(d.cfg, **over)
     rec = SQNRecommender(window=sel["window"], d=sel["d"], heads=sel["heads"], layers=sel["layers"],
                          dropout=sel["dropout"], device=d.cfg["sequential"]["train"]["device"], train=tcfg,
-                         run_dir=run_dir, gamma=a.gamma, target_every=a.every, double_q=a.double_q, verbose=True)
+                         run_dir=run_dir, reward=reward, gamma=a.gamma, target_every=a.every, double_q=a.double_q, verbose=True)
     rec.fit(d)
     print(f"mejor época {rec.history['best_epoch']}, estado {rec.history['status']}: {rec.history.get('best')}")
     return rec

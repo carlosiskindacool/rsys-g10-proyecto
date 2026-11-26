@@ -91,3 +91,7 @@ La corrida B/T384 terminó: [reporte y curvas](../reports/sac_b_full_comparison.
 ## Exploración preliminar disponible — 2026-11-25
 
 Elias contribuyó a #50 con [fuentes y propuestas](../docs/research/recompensas_preliminar.md), [sondeo reproducible de train](../reports/reward_candidates_exploration.md) y funciones analíticas probadas. Revisa desviación relativa recortada y distancia simétrica respecto a m_u antes de diseñar desde cero. No están integradas en RewardLoader ni seleccionadas por rendimiento. Las intensidades ilustrativas igualan atenuación media de B: igual alpha sería una comparación de fuerzas distinta. #56/#57 deben revisar/fijar la escala en la muestra del piloto; #54 sigue pendiente. Fuente de usuario en el loader: store.users[self.rows[sel]], sin exigir un user_idx que el batch actual no expone. No cambian tu responsabilidad, la suite o el número de configuraciones.
+
+## 2026-11-26 · Implementación compartida por Elias
+
+Ambas candidatas ya se consumen mediante `--reward-config` en SQN y SAC. Revisar [ADR-015](../docs/decisions/ADR-015-recompensa-por-cancion.md) y reutilizar estos comandos en #56/#57 antes del piloto de #54.

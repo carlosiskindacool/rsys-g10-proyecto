@@ -1,0 +1,6 @@
+# Functional example. Calibrate pilot intensities in #56/#57.
+version: profile_median_v1
+candidate: relative_clipped
+alpha: 0.2
+discover: 1.0
+relisten: 2.0

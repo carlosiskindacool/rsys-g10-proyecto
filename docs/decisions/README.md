@@ -571,3 +571,15 @@ distintos, no una ablación causal de warm-up ni una comparación final. Se mant
 y #49/#50/#56/#57 para señal/escala; #127 sigue pendiente. Los hallazgos están en el hilo lógico.
 
 Cierre administrativo de #118/#119/#122: su código y evidencia ya están integrados en main mediante #130 y #128. Al haberse integrado #130 primero sobre una rama intermedia, las issues no se cerraron automáticamente; se cierran como completed, con YAML done ya presente en main.
+
+### 2026-11-26
+
+Frontera del re-ranking por mediana (F12.2, #123), ejecutada por Carlos en validation sobre la cohorte
+completa con los checkpoints SASRec y SQN-B existentes (hashes verificados frente a los usados en la
+comparación SAC-B). Grilla λ ∈ {0, 0.001, 0.003, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3, 1}, fijada antes de los
+resultados en `config/rerank_frontier.yaml` y calibrada solo con cantidades del pool que no usan relevantes:
+0,3 y 1 cierran la grilla en la saturación del optimizador. Referencia de calidad: `SASRec_eval`, las listas
+originales; la base del pool coincide con ella salvo en el conjunto Top-10 de un usuario (desempate).
+`src.rerank.run` acepta `lambdas` (modo frontera) sin cambiar el smoke; `src.report.reranking_frontier` aplica
+la regla de ADR-010 y genera [reports/reranking.md](../../reports/reranking.md). Elegidos: λ=0.05 (SASRec) y
+λ=0.1 (SQN), ambos dentro de la tolerancia global y por grupo. Interpretación y alcance en el hilo lógico.

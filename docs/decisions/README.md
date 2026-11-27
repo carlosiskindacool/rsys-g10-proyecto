@@ -587,3 +587,13 @@ la regla de ADR-010 y genera [reports/reranking.md](../../reports/reranking.md).
 ### 2026-11-27 · Traspaso de responsabilidades y cierres
 
 A petición de Elías, Diego asume sus asignaciones abiertas. Coordina #47, #127 y #72, y comparte #125, #70, #72 y #74 con Carlos según el plan. Las issues #49, #50, #54, #56 y #57 se cerraron con evidencia de los PR de recompensas. Las fases de métricas (#29), SQN-B (#38), recompensas (#48), escala (#55) y frontera (#65) cumplieron sus criterios de salida. #123 ya se había cerrado al integrar la frontera de Carlos. La selección experimental #64 sigue a cargo de Carlos. [Documentos de traspaso](../../handoff/README.md).
+
+### 2026-11-27 · Baseline GRU-CE (F5.6)
+
+F5.6 (#126): GRU-CE entrenado en MPS (10 épocas, 68.110 actualizaciones, 1 h 48 min con la evaluación) y
+evaluado en los 115.779 usuarios de validation. La mejor época fue la última (9), así que el modelo no
+convergió dentro del presupuesto común; no se extendió para no romper la comparabilidad con SASRec.
+En la suite final, nDCG@10 es 0,1789 frente a 0,2030 de SASRec y la mediana |δ_u| es 62,7 % frente a
+54,8 %; no cumple la tolerancia de 5 %. Registro completo en docs/gru_ce_baseline.md y hallazgo en el
+hilo lógico. `src/report/final_metrics.py` ahora escribe la ruta de artefactos relativa al repo, para que
+el reporte versionado no dependa de la máquina.

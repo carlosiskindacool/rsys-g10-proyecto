@@ -178,7 +178,7 @@ resultado sea nulo o contradiga la expectativa.
 | ID | Pregunta/resultado | Estado de evidencia | Fuente | Implicación actual |
 |---|---|---|---|---|
 | E0 | SQN de referencia frente a SASRec en la entrega anterior. | Preliminar; suite anterior y una semilla por modelo principal. | [sqn_eval.md](../reports/sqn_eval.md) | La mejora leve de calidad no vino acompañada de menor desplazamiento positivo; motiva evaluar mitigación explícita. |
-| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
+| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE (F5.6) entrenado y evaluado en la cohorte completa: una semilla, mejor época en el límite del presupuesto. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. GRU-CE queda por debajo de SASRec en calidad y con más desajuste. |
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada; frontera F12.2 completa en validation (cohorte completa, una semilla por modelo base, λ elegido por modelo). | [Frontera](../reports/reranking.md); smokes [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Seleccionar la lista dentro del pool reduce fuertemente la mediana de \|Δ_u\| dentro de la tolerancia de calidad: es la vara contra la que se mide SQN-Bias (H2). No prueba calibración de toda la distribución. |
 | E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
@@ -264,6 +264,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-23 | F4.6 implementada y verificada: suite final, cohortes fijas y reportes desde listas existentes. | Reporte de validation enlazado en E1; no se ajustaron decisiones con test. |
 | 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
 | 2026-11-26 | E3 pasa a evidencia: frontera del re-ranking en validation y λ elegido para SASRec y SQN. | [reports/reranking.md](../reports/reranking.md); grilla fijada antes de los resultados en config/rerank_frontier.yaml. |
+| 2026-11-27 | GRU-CE (F5.6) se agrega a E1. | Corrida completa en validation registrada en docs/gru_ce_baseline.md; reporte final regenerado sin cambios en las cifras previas. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -348,3 +349,22 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 ### 2026-11-27 · Recompensa recortada a presupuesto completo
 
 En validación con 115.779 usuarios y semilla 42, SQN con la recortada al 15% conservó el nDCG frente a SQN-B (0,2053 frente a 0,2047). El desajuste subió de 55,68% a 57,09%, con el mayor aumento en niche. La mejora de desajuste del piloto se invirtió también al comparar los modelos completos en los mismos 1.000 usuarios originales. La simétrica al 15% tuvo el menor desajuste en el piloto y su resultado a presupuesto completo sigue abierto en #64. [Reporte y comparaciones pareadas](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/f54_full/README.md) · [Frontera de reordenamiento medida por Carlos](../reports/reranking.md).
+
+### Hallazgo: GRU-CE no alcanza a SASRec y desajusta más — 2026-11-27
+
+- Registro afectado: E1 (baselines). No cambia H1 ni la comparación central entre B y B con penalización.
+- Evidencia: [final_metrics_val.md](../reports/final_metrics_val.md) con sus artefactos y manifest, y el
+  registro de la corrida en [gru_ce_baseline.md](gru_ce_baseline.md). Solo validation, una semilla y el mismo
+  presupuesto y protocolo que SASRec. Los intervalos son bootstrap por usuario, no variación entre semillas.
+- Observación: nDCG@10 0,1789 frente a 0,2030 (diferencia pareada −0,0241, IC [−0,0248, −0,0234]).
+  La mediana |δ_u| sube de 54,8 % a 62,7 % (+7,95 puntos, IC [7,54, 8,39]) y la mediana con signo
+  de 12,9 % a 40,8 %. La caída de calidad es mayor en niche (16,3 %) que en mainstream (7,7 %), y en
+  tail que en head (nDCG regional −0,0177 frente a −0,0062). Ningún corte cumple la tolerancia de 5 %.
+- Interpretación: con este presupuesto, el encoder recurrente recomienda más popular que SASRec y que el
+  historial de cada usuario, sobre todo en usuarios niche. Como la mejor época fue la última, parte de la
+  brecha puede deberse a que no convergió; el resultado describe GRU-CE con el presupuesto común, no su
+  techo.
+- Cambio al hilo: E1 incorpora el baseline recurrente. SASRec sigue como referencia de calidad y no
+  cambia la regla de selección.
+- Próximo paso: ninguno obligatorio para F5.6. Si el equipo quisiera aislar el efecto de la convergencia,
+  sería una corrida aparte con presupuesto declarado de antemano, nunca elegido con test.

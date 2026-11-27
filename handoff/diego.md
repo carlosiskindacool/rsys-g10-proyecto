@@ -1,76 +1,21 @@
-# Handoff para Diego
+# Handoff de Diego · 27 de noviembre
 
-Fecha: 2026-11-24. Leer primero [contexto compartido](README.md).
+**Puedes empezar hoy con #127 y #45.** Asumes las tareas pendientes de implementación e integración que tenía Elías. Las recompensas, sus intensidades, el piloto de cinco SQN y la corrida completa de la recortada ya tienen artefactos publicados. Carlos coordina la selección de la candidata y tú recibes la configuración para los controles. [Resumen compartido](README.md) · [Estado del piloto](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/reward_study.md).
 
-## Primero: pide contexto a tu agente
+## Para empezar con tu agente
 
-Antes de ejecutar o editar, copia esta petición a tu agente:
+> Revisa las issues que tengo asignadas en GitHub, sus dependencias, el plan, este handoff y el hilo lógico reciente. Resume qué se implementó, qué mostró la recortada a presupuesto completo y qué conclusiones son posibles con una semilla. Identifica el primer cambio concreto para #127, qué logs sirven para #45 y qué información necesito de Carlos antes de entrenar #121.
 
-> Lee AGENTS.md, planning/README.md, planning/project_plan.yaml, docs/hilo_logico_investigacion.md,
-> docs/decisions/README.md, ADR-010 y ADR-011, docs/data_layer.md, docs/evaluacion_final.md y mi archivo
-> de handoff. Consulta también mis issues asignadas en GitHub: lee alcance, Definition of Done,
-> estado y Relationships. Dame primero un resumen del estado ACTUAL del trabajo y del hilo lógico
-> de la investigación: pregunta principal, comparación central, implementaciones disponibles,
-> experimentos realmente ejecutados, pendientes y bloqueos. Distingue smoke, piloto, resultado
-> completo y réplicas. Identifica diferencias entre lo que dicen GitHub, el YAML y los archivos.
-> Propón qué tarea puedo comenzar ahora y sus comandos; no inventes resultados ni repitas trabajo
-> ya implementado. Mantén la pregunta original y las decisiones acordadas.
+## Implementación y diagnóstico
 
-No tomar el handoff como sustituto de las issues: releerlas antes de empezar y comprobar sus
-dependencias. Registrar estados en YAML y Project con planning/plan.py. Los hallazgos importantes
-van al hilo lógico, enlazando reportes/corridas reproducibles y separando observación e interpretación.
+1. **#127 · Implementa el control supervisado ponderado.** Reutiliza el encoder de SASRec y calcula la pérdida de entropía cruzada por ejemplo. Define y guarda la transformación de la recompensa inmediata a un peso no negativo, su normalización y qué sucede con pesos nulos o recompensas negativas. Verifica que pesos positivos constantes recuperen la pérdida base, conserva el SQN previo y entrega una prueba corta, el comando y la configuración. Puedes validar el código antes de que Carlos termine #64. [Especificación técnica vigente para el método](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/docs/control_supervisado_ponderado.md) · [Issue con el responsable actualizado](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/127).
+2. **#45 → #47 · Documenta la evidencia del mecanismo.** Resume pérdidas supervisada y TD, gradientes, recompensa y ruido a partir de los registros existentes. Luego describe en ADR-004 el estado, la acción observada, la transición y cómo Q entrena el encoder compartido mientras la cabeza supervisada genera el ranking. Señala qué conclusiones permiten las escuchas observadas sobre recomendaciones alternativas. [Diagnóstico](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/45) · [Formulación y límites](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47).
+3. **#121 · Entrena el control.** Cuando #127 esté verificada y Carlos registre la decisión de #64, congela recompensa, α y transformación a pesos. Entrena una sola configuración comparable y comparte checkpoint, listas, métricas por usuario y reporte por grupo. [Issue #121](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/121).
 
-## Tu prioridad: introducir la señal de mitigación
+## Trabajo compartido y entrega
 
-1. **#49: interfaz de recompensa**, reutilizando RewardLoader/TransitionLoader existentes.
-   Mantener B=(1,2) como base; permitir un término de popularidad configurable sin cambiar el encoder.
-2. **#50: definir e implementar una única penalización justificada** respecto al historial individual
-   de train. Escribir fórmula, sentido, escala y ejemplos. La función concreta sigue pendiente:
-   el esquema conceptual es r_alpha(u,i)=r_B(u,i)-alpha*c(u,i), no una fórmula de c ya aprobada.
-3. **#56 y #57: comprobar/fijar escala**, rango de pesos y magnitudes de pérdidas/gradientes.
-4. **#54: piloto acotado en validation**, incluyendo alpha=0 y pocos pesos. Misma muestra, datos,
-   backbone, presupuesto y regla de checkpoint. No ejecutar un barrido factorial de familias.
+- **#125 y #70.** Colaboras con Carlos en la comparación SAC/SQN y en las réplicas. Acuerden semilla, versión, presupuesto, máquina y carpeta antes de entrenar para evitar duplicados. [SAC con recompensa B ya medido](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/sac_b_full_comparison.md) · [Réplicas](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/70).
+- **#69.** Integra las comparaciones de recompensa, γ, supervisión y reordenamiento. Identifica qué diferencia permite interpretar cada una y cuáles siguen pendientes. [Síntesis](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/69).
+- **#72 y #74.** Coordinas la entrega reproducible y el póster con Carlos. Puedes preparar desde ahora el enlace al código, comandos, versiones, tabla de ejecuciones y limitaciones. Incorpora resultados finales cuando estén congelados y verifica que tanto el documento como el paquete apunten al código. [Entrega](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72) · [Póster](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/74).
 
-La penalización por ítem debe tener una hipótesis explícita sobre la mediana de la lista; no hay
-garantía de optimizarla exactamente. Tratar ambos sentidos del desajuste o justificar cualquier
-asimetría. No dar por bueno recomendar siempre menos popular que el historial.
-
-**C (#129) está fuera del alcance.** No repetir A-E: eran señales de relevancia/estabilidad, no
-mitigación. Nuestro experimento mantiene B fija y varía la fuerza del término de popularidad.
-
-## Contrato que debe quedar claro antes del piloto
-
-- Qué es c(u,i), de qué datos de train depende y cómo trata medianas cero/unseen.
-- Alpha=0 reproduce exactamente la recompensa B; añadir pruebas de este caso y de signos/extremos.
-- Rango/normalización de c y de reward, valores finitos y configuración persistida.
-- No confundir alpha de reward, peso de L_Q, gamma y lambda del re-ranking; evitar modificarlos
-  simultáneamente para interpretar el efecto. Si cambian signo/escala de reward, coordinarlo con
-  Elias para los pesos Q de SAC y el control supervisado, sin transformaciones silenciosas.
-- Artefactos y presupuesto compatibles con Carlos; no usar test para elegir fórmula ni pesos.
-
-El criterio de selección está implementado en la suite final: reducir magnitud individual del
-desajuste con caída relativa de nDCG <=5% frente a SASRec global y en cada grupo. Conservar signo,
-distribución, calidad regional, tamaños y elegibilidad. Reportar cuando ningún candidato cumple.
-
-## Trabajo que puedes intercalar
-
-- **#45:** resumir estabilidad/ruido con logs existentes, sin convertirlo en bloqueo del diseño de reward.
-- **#121:** entrenar el control supervisado ponderado cuando Elias entregue #127 y #64 fije la
-  configuración. No rehacer esa arquitectura ni confundir CE ponderada con SQN gamma0.
-- **#69:** síntesis de ablaciones cuando existan resultados comparables.
-- **#74:** preparar póster con problema/método y espacios para resultados; colaboramos los tres.
-
-## Qué debes compartir
-
-Entregar a Carlos y Elias la ecuación y configuración, pruebas, comando reproducible del piloto,
-versiones/datos, seeds, presupuesto y artefactos. Registrar resultados por modelo/grupo/historial,
-incluidos nulos y adversos. Actualizar issue/Project/YAML y el hilo lógico con enlaces a reportes
-generados. El resumen de tu agente debe indicar claramente qué falta antes de lanzar cada corrida.
-
-## Actualización SAC — 2026-11-24
-
-#124 ya está implementada y verificada; [guía](../docs/sac_xin.md) y ADR-012. SAC reutiliza la
-interfaz de recompensa de SQN. Coordina rango/signo de r_alpha y escala con Elias antes de la
-comparación: pesos Q negativos invierten la contribución supervisada y no se transforman en silencio.
-Los dry runs los registran incluso con B positiva; no equivalen a seleccionar el tratamiento final.
-#127 sigue pendiente de implementar tras #49/#50, y #121 espera esa entrega y la selección #64.
+Registra cada hallazgo importante en el hilo lógico con su reporte reproducible. La selección se hace en validación. El bootstrap por usuario y las réplicas entre semillas responden preguntas diferentes.

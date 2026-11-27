@@ -344,3 +344,7 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Cambio al hilo: E3 pasa de pendiente a evidencia en validation; H2 tiene su primer resultado.
 - Próximo paso: aplicar el mismo componente y grilla a SQN-Bias, al control ponderado y a SAC cuando
   existan (#125, #68, #69); réplicas en F15. Ninguna decisión se revisa con test.
+
+### 2026-11-27 · Recompensa recortada a presupuesto completo
+
+En validación con 115.779 usuarios y semilla 42, SQN con la recortada al 15% conservó el nDCG frente a SQN-B (0,2053 frente a 0,2047). El desajuste subió de 55,68% a 57,09%, con el mayor aumento en niche. La mejora de desajuste del piloto se invirtió también al comparar los modelos completos en los mismos 1.000 usuarios originales. La simétrica al 15% tuvo el menor desajuste en el piloto y su resultado a presupuesto completo sigue abierto en #64. [Reporte y comparaciones pareadas](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/f54_full/README.md) · [Frontera de reordenamiento medida por Carlos](../reports/reranking.md).

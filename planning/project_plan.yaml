@@ -2004,7 +2004,7 @@ phases:
       - id: F12.2
         issue: 123
         name: Medir la frontera calidad-desajuste del re-ranking por mediana
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: carlosiskindacool

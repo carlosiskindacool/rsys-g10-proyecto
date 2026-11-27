@@ -77,6 +77,30 @@ El benchmark de tamaños se limita al subconjunto configurado aunque la cohorte 
 Un corte `test` está disponible para evaluación final con decisiones ya fijadas; este
 piloto usa únicamente `val` y no selecciona hiperparámetros con test.
 
+## Frontera F12.2 (#123)
+
+`config/rerank_frontier.yaml` declara `lambdas` y activa el modo frontera de `src.rerank.run`:
+cohorte completa por defecto (`users: 0`), salidas en `data/processed/runs/rerank_frontier/<corte>/<modelo>/`
+y nota técnica por modelo en `run_report.md` de ese directorio. Sin `lambdas` se conserva el smoke
+anterior, con sus mismas rutas y reportes. La grilla incluye 0 (verificación de la base) y llega a la
+saturación del optimizador; se fijó antes de examinar resultados, con cantidades del pool que no usan
+relevantes de validation.
+
+```bash
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+.venv/bin/python -m src.report.reranking_frontier          # --n-boot 20 solo para una prueba rápida
+```
+
+`src.report.reranking_frontier` no infiere ni entrena: verifica que todas las corridas usen los mismos
+parámetros de re-ranking (grilla, N, normalización y desempates), la cohorte completa y el snapshot de candidatos; vuelve a puntuar cada lista con la
+suite final y aplica `quality_gate` contra `SASRec_eval` (las listas originales de SASRec), global y en
+cada grupo. Elige λ por modelo con la regla de ADR-010 y declara si ningún punto cumple o si el elegido
+queda en el borde de la grilla. Genera `reports/reranking.md`, la figura `reports/figures/reranking_frontier.png`,
+los CSV `reports/reranking_frontier_*.csv` y el manifiesto `reports/reranking_frontier.json`.
+Los modelos futuros (SQN-Bias, SAC, control ponderado) reutilizan el mismo comando con `--model-class`
+y se agregan en `frontier.models`.
+
 ## Artefactos
 
 En `data/processed/runs/rerank_smoke/<corte>/<modelo>/`:

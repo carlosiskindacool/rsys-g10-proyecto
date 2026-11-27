@@ -1,47 +1,20 @@
-# Handoff del proyecto — 2026-11-24
+# Traspaso del viernes 27 de noviembre
 
-- [Carlos](carlos.md): entrenamientos, frontera del re-ranking y evaluación.
-- [Diego](diego.md): recompensa anti-sesgo, escala y pilotos.
+[Carlos](carlos.md) lleva la elección de la recompensa, los baselines y la evaluación. [Diego](diego.md) asume las implementaciones y tareas abiertas que tenía Elías, además del control supervisado y el diagnóstico. Ambos comparten SAC, las réplicas, el póster y la entrega.
 
-Rama de entrega: [f5/parallel-handoff](https://github.com/carlosiskindacool/rsys-g10-proyecto/tree/f5/parallel-handoff).
-Implementaciones y handoffs: [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130),
-sobre [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128), que aporta la suite final. Revisar la rama/PR y fijar un commit común antes de lanzar corridas.
-Las decisiones actuales están en ADR-010/011; los estados actualizados, en GitHub y el plan YAML.
+## Qué queremos responder
 
-## Hilo lógico que compartimos
+¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad competitiva? Comparamos la popularidad mediana del Top-10 con la del historial individual de entrenamiento. Reducir la mediana de las desviaciones absolutas frente a SQN-B indica que las listas están mejor ajustadas al historial. El criterio de calidad admite hasta 5% de pérdida relativa de nDCG@10 frente a SASRec, globalmente y en cada grupo de usuarios. [Métricas y definiciones](../docs/evaluacion_final.md).
 
-Pregunta: ¿Puede una variante de SQN con una recompensa sensible al sesgo reducirlo manteniendo calidad
-competitiva? Usamos el historial individual de train como referencia; los grupos niche/middle/mainstream,
-controlando largo de historial, guían las conclusiones. Se mantiene B=(1,2) como base de relevancia,
-adaptada por decisiones de investigación y validation. Se conserva la familia de señal del método,
-con parametrización ajustada; no se afirma identidad numérica con el paper.
+| Evidencia disponible | Resultado que condiciona el siguiente paso |
+|---|---|
+| [Cinco SQN del piloto](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/reward_study.md) | A igual presupuesto, las cuatro variantes redujeron el desajuste frente a B. La simétrica al 15% obtuvo el menor desajuste y la recortada al 15% el mayor nDCG. Ninguna alcanzó el umbral de calidad frente a SASRec en el piloto. |
+| [Recortada al 15%, presupuesto completo](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/f54_full/README.md) | En los 115.779 usuarios de validación, nDCG pasó de 0,2047 a 0,2053 frente a SQN-B, pero el desajuste subió de 55,68% a 57,09% y aumentó en los tres grupos. |
+| [Reordenamiento de Carlos](../reports/reranking.md) | En el mismo corte, reordenar el Top-100 de SQN-B redujo el desajuste a 2,2% con una caída global de nDCG de 4,1%. La frontera está medida para SASRec y SQN-B. |
+| [SAC-B completo](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/sac_b_full_comparison.md) | SAC con B perdió calidad y aumentó el desajuste frente a SQN-B. Falta medir SAC con la misma señal que se fije para SQN en #64. |
 
-La corrida adicional C (#129) fue descartada por Elias: no ejecutarla ni bloquear trabajo por ella.
-Las candidatas A-E permanecen como historia del estudio de estabilidad, no como una nueva grilla.
-La comparación central será B sin penalización frente a B con señal anti-sesgo, bajo condiciones
-comparables. El re-ranking por mediana es un control de selección de lista; no reemplaza esa intervención.
-SAC de Xin (Self-Supervised Actor-Critic) está implementado y verificado en #124, con dry runs; la
-comparación completa #125 sigue pendiente. [Guía y comandos](../docs/sac_xin.md),
-[decisión](../docs/decisions/ADR-012-sac-xin.md). La rama de esta extensión es `f10/sac-xin`;
-revisar su PR y fijar una versión común antes de correr. Los Q negativos y la escala requieren
-coordinación con Diego; los dry runs no seleccionan hiperparámetros ni demuestran mitigación.
+Estos resultados corresponden a validación y a una semilla principal. El hilo lógico recoge la interpretación y los límites. Las issues #49, #50, #54, #56 y #57 documentan el trabajo de recompensas. La #123 documenta la frontera de reordenamiento. [Hilo de investigación con el experimento completo](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/docs/hilo_logico_investigacion.md).
 
-La suite final mide magnitud individual del desajuste, dirección, nDCG/Recall y calidad por región
-de ítems. ARP/APLT/Coverage/Gini e IPS/JSD no forman parte de las nuevas tablas. No confundir región
-de ítem head/middle/tail con grupo de usuario. Ver docs/evaluacion_final.md para fórmulas y elegibilidad.
+## Desde qué versión trabajar
 
-## Ejecución compartida
-
-Verificar entorno, secuencias y split temporal (los datos y listas generadas no se versionan en Git).
-Usar docs/data_layer.md para preparar datos faltantes; no correr make all para este trabajo. Registrar
-huella de datos y versión del código. Train fija popularidad/perfiles; validation elige; test solo evalúa
-decisiones congeladas. No cambiar arquitectura o presupuesto al repartir configuraciones entre equipos.
-
-Medir una época por equipo y acordar presupuesto por actualizaciones, no solo por tiempo de reloj.
-Coordinar modelo/configuración/seed en un manifiesto con responsable, reward/alpha/gamma, lambda/N,
-hardware, estado y rutas de artefactos. Usar directorios separados y conservar checkpoints/listas
-originales. Guardar configuración, logs, checkpoint y listas/per_user cuando corresponda.
-
-Las implementaciones #118/#119/#122 están verificadas; sus smokes no equivalen a resultados finales.
-GRU-CE es un baseline recurrente adaptado, no réplica fiel GRU4Rec. Los modelos actuales tienen una
-semilla principal: bootstrap por usuario no reemplaza las réplicas de entrenamiento.
+La frontera de Carlos entró en `main` por el PR #135. Los PR #136, #137 y #138 se integraron en ramas de experimentación encadenadas. La revisión `6dbac8a` contiene el entrenador de recompensas, el evaluador de la recortada y sus informes. Para implementar o entrenar con esas recompensas, partir de esa revisión o de una versión posterior que ya contenga esos archivos. Para la frontera, usar el código del PR #135. Las listas completas, datos procesados y checkpoints se guardan localmente. Antes de repartir una corrida, comprobar qué máquina dispone del split temporal y los checkpoints históricos. [Código de recompensas](https://github.com/carlosiskindacool/rsys-g10-proyecto/tree/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7) · [Frontera integrada](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/135).

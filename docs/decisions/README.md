@@ -583,3 +583,7 @@ originales; la base del pool coincide con ella salvo en el conjunto Top-10 de un
 `src.rerank.run` acepta `lambdas` (modo frontera) sin cambiar el smoke; `src.report.reranking_frontier` aplica
 la regla de ADR-010 y genera [reports/reranking.md](../../reports/reranking.md). Elegidos: λ=0.05 (SASRec) y
 λ=0.1 (SQN), ambos dentro de la tolerancia global y por grupo. Interpretación y alcance en el hilo lógico.
+
+### 2026-11-27 · Traspaso de responsabilidades y cierres
+
+A petición de Elías, Diego asume sus asignaciones abiertas. Coordina #47, #127 y #72, y comparte #125, #70, #72 y #74 con Carlos según el plan. Las issues #49, #50, #54, #56 y #57 se cerraron con evidencia de los PR de recompensas. Las fases de métricas (#29), SQN-B (#38), recompensas (#48), escala (#55) y frontera (#65) cumplieron sus criterios de salida. #123 ya se había cerrado al integrar la frontera de Carlos. La selección experimental #64 sigue a cargo de Carlos. [Documentos de traspaso](../../handoff/README.md).

@@ -104,3 +104,7 @@ Elias ejecutó la calibración B previa de #125; ver [reporte](../reports/sac_b_
 ## SAC-B completo finalizado — 2026-11-24
 
 Elias completó SAC-B/T384: 20 épocas, seed42, mejor checkpoint en la 18. No duplicar esta corrida. [Resultados generados](../reports/sac_b_full_comparison.md) y [registro/reproducción](../docs/sac_b_full_training.md). En validation completa, SAC tiene menor nDCG y mayor desajuste que SQN-B; conserva calidad competitiva frente a SASRec según el criterio acordado. SQN-B original está intacto. #125 sigue parcial: falta señal anti-sesgo, control y re-ranking. Puedes continuar #126/#123; no promover SAC como método principal a partir del prepiloto pequeño.
+
+## 2026-11-26 · Resultado del piloto para #64
+
+[Reporte de #54](../reports/reward_study.md), [comparaciones pareadas](../reports/f54_pilot/paired.csv) y [huellas de checkpoints locales](../reports/f54_pilot/manifest.json). Las cinco corridas están en `data/processed/runs/f54/<case>/`. Ninguna variante satisface el criterio de calidad global y por grupo frente al SASRec de referencia. La recortada fuerte lidera en nDCG y la simétrica fuerte en magnitud del desajuste. Registrar en #64 que no hay una configuración admisible bajo el protocolo del piloto.

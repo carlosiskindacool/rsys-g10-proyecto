@@ -1474,7 +1474,7 @@ phases:
       - id: F8.6
         issue: 54
         name: Piloto acotado de dos recompensas y sus intensidades en validation
-        status: ready
+        status: done
         track: Experiments
         team_track: C
         priority: critical
@@ -1504,6 +1504,8 @@ phases:
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
+        collaborators: [eayaach]
+        evidence: [reports/reward_study.md, reports/f54_pilot/manifest.json]
 
       - id: F8.7
         issue: 85
@@ -1972,7 +1974,7 @@ phases:
   - id: F11
     issue: 64
     name: Fijar configuración candidata SQN-Bias en validation
-    status: backlog
+    status: ready
     milestone: H4
     track: Reinforcement Learning
     team_track: B

@@ -303,3 +303,5 @@ Exploración preliminar de recompensas: [fórmulas, fuentes y limitaciones](docs
 Recompensas por canción en SQN y SAC: [decisión, configuraciones y comandos](docs/decisions/ADR-015-recompensa-por-cancion.md).
 
 [Calibración SQN y cinco comandos para #54](reports/f54_calibration/README.md). Los YAML de cada variante se cargan directamente con `--reward-config`.
+
+[Piloto de cinco recompensas SQN (#54)](reports/reward_study.md): resultados globales y por grupo, bootstrap, costos y huellas de checkpoints.

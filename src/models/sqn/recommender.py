@@ -16,6 +16,7 @@ from ...data.config import load_config
 from ..sequential.recommender import SASRecRecommender
 from ..sequential.train import train_config
 from .data import RewardLoader
+from .profile_reward import validate_profile_reward
 from .loss import SQNStep, SwapStep
 from .monitor import StabilityMonitor
 from .model import SQN, DoubleSQN
@@ -44,6 +45,9 @@ class SQNRecommender(SASRecRecommender):
         self.gamma = c["gamma"] if gamma is None else gamma
         self.target_every = c["target_every"] if target_every is None else target_every
         self.reward = c["reward"] if reward is None else reward
+        self.profile_reward = any(k in self.reward for k in ("candidate", "alpha", "version"))
+        if self.profile_reward:
+            validate_profile_reward(self.reward)
         self.double_q = c.get("double_q", "target") if double_q is None else double_q
         self.next_topk = c.get("next_topk") if next_topk is _CFG else next_topk
         if self.double_q not in DOUBLE_Q:
@@ -78,9 +82,18 @@ class SQNRecommender(SASRecRecommender):
             kw.setdefault("target_every", t["target_every"])
         return super().from_run(run_dir, **kw)
 
+    def fit(self, data):
+        if self.profile_reward and self.checkpoint is None and self.train is not None and self.run_dir:
+            path = Path(self.run_dir)
+            if path.exists() and any(path.iterdir()):
+                raise ValueError("profile reward requires an empty run directory")
+        return super().fit(data)
+
     def training_setup(self):
         loader = partial(RewardLoader, discover=self.reward["discover"], relisten=self.reward["relisten"],
-                         placebo_seed=self.reward.get("placebo_seed"))      # F6.4.1: solo en el placebo
+                         placebo_seed=self.reward.get("placebo_seed"),
+                         profile_reward=self.reward if self.profile_reward else None,
+                         train_data=getattr(self, "data", None))
         if self.double_q == "swap":
             return SwapStep(self.gamma, seed=self.seed, topk=self.next_topk), loader
         return SQNStep(self.model, self.gamma, self.target_every, topk=self.next_topk), loader

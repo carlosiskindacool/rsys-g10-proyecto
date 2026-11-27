@@ -147,3 +147,5 @@ Recomendación preliminar: llevar c1 y c2 a revisión/integración de #50, verif
 y ejecutar las cinco configuraciones de #54 con el mismo protocolo. Carlos selecciona una en #64
 según calidad y desajuste global/por grupos; no elegir por menor costo de train. No se cambia la
 RQ, no se anuncia mitigación lograda y no se inicia otra corrida SAC o SQN completa por este sondeo.
+
+Actualización 2026-11-26: [ADR-015](../decisions/ADR-015-recompensa-por-cancion.md) documenta la integración posterior y los comandos de entrenamiento. Este sondeo se conserva como evidencia de escala previa al piloto.

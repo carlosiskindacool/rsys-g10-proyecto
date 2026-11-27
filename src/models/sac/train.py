@@ -5,6 +5,7 @@ python -m src.models.sac.train --config config/sac.yaml
 python -m src.models.sac.train --evaluate-run <run> --cut val --run-dir <evaluation>
 """
 import argparse
+from ..sqn.profile_reward import read_profile_reward
 import hashlib
 import json
 import platform
@@ -37,7 +38,7 @@ def _reference_hashes(data):
 def _provenance(argv, device):
     paths = ["src/models/sac/loss.py", "src/models/sac/monitor.py", "src/models/sac/recommender.py",
              "src/models/sac/train.py", "src/models/sqn/model.py", "src/models/sqn/loss.py",
-             "src/models/sqn/data.py", "src/models/sequential/train.py",
+             "src/models/sqn/data.py", "src/models/sqn/profile_reward.py", "src/models/sequential/train.py",
              "src/models/sequential/recommender.py", "src/models/sequential/sasrec.py", "config/data.yaml"]
     return {"base_commit": subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
             "source_sha256": {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths},
@@ -47,6 +48,7 @@ def _provenance(argv, device):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--reward-config", type=Path, help="train with an ADR-015 profile reward in a separate --run-dir")
     ap.add_argument("--config", type=Path)
     ap.add_argument("--run-dir", type=Path)
     ap.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
@@ -62,6 +64,11 @@ def main(argv=None):
     ap.add_argument("--cut", choices=["val", "test"], default="val")
     ap.add_argument("--eval-limit", type=int)
     args = ap.parse_args(argv)
+    if args.reward_config and not args.run_dir:
+        ap.error("--reward-config requires a separate --run-dir")
+    if args.reward_config and args.evaluate_run:
+        ap.error("checkpoint evaluation uses its saved reward")
+    reward = read_profile_reward(args.reward_config) if args.reward_config else None
     if args.cut != "val" and args.evaluate_run is None:
         ap.error("test is evaluation-only; pass --evaluate-run")
     if args.eval_limit is not None and (args.eval_limit < 1 or args.evaluate_run is None):
@@ -89,7 +96,7 @@ def main(argv=None):
         _empty_output(run_dir)
         provenance = _provenance(argv, args.device)
         reference_before = _reference_hashes(data)
-        rec = SACRecommender(train=tcfg, run_dir=run_dir, device=args.device, gamma=args.gamma,
+        rec = SACRecommender(train=tcfg, run_dir=run_dir, device=args.device, reward=reward, gamma=args.gamma,
                              monitor=monitor, verbose=True, **params).fit(data)
         (run_dir / "provenance.json").write_text(json.dumps(provenance, indent=2))
         reference_after = _reference_hashes(data)

@@ -601,3 +601,7 @@ Por solicitud de Elias, Diego debe definir/implementar dos penalizaciones distin
 **Exploración preliminar autorizada de recompensas (#50)**
 
 Elias añade [dos propuestas documentadas y fuentes primarias](../research/recompensas_preliminar.md), con [diagnóstico train-only generado](../../reports/reward_candidates_exploration.md), configuración, CSV y figura. Se mantienen B y el historial individual, sin cambiar capa de datos o modelos. Igual alpha penaliza más con la desviación recortada que con la distancia simétrica; se proponen intensidades comparables por atenuación media, todavía no fijadas para el piloto. Se conserva el contraejemplo de listas con mediana correcta y costo individual positivo. No hay entrenamiento ni selección con validation/test. Diego sigue owner, Elias colaborador; F8.2/Project pasan a in_progress como avance parcial. No hay nueva decisión metodológica definitiva ni cierre de #50.
+
+## 2026-11-26
+
+[ADR-015](ADR-015-recompensa-por-cancion.md) integra las dos recompensas por canción de #49/#50 y justifica su relación con el feedback del profesor. [Evidencia funcional](../../reports/profile_reward_smoke.json).

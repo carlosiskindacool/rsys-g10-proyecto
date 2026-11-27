@@ -95,3 +95,7 @@ Elias contribuyó a #50 con [fuentes y propuestas](../docs/research/recompensas_
 ## 2026-11-26 · Implementación compartida por Elias
 
 Ambas candidatas ya se consumen mediante `--reward-config` en SQN y SAC. Revisar [ADR-015](../docs/decisions/ADR-015-recompensa-por-cancion.md) y reutilizar estos comandos en #56/#57 antes del piloto de #54.
+
+## Escala congelada #56/#57
+
+Para #54 usar únicamente los [cinco comandos y YAML congelados](../reports/f54_calibration/README.md), con una carpeta nueva por configuración. El α de 0.2 de los ejemplos previos se usó para comprobar la interfaz.

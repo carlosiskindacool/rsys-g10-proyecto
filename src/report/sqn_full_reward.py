@@ -135,6 +135,20 @@ def run():
                                recall=row["recall"], elapsed_seconds=row["seconds"],
                                selected=row["epoch"] == history["best_epoch"]))
     pd.DataFrame(epochs).to_csv(OUT / "epochs.csv", index=False)
+    pilot_ids, _ = load_topk(RUNS / "f54/B")
+    if not set(pilot_ids).issubset(users):
+        raise ValueError("Pilot users missing from full validation")
+    cohort_rows = []
+    for name, folder in (("SQN", "B"), (CASE, CASE)):
+        pilot_users, pilot_lists = load_topk(RUNS / "f54" / folder)
+        if not np.array_equal(pilot_users, pilot_ids):
+            raise ValueError("Pilot cohorts differ")
+        pilot = scorer.score(pilot_lists, pilot_ids, 10)
+        full = frames[name][frames[name].user_idx.isin(pilot_ids)]
+        for budget, group in (("piloto", pilot), ("completo", full)):
+            cohort_rows.append(dict(presupuesto=budget, modelo=name, **aggregate_final(group)))
+    cohort = pd.DataFrame(cohort_rows)[["presupuesto", "modelo", "usuarios", "nDCG@10", ABS_LABEL]]
+    cohort.to_csv(OUT / "pilot_users.csv", index=False)
     primary = scores.loc[scores.kind.isin(["global", "group"]),
                          ["scope", "model", "usuarios", "nDCG@10", "Recall@10", ABS_LABEL, "Median %ΔMedian"]]
     lines = ["# SQN con desviación recortada al presupuesto completo de SQN-B", "",
@@ -147,7 +161,9 @@ def run():
              "## Diferencias de la candidata frente a SQN-B", "",
              "Intervalos pareados al 95% por usuario. Una diferencia negativa en el desajuste absoluto favorece a la candidata.",
              "", _table(intervals[intervals.metric.isin(["ndcg", "abs_delta_median"])][["scope", "metric", "estimate", "lo", "hi"]]),
-             "", "[Evolución de la calidad en los mismos 5.000 usuarios](epochs.csv).", "",
+             "", "## Comparación en los 1.000 usuarios originales del piloto", "",
+             _table(cohort), "", "Las cuatro filas evalúan a las mismas personas. Los presupuestos cambian tanto la muestra de entrenamiento como el número de actualizaciones.", "",
+             "[Evolución de la calidad en los mismos 5.000 usuarios](epochs.csv).", "",
              "Para reproducir la evaluación, ejecutar `python -m src.report.sqn_full_reward`.",
              "El manifiesto registra la configuración completa, los checkpoints y la verificación de recarga.", ""]
     (OUT / "README.md").write_text("\n".join(lines))

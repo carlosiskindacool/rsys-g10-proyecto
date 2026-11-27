@@ -609,3 +609,7 @@ Elias añade [dos propuestas documentadas y fuentes primarias](../research/recom
 **F9.1/F9.2 · Intensidades congeladas para el piloto.** Adoptamos reducción relativa media por transición de B del 5% y del 15%, calibrada sobre las seis épocas planificadas. Conservamos la escala original de cada costo y los mismos α en los controles posteriores. [Configuraciones, presupuesto, diagnóstico y comandos](../../reports/f54_calibration/README.md).
 
 **#54 · Piloto SQN finalizado.** [Reporte, cinco checkpoints identificados, calidad y desajuste por grupo](../../reports/reward_study.md). Todas las recompensas mejoran el desajuste respecto al control pareado. Ninguna queda admisible por ADR-010 frente al SASRec de referencia. #64 recibe el resultado negativo para el criterio conjunto.
+
+### 2026-11-27 · Seguimiento de #54 a presupuesto completo
+
+Elias autorizó una corrida adicional de la recortada fuerte con el mismo presupuesto de SQN-B. La recompensa y α se conservaron desde la calibración. Se satisface el umbral de calidad, pero aumenta el desajuste frente al control en cada grupo, también al reevaluar los 1.000 usuarios del piloto en conjunto. Se entrega la evidencia a #64. El resultado corresponde a la semilla 42 y a validación temporal. [Reporte reproducible](../../reports/f54_full/README.md) y [protocolo](../../reports/f54_full/protocol.md).

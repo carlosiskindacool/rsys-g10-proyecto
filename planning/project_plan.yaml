@@ -1776,7 +1776,7 @@ phases:
       - id: F10.6
         issue: 120
         name: Comparar gamma = 0 y gamma = 0.5 con la misma recompensa
-        status: ready
+        status: in_progress
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool

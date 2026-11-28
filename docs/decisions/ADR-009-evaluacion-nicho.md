@@ -1,5 +1,9 @@
 # ADR-009 — Cómo evaluar si la cola larga recomendada es relevante
 
+> Actualización 2026-11-23: esta es una propuesta histórica. La selección final se documenta en
+> [ADR-010](ADR-010-reenfoque-cierre.md): calidad por regiones, sin nDCG ponderado/IPS,
+> y desajuste de mediana respecto al historial. No aplicar las opciones de este ADR como protocolo vigente.
+
 - **Estado:** propuesta. La decide el equipo antes de F8.
 - **Fecha:** 2026-11-05
 - **Propuso:** Elias Ayaach (track A), a partir de los resultados de F6.3.

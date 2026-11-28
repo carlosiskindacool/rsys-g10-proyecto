@@ -66,6 +66,7 @@ Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · ma
 | [reports/h1_results.md](reports/h1_results.md) | Random / MostPopular / ItemKNN: calidad y sesgo |
 | [reports/rl_feasibility.md](reports/rl_feasibility.md) | ¿permiten los datos un modelo secuencial tipo SQN? Ojo: supone que el archivo de eventos viene agrupado por usuario, y no es así (discrepancia D8 en `planning/project_plan.yaml`) |
 | [reports/exposure.md](reports/exposure.md) | APLT@10, Coverage@10 y Gini@10 de todas las listas Top-K persistidas (F4.1, F4.2). Se genera con `python -m src.report.exposure` |
+| [reports/significance.md](reports/significance.md) | F4.4: diferencias pareadas por usuario entre modelos, con IC 95 % (bootstrap) y Wilcoxon. Se genera con `python -m src.report.significance` |
 | [reports/h1_draft.md](reports/h1_draft.md) | borrador editable del informe H1 |
 | [reports/sessions.md](reports/sessions.md) | F1.4: huecos entre escuchas y por qué no se usan sesiones |
 | [reports/baselines_temporal.md](reports/baselines_temporal.md) | F3.3: baselines bajo el split temporal (ADR-007) |
@@ -144,6 +145,42 @@ d = load_temporal_dataset("val")         # F3.2: misma API que load_dataset, en 
 80/10/10 de los descubrimientos de cada usuario, en orden cronológico
 ([ADR-006](docs/decisions/ADR-006-split-temporal.md)). Para un modelo secuencial, los eventos de un usuario
 en `load_sequences` con posición `< train_end` son train, `< val_end` val y el resto test.
+
+## Evaluación final acordada (ADR-010)
+
+```bash
+.venv/bin/python -m src.report.final_metrics --cut val
+```
+
+Reevalúa las listas guardadas de los modelos disponibles sin reentrenar. Genera
+`reports/final_metrics_val.md` y artefactos completos en `data/processed/runs/final_metrics/val/`:
+magnitud individual y dirección del desajuste, nDCG/Recall y calidad regional, por grupo y
+quintil fijo de historial, con bootstrap y restricciones de calidad. Descubre modelos nuevos
+por sus listas/configuraciones, exige la misma cohorte y enumera pilotos omitidos.
+
+La suite final es la opción temporal configurada; los generadores históricos usan compatibilidad
+`legacy`. Para el resultado final se usa `--cut test`, con las decisiones ya fijadas en validation.
+Definiciones, API y artefactos: [guía de evaluación final](docs/evaluacion_final.md).
+Argumento y hallazgos: [hilo lógico](docs/hilo_logico_investigacion.md).
+
+## Implementaciones listas para handoff
+
+La guía [handoffs por persona](handoff/README.md) reúne el baseline GRU-CE adaptado,
+la auditoría SQN y el re-ranking de mediana, sus comandos y límites.
+Las verificaciones breves no sustituyen las corridas completas de sus issues.
+
+## Frontera del re-ranking por mediana (F12.2)
+
+```bash
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+.venv/bin/python -m src.report.reranking_frontier
+```
+
+Recorre la grilla fija de λ de `config/rerank_frontier.yaml` sobre la cohorte completa de validation
+(~10 min por modelo en CPU) y guarda listas en `data/processed/runs/rerank_frontier/val/`. El reporte
+aplica el criterio de calidad frente a SASRec, elige λ por modelo y genera `reports/reranking.md`.
+Detalles: [re-ranking por mediana](docs/reranking_mediana.md).
 
 ## Modelos y métricas
 
@@ -256,3 +293,14 @@ cualquier mitigación. `reports/rl_feasibility.md` solo evalúa si los datos lo 
 - Kang & McAuley (2018). *Self-Attentive Sequential Recommendation.* ICDM '18 (SASRec, el encoder elegido).
 - Moscati et al. (2022). *Music4All-Onion — A Large-Scale Multi-faceted Content-Centric Music
   Recommendation Dataset.* CIKM '22.
+
+Investigación previa a SAC (#124): [formulación, fuentes oficiales y plan de integración](docs/research/sac_xin_investigacion.md).
+SAC ya está implementado y verificado; su comparación experimental sigue pendiente.
+[Guía de entrenamiento/recarga](docs/sac_xin.md), [ADR-012](docs/decisions/ADR-012-sac-xin.md),
+[dry run corto](reports/sac_dry_run.md) y [warm-up mayor](reports/sac_dry_run_warmup1000.md).
+
+```bash
+.venv/bin/python -m src.models.sac.train --dry-run --device auto
+```
+
+Usa un directorio nuevo por corrida. SQN se conserva independiente; SAC no sobrescribe sus resultados.

@@ -10,7 +10,7 @@
 
 \paragraph{Notación.}
 Mantenemos la notación de la Propuesta. $U$ es el conjunto de usuarios evaluados e $I$ el catálogo
-completo ($|I| = 56.512$). Para cada usuario $u$, $R_u = (i_1, \dots, i_K)$ es su lista recomendada
+completo ($|I| = 56{.}512$). Para cada usuario $u$, $R_u = (i_1, \dots, i_K)$ es su lista recomendada
 ($K = 10$), $H_u$ su historial de entrenamiento y $D_u$ sus ítems relevantes, es decir, las canciones que
 descubre en el tramo evaluado. La popularidad de un ítem es $P(i) = \sum_u PC(i,u)$, la suma de sus
 reproducciones \textbf{en entrenamiento}. Todas las métricas y todos los grupos usan esta misma $P(i)$, y
@@ -21,8 +21,8 @@ Usamos dos clasificaciones que no hay que confundir: una agrupa \emph{canciones}
 \begin{itemize}
     \item \textbf{Canciones: \textit{head}, \textit{middle} y \textit{tail}}, según su popularidad. Se
     ordenan de más a menos escuchada. \textit{Head} son las más populares que juntan el primer 50\% de las
-    reproducciones; \textit{tail} ($I_{\mathrm{tail}}$), las menos populares que juntan el último 20\%;
-    \textit{middle}, el resto. Así, \textit{head} es el \headCatalogo{} del catálogo y \textit{tail} el \tailCatalogo. Los ítems
+    reproducciones, \textit{tail} ($I_{\mathrm{tail}}$) son las menos populares que juntan el último 20\% y
+    \textit{middle} es el resto. Así, \textit{head} es el \headCatalogo{} del catálogo y \textit{tail} el \tailCatalogo. Los ítems
     sin reproducciones en entrenamiento no pertenecen a ninguno. Esta agrupación se usa para medir cuánta
     cola larga entra en las listas (APLT) y qué tanto acierta un modelo en cada tipo de canción.
     \item \textbf{Usuarios: \textit{niche}, \textit{middle} y \textit{mainstream}}, según qué tan popular es
@@ -71,9 +71,20 @@ donde $x_{(1)} \le \dots \le x_{(|I|)}$ son las exposiciones ordenadas de \textb
 incluidos los ítems nunca recomendados ($x_i = 0$).
 
 \textbf{APLT@10} es la fracción de la lista que es cola larga: $0{,}3$ significa que 3 de cada 10
-recomendaciones son \textit{tail}; más alto es más cola larga. \textbf{Coverage@10} es qué parte del catálogo
+recomendaciones son \textit{tail}. Un APLT alto no basta por sí solo, porque Random tiene el más alto de la
+Tabla~\ref{tab:resultados} sin casi acertar. Por eso APLT se lee siempre junto a nDCG o al acierto por grupo
+de la Tabla~\ref{tab:nicho}. \textbf{Coverage@10} es qué parte del catálogo
 aparece en al menos una lista: un modelo que recomienda las mismas 10 canciones a todos cubre
-$10/56.512 \approx 0{,}02\%$; más alto es mejor. \textbf{Gini@10} mide qué tan concentrada está la exposición:
+$10/56{.}512 \approx 0{,}02\%$. Más alto es mejor. \textbf{Gini@10} mide qué tan concentrada está la exposición:
 vale 0 si todas las canciones se recomiendan lo mismo y se acerca a 1 si unas pocas acaparan todas las
-listas; más bajo es mejor. Coverage y Gini dependen del número de listas, así que solo se comparan entre
+listas. Más bajo es mejor. Coverage y Gini dependen del número de listas, así que solo se comparan entre
 modelos evaluados sobre los mismos usuarios.
+
+\paragraph{Comparación entre modelos.} Los dos modelos se evalúan sobre los mismos usuarios, así que se
+comparan usuario a usuario. El intervalo de confianza del 95\% de una diferencia se obtiene con
+\emph{bootstrap} pareado: se remuestrean usuarios con reposición 1.000 veces y en cada remuestreo se calcula la
+diferencia del estadístico con que se reporta la métrica, la media para nDCG, Recall y ARP, y la diferencia
+de medianas para $\dmed$. Si el intervalo no contiene el 0, la diferencia no depende de qué usuarios se
+evaluaron. Como confirmación usamos el test de Wilcoxon sobre las diferencias por usuario. Ninguno de los dos
+mide cuánto cambian los resultados al volver a entrenar un modelo, algo que queda pendiente porque cada uno
+se entrenó una sola vez.

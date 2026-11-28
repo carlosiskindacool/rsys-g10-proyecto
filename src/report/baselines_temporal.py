@@ -60,7 +60,7 @@ def evaluate_all(cfg=None, reuse=True, verbose=True):
                 continue
             m.fit(d)
             m.set_history(d.history_csr)
-            pu, recs = evaluate(m, d, k=K, batch=1000, verbose=verbose)
+            pu, recs = evaluate(m, d, k=K, batch=1000, verbose=verbose, suite="legacy")
             save_run(rdir, d.eval_user_idx, recs, pu, conf)
             out[cut][name] = pu
             if verbose:

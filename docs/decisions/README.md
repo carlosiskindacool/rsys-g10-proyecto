@@ -8,6 +8,8 @@ Registro de lo que vamos decidiendo como equipo. Hay dos tipos de entrada:
 
 El plan completo está en [`planning/project_plan.yaml`](../../planning/project_plan.yaml) y en el
 [Project de GitHub](https://github.com/users/eayaach/projects/5).
+El [hilo lógico de investigación](../hilo_logico_investigacion.md) conecta las hipótesis y conclusiones
+con la evidencia; se actualiza al obtener hallazgos importantes.
 
 ## Decisiones
 
@@ -21,7 +23,9 @@ El plan completo está en [`planning/project_plan.yaml`](../../planning/project_
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
-| [009](ADR-009-evaluacion-nicho.md) | Cómo evaluar si la cola larga recomendada es relevante (acierto por grupo, IPS) | Propuesta — antes de F8 | F4 / F8 |
+| [009](ADR-009-evaluacion-nicho.md) | Propuesta histórica de evaluación de nicho | Selección sustituida por ADR-010 | F4 / F8 |
+| [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Implementada/verificada en val; PR pendiente | F4.5 #116 / F4.6 #117 / F12 #65 |
+| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Implementado/verificado; integración pendiente | #118 / #119 / #122 |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -32,12 +36,9 @@ siguen desde 006.
 - ADR-004 (canal de la señal Q), que sale de F7. Con la cabeza Q solo en el codificador compartido, el SQN final
   recomienda ítems algo **más** populares que SASRec (bitácora del 2026-11-05): F7 tiene que decidir cómo usar Q
   en la recomendación si se quiere mitigar el sesgo.
-- **Cómo evaluar si la cola larga recomendada le gustaría al usuario: [ADR-009](ADR-009-evaluacion-nicho.md)
-  (propuesta).** El nDCG se mide contra un test sesgado hacia lo popular, así que un modelo anti-sesgo puede
-  bajarlo sin ser peor. El ADR compara dos opciones con cifras de
-  [`reports/niche_eval.md`](../../reports/niche_eval.md): acierto por grupo de popularidad, e nDCG con pesos por
-  propensión (IPS). Propone la primera como principal. Hay que decidirlo en equipo antes de F8, junto con cuánto
-  nDCG se acepta perder.
+- La selección de métricas de ADR-009 fue sustituida por el acuerdo con Elias en
+  [ADR-010](ADR-010-reenfoque-cierre.md). F4.6 implementa calidad por regiones, magnitud y dirección
+  del desajuste; no se incorpora nDCG ponderado/IPS. El diseño por usuario/grupo se mantiene.
 
 ## Bitácora
 
@@ -502,3 +503,87 @@ avanzarlas en paralelo.
 
 Track C tiene poca carga para el Midterm: quien lo tome debería apoyar a B, que es el que define si SQN base
 llega a tiempo.
+
+
+### 2026-11-23
+
+Reenfoque solicitado por Elias tras feedback RL/RSYS, documentado en [ADR-010](ADR-010-reenfoque-cierre.md).
+Se conserva literalmente RQ3 de la propuesta: «¿Puede una variante de SQN con una recompensa sensible
+al sesgo reducirlo manteniendo calidad competitiva?». Grupos de usuario e historial guían las conclusiones.
+
+Acuerdo final de métricas: mediana de |delta_u|, dirección/distribución de delta_u, nDCG/Recall@10 y calidad
+por regiones de ítems, globalmente y por grupos/quintiles. ARP, APLT, Coverage y Gini quedan fuera de la
+suite final, conservando la evidencia histórica. Se fija tolerancia de caída relativa de nDCG <= 5%
+frente a SASRec globalmente y en cada grupo, con selección en validation. No se incorporan JSD ni IPS.
+
+Elias eligió explícitamente re-ranking por desviación de mediana respecto al historial individual.
+Se retira el objetivo de composición y la enumeración de 66 composiciones; #122 verifica un optimizador
+de mediana en candidatos acotados y #123 mide su frontera. Se conserva el orden útil sugerido por RL:
+evaluación/baseline, control de lista sin reentrenar, recompensas/controles y análisis.
+
+SAC de Xin sigue aprobado como variante acotada (#124 implementación, #125 piloto). Si pasa a ser central,
+se compara horizonte dentro de SAC y se incluyen sus semillas. Se reconcilia F2.5 y se cierran tareas
+históricas de H2 sin modificar PR #113. Registro local pendiente de PR; F4.6/F12.1 aún no implementados.
+
+Se crea `docs/hilo_logico_investigacion.md` como documento vivo del argumento, hipótesis y evidencia.
+Elias solicita que `AGENTS.md` indique actualizarlo con los hallazgos importantes durante las iteraciones.
+Los resultados se enlazan a reportes reproducibles; las decisiones y estados conservan sus registros propios.
+
+Reparto operativo ajustado a petición de Elias: implementa arquitecturas/componentes y distribuye
+entrenamientos entre Carlos y Diego. Se asignan las tareas abiertas y se separan implementación/
+ejecución: F5.6 (#126) entrena el baseline de F5.5 y F10.10 (#127) implementa el control
+que entrena F10.7. Dependencias y responsables se reflejan en GitHub, Project y YAML.
+Se aclara que F4.6 se verifica con modelos/listas disponibles; la comparación de todos los modelos
+futuros corresponde a F13.2/F16. F4.5 tiene su contenido documentado y queda pendiente de incorporación/
+revisión por PR. El hilo lógico registra la descomposición y el acuerdo metodológico no cambia.
+
+F4.6 (#117) implementada por instrucción de Elias: suite final temporal, persistencia, calidad por regiones,
+bootstrap y reporte extensible desde listas guardadas. Se verificaron las métricas previas sin cambios
+numéricos y se generó `reports/final_metrics_val.md`; el hallazgo sobre mayor magnitud de desajuste del
+SQN de referencia está registrado en el hilo lógico con su evidencia. Pruebas completas: 185 passed;
+comprobación focalizada posterior: 36 passed. F4.5 y F4.6 pasan a done en YAML/Project con evidencia;
+las issues se cierran formalmente al integrar el PR. Cambios locales aún sin commit ni publicación.
+
+Publicación autorizada por Elias: rama `f0/replan-final-feedback` y [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Implementación y plan subidos para revisión; el merge y el cierre formal de #116/#117 siguen pendientes.
+
+### 2026-11-24
+
+Se implementaron #118, #119 y #122 en paralelo. Evidencia: ADR-011, docs/handoff_carlos.md y reportes generados. Suite completa: 210 passed; verificación focalizada posterior al ajuste numérico del re-ranking: 26 passed.
+
+La auditoría requiere una referencia adicional de razón cinco: #129 (F6.6), Carlos. Escala C elegida por el proyecto; no atribuida como valor absoluto del paper. Se restauran correctamente parámetros de referencia al recargar SQN; los pesos históricos B no cambian. GRU-CE y el optimizador tienen smokes reales, no corridas completas.
+
+
+Ajuste explícito de Elias (2026-11-24): se descarta C/#129 como not planned, sin corrida completa; se mantiene B como adaptación elegida de la misma señal y se retira el bloqueo de F16. Se preparan handoff/carlos.md y handoff/diego.md, que exigen revisar issues y pedir al agente un resumen de estado e hilo lógico. SAC/#124 pasa a in_progress para investigación previa a implementación.
+
+Publicación: [PR #130](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/130), sobre #128, con handoffs por persona e implementaciones. Suite final: 211 passed; plan check: 0 errores.
+
+Investigación SAC de #124: [paper, código oficial y propuesta de integración](../research/sac_xin_investigacion.md). La descarga pública selectiva permitió inspeccionar seis scripts oficiales; reemplaza la limitación previa de acceso registrada en #119. Se confirma TD + CE ponderada por Q detenido; se documentan diferencias de escala TD, T y optimización. Se preserva B y el descarte de C. El plan de implementación añade verificaciones de signo/escala y de checkpoint posterior a warm-up. No se ha implementado ni entrenado SAC; #124 continúa in_progress.
+
+Implementación SAC de #124: [ADR-012](ADR-012-sac-xin.md), [guía](../sac_xin.md) y reportes de dry run
+corto/mayor. Suite completa: 235 passed; MPS y CPU verificados, incluyendo gradientes y recarga.
+SQN conserva pérdidas/comportamiento por defecto y sus artefactos intactos. Se añaden contadores de
+actualizaciones completadas, selección posterior a warm-up y salida incompleta explícita cuando no
+se alcanza esa fase. No hay normalización/recorte oculto de Q ni resume exacto de entrenamiento.
+
+Los dry runs muestran Q negativos y calidad no monótona; son verificaciones funcionales con presupuestos
+distintos, no una ablación causal de warm-up ni una comparación final. Se mantiene #125 para experimentos
+y #49/#50/#56/#57 para señal/escala; #127 sigue pendiente. Los hallazgos están en el hilo lógico.
+
+Cierre administrativo de #118/#119/#122: su código y evidencia ya están integrados en main mediante #130 y #128. Al haberse integrado #130 primero sobre una rama intermedia, las issues no se cerraron automáticamente; se cierran como completed, con YAML done ya presente en main.
+
+### 2026-11-26
+
+Frontera del re-ranking por mediana (F12.2, #123), ejecutada por Carlos en validation sobre la cohorte
+completa con los checkpoints SASRec y SQN-B existentes (hashes verificados frente a los usados en la
+comparación SAC-B). Grilla λ ∈ {0, 0.001, 0.003, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3, 1}, fijada antes de los
+resultados en `config/rerank_frontier.yaml` y calibrada solo con cantidades del pool que no usan relevantes:
+0,3 y 1 cierran la grilla en la saturación del optimizador. Referencia de calidad: `SASRec_eval`, las listas
+originales; la base del pool coincide con ella salvo en el conjunto Top-10 de un usuario (desempate).
+`src.rerank.run` acepta `lambdas` (modo frontera) sin cambiar el smoke; `src.report.reranking_frontier` aplica
+la regla de ADR-010 y genera [reports/reranking.md](../../reports/reranking.md). Elegidos: λ=0.05 (SASRec) y
+λ=0.1 (SQN), ambos dentro de la tolerancia global y por grupo. Interpretación y alcance en el hilo lógico.
+
+### 2026-11-27 · Traspaso de responsabilidades y cierres
+
+A petición de Elías, Diego asume sus asignaciones abiertas. Coordina #47, #127 y #72, y comparte #125, #70, #72 y #74 con Carlos según el plan. Las issues #49, #50, #54, #56 y #57 se cerraron con evidencia de los PR de recompensas. Las fases de métricas (#29), SQN-B (#38), recompensas (#48), escala (#55) y frontera (#65) cumplieron sus criterios de salida. #123 ya se había cerrado al integrar la frontera de Carlos. La selección experimental #64 sigue a cargo de Carlos. [Documentos de traspaso](../../handoff/README.md).

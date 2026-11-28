@@ -343,7 +343,9 @@ def run(cfg=None, n_users=None, max_epochs=None, limit=None, out=None, figs=True
     con el Double Q del paper (ADR-008) y el doble de épocas, porque cada red recibe la mitad de las actualizaciones;
     escribe `sqn_stability_paper.md` y figuras con sufijo `_paper`. Los nombres de las corridas son los de
     `sqn_td_variants` (`_swap_ep10`), así que B y C se reutilizan."""
-    cfg = cfg or load_config()
+    from copy import deepcopy
+    cfg = deepcopy(cfg or load_config())
+    cfg["evaluation"]["suite"] = "legacy"  # reproduce the historical stability study
     seq, sq = cfg["sequential"], cfg["sequential"]["sqn"]
     paper = double_q == "swap"
     rs = dict(sq["reward_study"])

@@ -1,0 +1,51 @@
+{
+  "retrieved_at": "2026-11-24",
+  "paper": "https://arxiv.org/pdf/2006.05779",
+  "author_page": "https://xinxin-me.github.io/",
+  "official_zip": "https://drive.google.com/file/d/1nLL3_knhj_RbaP_IepBLkwaT6zNIeD5z/view",
+  "zip_bytes": 913132535,
+  "zip_entries": 231,
+  "method": "Public HTTP Range extraction via zipfile; CRC checked; no external code executed; six Python files inspected.",
+  "files": [
+    {
+      "path_in_zip": "RL4REC/Kaggle/GRU_AC.py",
+      "bytes": 12934,
+      "sha256": "c2c1ff740c1f42725ef78fa9f3db2bdc15f3325532db2d4c7db8b973f0a947f8",
+      "crc32": "995daac9"
+    },
+    {
+      "path_in_zip": "RL4REC/Kaggle/SASRec_AC.py",
+      "bytes": 14159,
+      "sha256": "9c4f27d7c63ce89bdb69f71ef3718e96186948f0b036b33175fad663f587b4b7",
+      "crc32": "2bd1b691"
+    },
+    {
+      "path_in_zip": "RL4REC/Kaggle/SASRec_TH.py",
+      "bytes": 12597,
+      "sha256": "be066b5b1ac97cfdb302e4ddcf223d84d2a6554f1bc49cfe0d2efb37bd3d384e",
+      "crc32": "cb086de7"
+    },
+    {
+      "path_in_zip": "RL4REC/RC15/GRU_AC.py",
+      "bytes": 11624,
+      "sha256": "6593ca10c6255595e1166cab54f3653c9dc2e83a819933718aef6e27f727714b",
+      "crc32": "9871692f"
+    },
+    {
+      "path_in_zip": "RL4REC/RC15/SASRec_AC.py",
+      "bytes": 14096,
+      "sha256": "f35b71fbdea1b755d5449ba009a0be3ebf1015af980c9c2537679c0f03d639a3",
+      "crc32": "86956780"
+    },
+    {
+      "path_in_zip": "RL4REC/RC15/SASRec_TH.py",
+      "bytes": 12534,
+      "sha256": "15026325d008681c3024fa907b816932dd06b929166e4f875e8a45d4258b828b",
+      "crc32": "96f6c3fe"
+    }
+  ],
+  "contrast_source": {
+    "url": "https://github.com/alfa-labarca/RL-Proxy-Models/blob/939883a402d7e9671a04910ffe7022db1f9f8b38/RL%20approaches/SAC.py",
+    "role": "Later research implementation, not Xin official code."
+  }
+}

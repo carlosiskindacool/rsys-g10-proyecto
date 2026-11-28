@@ -71,7 +71,7 @@ def evaluate_sasrec(cfg, cut, reuse=True, verbose=True):
     t0 = time.time()
     rec.fit(d)                               # carga los pesos; el store cubre los usuarios del corte
     rec.set_history(d.history_csr)           # lo escuchado antes del corte
-    per_user, recs = evaluate(rec, d, k=K, batch=1000, verbose=verbose)
+    per_user, recs = evaluate(rec, d, k=K, batch=1000, verbose=verbose, suite="legacy")
     conf.update(seconds=time.time() - t0, device=rec.device)
     save_run(out, d.eval_user_idx, recs, per_user, conf)
     if verbose:

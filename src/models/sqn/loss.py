@@ -63,15 +63,20 @@ def td_loss(q, action, reward, q_next_online, q_next_target, done, gamma, next_e
     return torch.nn.functional.mse_loss(q_sa, y)
 
 
-def sqn_step_terms(model, target, batch, gamma, topk=None):
+def sqn_step_terms(model, target, batch, gamma, topk=None, *, ce_reduction="mean"):
     """(L_s, L_Q, aux) de un batch de `TransitionLoader` + `reward`. `target` es la red que evalúa a*: la
     copia congelada (`SQNStep`) o la otra red (`SwapStep`). Con `topk`, a* sale del top-k supervisado en s'.
 
+    `ce_reduction="none"` entrega CE por ejemplo para SAC; el default escalar conserva SQN.
     `aux` (sin gradiente, para la instrumentación de F6.4): `q_sa`, `y`, `q_next` (Q_target(s_{t+1}, a*)),
     `online_max` (max Q_online(s_{t+1}, ·) fuera de lo escuchado) y `done`, todos (B,).
     """
     scores, q = model.heads(batch["seq"], batch["exclude"])
-    l_s = next_item_loss(scores, batch["target"])
+    if ce_reduction not in ("mean", "none"):
+        raise ValueError("ce_reduction must be mean or none")
+    # Keep the original scalar CE path exactly; SAC opts into per-example CE.
+    l_s = (next_item_loss(scores, batch["target"]) if ce_reduction == "mean" else
+           torch.nn.functional.cross_entropy(scores, batch["target"], reduction="none"))
     with torch.no_grad():
         was = model.training
         model.eval()                                  # a* sin dropout (y MPS no admite dropout en SDPA sin grad)

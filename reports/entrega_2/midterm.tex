@@ -10,7 +10,6 @@
 
 % Imágenes
 \usepackage{graphicx}
-\usepackage{float}
 \graphicspath{{figures/}{../figures/}}   % figures/ en Overleaf, ../figures/ en el repo
 
 % Matemáticas
@@ -27,7 +26,7 @@
 \usetikzlibrary{arrows.meta, positioning, calc}
 
 % Español y UTF-8
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-tabla]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 
@@ -80,7 +79,7 @@
 \input{generado/cifras}
 
 % Encabezado
-\rhead{\footnotesize Informe intermedio (H2) --- Grupo 10}
+\rhead{\footnotesize Informe intermedio (H2) $\cdot$ Grupo 10}
 \lhead{}
 
 \begin{document}
@@ -104,7 +103,7 @@
         \footnotesize
         Pontificia Universidad Católica de Chile \\
         Departamento de Ciencia de la Computación \\
-        IIC3633 Sistemas Recomendadores --- Proyecto de Investigación
+        IIC3633 Sistemas Recomendadores $\cdot$ Proyecto de Investigación
     }
 \end{minipage}
 
@@ -141,15 +140,15 @@
 \end{titlepage}
 
 % --------------------------------------------------
-\section*{Propuesta del proyecto}
+\section*{De la Propuesta al Midterm}
 % --------------------------------------------------
-En la Propuesta del proyecto elegimos Music4All-Onion~\cite{moscati2022}, un dataset que registra cada escucha de cada
+En la Propuesta elegimos Music4All-Onion~\cite{moscati2022}, un dataset que registra cada escucha de cada
 usuario con su fecha, lo que permite armar las secuencias que requiere SQN. Siguiendo a
 Lesota et al.~\cite{lesota2021}, medimos el sesgo de popularidad de modelos base como el desplazamiento de la
-popularidad de las recomendaciones respecto del historial de cada usuario ($\dmed$). Este sesgo ya es visible en
+popularidad de las recomendaciones respecto del historial de cada usuario ($\dmed$). El sesgo ya es visible en
 los datos, donde el 10\% de las canciones concentra el 50,1\% de las reproducciones. Además, no tiene un
 \textit{trade-off} simple con la calidad y afecta de forma distinta a los usuarios \textit{niche},
-\textit{middle} y \textit{mainstream} (Anexo~A). Con eso planteamos la pregunta que guía la investigación:
+\textit{middle} y \textit{mainstream} (Anexo~A). Con eso planteamos la pregunta que guía la investigación.
 
 \begin{tcolorbox}
 \centering
@@ -157,10 +156,11 @@ los datos, donde el 10\% de las canciones concentra el 50,1\% de las reproduccio
 al sesgo reducirlo manteniendo una calidad competitiva?
 \end{tcolorbox}
 
-Este informe aborda la primera parte de la pregunta: construimos la base experimental, formada por un protocolo de
-evaluación temporal, un recomendador secuencial (SASRec) y SQN sobre este, y comprobamos si la
-señal de RL modifica el comportamiento del recomendador antes de diseñar recompensas anti-sesgo. La metodología de implementación de ambos recomendadores consistió en agregar una modificación a la vez (secuencial $\ra$ SQN $\ra$ SQN con recompensa anti-sesgo $\ra$
-variantes) para poder atribuir cada efecto a su causa.
+Este informe cubre la primera mitad del camino. Construimos la base experimental, formada por un protocolo de
+evaluación temporal, un recomendador secuencial (SASRec) y SQN sobre el mismo codificador, y comprobamos si la
+señal de RL modifica el comportamiento del recomendador antes de diseñar recompensas anti-sesgo. Seguimos el
+principio de agregar una idea a la vez (secuencial $\ra$ SQN $\ra$ SQN con recompensa anti-sesgo $\ra$
+variantes), para poder atribuir cada efecto a su causa.
 
 % --------------------------------------------------
 \section*{Progreso en la solución}
@@ -174,28 +174,29 @@ tiempo sus descubrimientos (la primera escucha de cada canción) y los dividimos
 validación y prueba. En cada corte el modelo recibe todo lo que el usuario escuchó antes y debe predecir las
 canciones que descubrió después. Esto entrega estados ordenados en el tiempo y transiciones
 $(s_t, a_t, s_{t+1})$, que es justo lo que necesitamos para entrenar SQN. La popularidad, los perfiles de
-usuario y los grupos de canciones y de usuarios (Anexo~A) se calculan solo con el conjunto de entrenamiento. El conjunto de validación se usa
-para elegir hiperparámetros y recompensas, y el de prueba se corre una sola vez, con pesos de entrenamiento y parametros fijados.
+usuario y los grupos de canciones y de usuarios (Anexo~A) se calculan solo con entrenamiento. Validación se usa
+para elegir hiperparámetros y recompensas, y prueba se corre una sola vez, con todo ya fijado.
 
-\paragraph{Aporte de las re-escuchas.}
-Cerca del 80\% de los eventos corresponden a re-escuchas, sobre las cuales se decidió que se incluyen en la definición del estado actual del usuario, ya que se considera que aportan una señal sobre lo que al usuario le gusta en ese instante, de modo que $s_t$ es su secuencia real con
-las re-escuchas incluidas. Por otra parte, se considera que no son el objetivo de la predicción ni cuentan en la evaluación, porque el sesgo de
+\paragraph{Re-escuchas, contexto sí y objetivo no.}
+Cerca del 80\% de los eventos son re-escuchas, así que había que decidir qué papel cumplen. Entran al estado,
+porque lo que el usuario vuelve a escuchar dice qué le gusta ahora, de modo que $s_t$ es su secuencia real con
+las re-escuchas incluidas. En cambio, no son el objetivo ni cuentan en la evaluación, porque el sesgo de
 popularidad importa en lo que se le propone descubrir y recomendarle lo que ya escucha es trivial. Si contaran
 como acierto, el nDCG se inflaría y $\dmed$ se acercaría a 0 por construcción, ya que recomendar el historial
 reproduce su popularidad. Así, además, el protocolo mide lo mismo que en la Propuesta, que ya excluía lo
 escuchado. Por último, sí las usamos como señal en la recompensa, porque volver a escuchar una canción recién
-descubierta indica que gustó más que solo descubrirla. Esta decisión estuvo basada en la situación análoga de la compra frente al \textit{click} en descrita en
+descubierta indica que gustó más que solo descubrirla. Es el análogo de la compra frente al \textit{click} en
 Xin et al.~\cite{xin2020}, y nos da una recompensa graduada en un dataset que no distingue entre ambas.
 
 \paragraph{Trayectorias continuas.}
-Decidimos no dividir la secuencia del historial de los usuarios  en sesiones, de modo que cada usuario es una única trayectoria
+También decidimos no dividir las secuencias en sesiones, de modo que cada usuario es una única trayectoria
 continua. Si cortamos una sesión tras 30 minutos sin escuchar, el 71\% de las sesiones no tiene ningún
 descubrimiento, así que SQN se quedaría casi sin transiciones entre un descubrimiento y el siguiente. Además, el
 sesgo se mide contra el perfil de largo plazo del usuario, que una sesión aislada no refleja.
 
 \paragraph{Del recomendador secuencial a SQN.}
 El codificador compartido es SASRec~\cite{kang2018}, un \textit{transformer} con atención causal, que también
-es nuestro baseline secuencial. SQN le agrega una cabeza Q y se entrena con la función de pérdida $L = L_s + L_Q$. La cabeza
+es nuestro baseline secuencial. SQN le agrega una cabeza Q y se entrena con $L = L_s + L_Q$. La cabeza
 supervisada recomienda y la cabeza Q aprende por diferencias temporales, para lo cual necesita una segunda red
 que evalúe el valor del siguiente estado. Las dos arquitecturas que probamos se describen en el Anexo~B.
 Partimos con una versión simplificada (v1), porque era más sencilla de implementar y su entrenamiento más corto.
@@ -215,13 +216,30 @@ recompensa de \sqnRDesc{} por descubrir y \sqnRReesc{} si además se re-escucha,
 \section*{Experimentación y evaluación intermedia}
 % --------------------------------------------------
 
-La Tabla~\ref{tab:resultados}, incluida en el Anexo~C, compara todos los modelos en el corte de prueba, con los mismos
+La Tabla~\ref{tab:resultados} compara todos los modelos en el corte de prueba, con los mismos
 \nUsuariosEval{} usuarios, y las métricas se definen en el Anexo~A. SQN se entrenó de forma estable, ya que Q
 dejó de crecer y se mantuvo cerca de su valor teórico mientras su calidad en validación igualaba a la de SASRec
-(Figura~\ref{fig:sqn}, también en el Anexo~C).
+(Figura~\ref{fig:sqn}).
 
-Antes de fijar la recompensa de SQN probamos cinco configuraciones de recompensas candidatas, que varían cuánto se premia descubrir una
-canción frente a descubrirla y volver a escucharla (Tabla~\ref{tab:recompensas}, incluida en el Anexo~C; \estUsuarios{} usuarios,
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generado/tabla_resultados}
+\caption{Resultados en el corte de prueba ($K=10$). SQN es la versión final (v2).}
+\label{tab:resultados}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig18_sqn_final.png}
+\caption{Entrenamiento de SQN v2, con la escala de Q (izquierda) y el nDCG@10 de validación frente a SASRec
+(derecha).}
+\label{fig:sqn}
+\end{figure}
+
+Antes de fijar la recompensa de SQN probamos cinco candidatas, que varían cuánto se premia descubrir una
+canción frente a descubrirla y volver a escucharla (Tabla~\ref{tab:recompensas}, con \estUsuarios{} usuarios,
 \estEpocas{} épocas, corte de validación). Buscábamos saber si cada una entrena estable sin perder calidad, y si
 su efecto sobre la popularidad viene de \emph{qué} premia o solo de \emph{cuánto} premia.
 
@@ -230,16 +248,28 @@ recompensa al azar entre las transiciones. El placebo premia lo mismo en total, 
 volvieron a escuchar. Así, el cambio de popularidad de una candidata frente a SASRec (\emph{total}) se separa
 en dos partes. La parte \emph{por escala} es lo que cambia el placebo, es decir, el efecto de solo agregar una
 recompensa de ese tamaño, y la parte \emph{por contenido} es la diferencia entre la candidata y su placebo, el
-efecto de premiar las re-escuchas reales. Elegimos B, que entrena estable y pierde poca calidad.
+efecto de premiar las re-escuchas reales. Elegimos B porque entrena de forma estable, pierde poca calidad y, a diferencia de C y E, mantiene un premio
+claro por descubrir una canción y uno mayor por volver a escucharla.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generado/tabla_recompensas}
+\caption{Candidatas de recompensa con SQN v2 (corte de validación).}
+\label{tab:recompensas}
+\end{table}
 
 % --------------------------------------------------
 \section*{Análisis preliminar}
 % --------------------------------------------------
 
 El objetivo de esta etapa era comprobar que la señal de RL puede modificar el comportamiento del
-recomendador, lo que se corrobora en la Tabla~\ref{tab:resultados}. SQN mantiene la calidad de SASRec, pero
-cambia la popularidad y la exposición de lo que recomienda, con diferencias por usuario que no se explican por
-azar (IC 95\% de ARP@10 \dArpCI). Por ahora ese cambio va hacia lo popular, lo que estaba dentro de lo esperado
+recomendador, y la Tabla~\ref{tab:resultados} muestra que lo hace. SQN mejora levemente la calidad de SASRec
+(nDCG@10 \dNdcgRel, IC 95\% \dNdcgCI) y cambia la popularidad y la exposición de lo que recomienda (ARP@10
+\dArpRel, IC 95\% \dArpCI). Estos intervalos muestran que las diferencias no dependen de qué usuarios
+se evaluaron. Lo que todavía no sabemos es si se mantienen con otro entrenamiento, porque cada modelo se
+entrenó una sola vez. Por ahora ese cambio va hacia lo popular, lo que estaba dentro de lo esperado
 porque la recompensa actual solo premia la relevancia y todavía no incluye ningún término de sesgo. El estudio
 de recompensas muestra de dónde viene el empuje. En la candidata elegida (B), el cambio total de \bTotal{} se
 divide en \bEscala{} por escala y \bContenido{} por contenido, de modo que lo que empuja hacia lo popular es
@@ -253,7 +283,7 @@ escala.
 
 \paragraph{El sesgo se mide sobre listas, pero SQN optimiza ítems.}
 En el análisis nos dimos cuenta de que Q mueve ítems individuales más que la lista en su totalidad. Con
-recompensas moderadas, reemplazar la recompensa por su placebo cambia entre \bcCambiaMin{} y \bcCambiaMax{} del
+las recompensas moderadas que entrenan estables (B, C y E), reemplazar la recompensa por su placebo cambia entre \bcCambiaMin{} y \bcCambiaMax{} del
 top-10, menos de lo que varía entre dos entrenamientos de SASRec (\ruidoCambia), y solo con una recompensa
 grande (A) el top-10 cambia un \aCambia, a costa de \aNdcg{} de nDCG. Es decir, Q reordena recomendaciones
 puntuales pero no controla la composición de la lista, que es justamente donde se calculan todas nuestras
@@ -264,11 +294,19 @@ listas que se le mostraron a cada usuario.
 \paragraph{Los datos de evaluación ya están sesgados.}
 Las escuchas reflejan lo que la plataforma mostraba, así que el feedback es
 \textit{missing-not-at-random}~\cite{steck2011,bellogin2017,yang2018}. Las canciones \textit{head} son el
-\headCatalogo{} del catálogo pero el \headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}, incluida en el Anexo~C), por lo que
+\headCatalogo{} del catálogo pero el \headDescubre{} de los descubrimientos (Tabla~\ref{tab:nicho}), por lo que
 el nDCG premia acertar lo popular, y un modelo anti-sesgo puede bajarlo aunque recomiende canciones de nicho que
 al usuario le gustarían. Hay margen para mejorar, porque la cola larga es el \tailDescubre{} de los
 descubrimientos, pero SASRec solo pone en su top-10 el \aciertaTailSASRec{} de ellos, frente al
 \aciertaHeadSASRec{} en \textit{head}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\input{generado/tabla_nicho}
+\caption{Composición y acierto por grupo de canciones (corte de prueba).}
+\label{tab:nicho}
+\end{table}
 
 \paragraph{Otros problemas.}
 Entrenar SQN toma \sqnHoras{}~h y las diferencias que buscamos son pequeñas, así que las conclusiones finales
@@ -280,7 +318,7 @@ historial.
 \section*{Revisión del plan y próximos pasos}
 % --------------------------------------------------
 
-Los ajustes que hicimos al plan de la Propuesta, y su justificación, se resumen en el Anexo~D. Lo que queda es
+Los ajustes que hicimos al plan de la Propuesta, y su justificación, se resumen en el Anexo~C. Lo que queda es
 el mismo procedimiento con ajustes acotados, porque reutiliza los datos, el protocolo, el codificador, el
 entrenamiento, la evaluación y la metodología de placebo. El siguiente paso es validar el canal de Q, midiendo
 cómo se relaciona Q con la popularidad, perturbando la recompensa de forma controlada y comparando las
@@ -465,44 +503,7 @@ la acción $a^*$ del objetivo de la cabeza Q.}
 \end{figure}
 
 \clearpage
-\section*{Anexo C. Principales resultados}
-
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\input{generado/tabla_resultados}
-\caption{Resultados en el corte de prueba ($K=10$). SQN es la versión final (v2).}
-\label{tab:resultados}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\textwidth]{fig18_sqn_final.png}
-\caption{Entrenamiento de SQN v2, con la escala de Q (izquierda) y el nDCG@10 de validación frente a SASRec
-(derecha).}
-\label{fig:sqn}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\input{generado/tabla_recompensas}
-\caption{Candidatas de recompensa con SQN v2 (corte de validación).}
-\label{tab:recompensas}
-\end{table}
-
-\begin{table}[H]
-\centering
-\footnotesize
-\input{generado/tabla_nicho}
-\caption{Composición y acierto por grupo de canciones (corte de prueba).}
-\label{tab:nicho}
-\end{table}
-
-\clearpage
-\section*{Anexo D. Ajustes al plan de la Propuesta}
+\section*{Anexo C. Ajustes al plan de la Propuesta}
 
 \begin{table}[h]
 \centering
@@ -530,7 +531,7 @@ Una semilla por modelo & Varias semillas en la comparación final & Las diferenc
 \end{table}
 
 
-\section*{Anexo E. Uso de herramientas de IA}
+\section*{Anexo D. Uso de herramientas de IA}
 
 Los integrantes del grupo usamos herramientas de IA durante el proyecto, entre ellas Claude Code con el modelo
 Claude Opus 5.5 de Anthropic. La usamos para implementar el código y los scripts de reportes del repositorio,
@@ -543,7 +544,6 @@ Ninguna cifra del informe fue escrita por la IA, porque todas salen del código 
 (\texttt{python -m src.report.midterm}), y los commits hechos con la herramienta llevan la línea
 \texttt{Co-Authored-By: Claude}. Cada integrante deja el registro de su propio uso en
 \texttt{reports/entrega\_2/}, en un archivo \texttt{uso\_ia\_<nombre>.md} con un resumen de las decisiones que
-tomó y sus conversaciones. El de Elias Ayaach es \texttt{uso\_ia\_elias.md}.
-% TODO: agregar aquí los archivos de Carlos y Diego cuando los suban.
+tomó y sus conversaciones: \texttt{uso\_ia\_carlos.md}, \texttt{uso\_ia\_diego.md} y \texttt{uso\_ia\_elias.md}.
 
 \end{document}

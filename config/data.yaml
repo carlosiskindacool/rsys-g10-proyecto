@@ -57,7 +57,17 @@ user_profiles:
 evaluation:
   k: 10
   exclude_seen: true
-  # Propuesta ADR-009 (no es protocolo oficial): cómo evaluar si la cola larga recomendada es relevante.
+  suite: final             # ADR-010; suite=legacy only reproduces historical deliveries
+  final:
+    regions: [head, middle, tail]
+    history_bins: 5         # fixed from the complete train-profile population
+    reference_model: SASRec
+    max_relative_ndcg_drop: 0.05  # global AND each user group; validation only
+    bootstrap:
+      n_boot: 1000
+      seed: 0
+      alpha: 0.05
+  # Historical ADR-009 proposal, excluded from the final suite; only for reproducing niche_eval.
   # Solo la usa src/report/niche_eval.py. β = 0 es el nDCG@K del protocolo.
   niche:
     groups: [head, middle, tail]

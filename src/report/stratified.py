@@ -21,13 +21,10 @@ MODELS = ["Random", "MostPopular", "ItemKNN"]
 
 def stratify(per_user, profiles, n_bins=5):
     """Agrega `n_items`, `user_group` y `hist_q` (Q1 = historiales más cortos), por rango y sin empates."""
-    df = per_user.drop(columns=["user_group"], errors="ignore").merge(
-        profiles[["user_idx", "n_items", "user_group"]], on="user_idx")
-    order = np.lexsort((df.user_idx.to_numpy(), df.n_items.to_numpy()))
-    pos = np.empty(len(df), dtype=np.int64)
-    pos[order] = np.arange(len(df))
-    df["hist_q"] = "Q" + ((pos * n_bins) // len(df) + 1).astype(str)
-    return df
+    from ..eval.final import history_strata
+    bins = history_strata(profiles, n_bins)
+    return per_user.drop(columns=["n_items", "user_group", "hist_q"], errors="ignore").merge(
+        bins, on="user_idx", how="left", validate="one_to_one")
 
 
 def group_tables(df):

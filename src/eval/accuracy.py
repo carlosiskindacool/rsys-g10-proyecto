@@ -17,7 +17,9 @@ def ndcg_recall(recs, relevant, k=None):
     recs      : (b, >=k) item_idx recomendados, en orden
     relevant  : lista de b arrays de item_idx relevantes (test del usuario)
     """
-    k = k or recs.shape[1]
+    k = recs.shape[1] if k is None else k
+    if k < 1 or recs.ndim != 2 or recs.shape[1] < k or len(recs) != len(relevant):
+        raise ValueError("one list of at least k items per relevant set is required")
     disc = discounts(k)
     idcg = np.cumsum(disc)                       # idcg[j] = IDCG con j+1 relevantes
     nd = np.empty(len(recs), dtype=np.float64)
@@ -25,6 +27,6 @@ def ndcg_recall(recs, relevant, k=None):
     for r, rel in enumerate(relevant):
         hit = np.isin(recs[r, :k], rel, assume_unique=True)
         n_rel = len(rel)
-        nd[r] = (hit * disc).sum() / idcg[min(k, n_rel) - 1]
-        rc[r] = hit.sum() / n_rel
+        nd[r] = (hit * disc).sum() / idcg[min(k, n_rel) - 1] if n_rel else np.nan
+        rc[r] = hit.sum() / n_rel if n_rel else np.nan
     return nd, rc

@@ -298,6 +298,16 @@ Corrida completa SAC-B T384 finalizada: [resultados frente a SQN-B](reports/sac_
 
 Recompensas de mitigación: [dos candidatas y piloto de cinco configuraciones](docs/decisions/ADR-014-dos-candidatas-recompensa.md). El [control supervisado pendiente](docs/control_supervisado_ponderado.md) pondera CE con la recompensa inmediata, sin Q ni bootstrap; implementación #127 y entrenamiento #121.
 
+Control supervisado ponderado (#127) implementado en `src/models/weighted_ce/`: SASRec sin cabeza Q ni TD, con
+CE por ejemplo ponderada por `r / mean(r)` del batch. La transformación vive en `config/weighted_ce.yaml`
+(recompensa negativa o suma cero detienen la corrida). Sin `--reward-config` usa B. Usa un directorio nuevo por corrida:
+
+```bash
+.venv/bin/python -m src.models.weighted_ce.train --dry-run --device auto
+.venv/bin/python -m src.models.weighted_ce.train --reward-config config/<candidata>.yaml --run-dir <run>
+.venv/bin/python -m src.models.weighted_ce.train --evaluate-run <run> --cut val --run-dir <evaluación>
+```
+
 Exploración preliminar de recompensas: [fórmulas, fuentes y limitaciones](docs/research/recompensas_preliminar.md) y [diagnóstico de train reproducible](reports/reward_candidates_exploration.md). No es un resultado de mitigación ni reemplaza la integración/piloto de #50/#54. Reproducir: `.venv/bin/python -m src.report.reward_candidates_explore`.
 
 Recompensas por canción en SQN y SAC: [decisión, configuraciones y comandos](docs/decisions/ADR-015-recompensa-por-cancion.md).

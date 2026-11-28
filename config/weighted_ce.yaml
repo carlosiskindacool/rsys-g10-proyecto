@@ -1,0 +1,11 @@
+# F10.10 (#127): control supervisado ponderado por recompensa inmediata. Spec: docs/control_supervisado_ponderado.md
+# SASRec sin cabeza Q ni TD; L = mean(w_b / mean(w) * CE_b), w_b = g(r_b).
+# La recompensa se pasa aparte (--reward-config, mismo formato de config/reward_*.yaml); sin ella se usa B.
+# #121 congela aquí la transformación y, en el reward-config, la candidata/alpha seleccionadas en #64.
+name: WeightedCE
+weighting:
+  transform: identity       # w = r: sin desplazamiento ni recorte
+  normalization: batch_mean # w / mean(w) en cada batch: pesos constantes positivos = CE de SASRec
+  negative: error           # r < 0 detiene la corrida (B=(1,2) con alpha < 1 nunca da r < 0)
+  zero_sum: error           # todos los pesos del batch en cero detiene la corrida
+train: {}                   # hereda sequential.train (mismo presupuesto, batch, lr y muestras que SASRec)

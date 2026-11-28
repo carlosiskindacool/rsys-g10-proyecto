@@ -1943,7 +1943,7 @@ phases:
       - id: F10.10
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
-        status: ready
+        status: done
         track: Deep Learning
         team_track: B
         owner: eayaach

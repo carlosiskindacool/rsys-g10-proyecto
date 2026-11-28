@@ -4,6 +4,8 @@ Formato: A0 vertical, 3 columnas. Plantillas del curso:
 [`posters/plantillas y ejemplos`](https://github.com/PUC-RecSys-Class/RecSysPUC-2026-2/tree/master/posters/plantillas%20y%20ejemplos).
 Sesión: jueves 3 de diciembre, póster impreso.
 
+Boceto visual sobre `poster_template.pptx`: [`poster/boceto_poster.pptx`](../poster/boceto_poster.pptx) (vista previa: [`poster/boceto_poster.png`](../poster/boceto_poster.png)). Se regenera con `python poster/build_boceto.py`; las cifras se leen de los reportes.
+
 ## Encabezado
 
 - Título

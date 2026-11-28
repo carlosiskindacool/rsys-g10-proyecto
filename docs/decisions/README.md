@@ -623,3 +623,9 @@ el mayor aumento en niche. Ninguna de las dos candidatas cumple el objetivo conj
 ahora acepta `--case/--run-dir/--out/--eval-dir`; sin argumentos reproduce el reporte de la recortada.
 [Reporte](../../reports/f64_full/README.md). Pendiente: acordar con Diego la configuración de los controles; la
 recomendación de Carlos es usar una penalización (opción B del hilo lógico), no B.
+
+**Cierre de #64.** [ADR-016](ADR-016-configuracion-sqn-bias-controles.md): Carlos fija la recortada al 15 %
+(α = 0,328683) como configuración de los controles #120, #121 y #125. Es la candidata que menos aumentó el
+desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
+El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
+previo de test.

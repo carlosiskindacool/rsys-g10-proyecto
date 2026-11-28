@@ -961,7 +961,7 @@ phases:
       - id: F5.6
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
-        status: ready
+        status: done
         track: Experiments
         team_track: A
         owner: carlosiskindacool
@@ -1782,7 +1782,7 @@ phases:
       - id: F10.6
         issue: 120
         name: Comparar gamma = 0 y gamma = 0.5 con la misma recompensa
-        status: backlog
+        status: ready
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool
@@ -1974,7 +1974,7 @@ phases:
   - id: F11
     issue: 64
     name: Fijar configuración candidata SQN-Bias en validation
-    status: in_progress
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: B

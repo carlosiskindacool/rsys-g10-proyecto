@@ -1,5 +1,11 @@
 # Traspaso del viernes 27 de noviembre
 
+## Actualización del 28 de noviembre
+
+Carlos finalizó GRU-CE y la corrida completa de la simétrica. La recortada y la simétrica conservaron la calidad y aumentaron el desajuste frente a SQN-B. Para #120, #121 y #125 se usa la recortada al 15% (α = 0,328683) con el protocolo y el checkpoint documentados en [ADR-016](../docs/decisions/ADR-016-configuracion-sqn-bias-controles.md). Las instrucciones del 27 se conservan como registro del traspaso. [GRU-CE](../docs/gru_ce_baseline.md) · [Simétrica](../reports/f64_full/README.md).
+
+## Traspaso original del 27 de noviembre
+
 [Carlos](carlos.md) lleva la elección de la recompensa, los baselines y la evaluación. [Diego](diego.md) asume las implementaciones y tareas abiertas que tenía Elías, además del control supervisado y el diagnóstico. Ambos comparten SAC, las réplicas, el póster y la entrega.
 
 ## Qué queremos responder

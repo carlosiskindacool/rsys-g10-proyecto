@@ -304,3 +304,18 @@ SAC ya está implementado y verificado; su comparación experimental sigue pendi
 ```
 
 Usa un directorio nuevo por corrida. SQN se conserva independiente; SAC no sobrescribe sus resultados.
+
+Prepiloto SAC con B ejecutado: [reporte](reports/sac_b_pilot.md), [guía y siguiente corrida](docs/sac_b_pilot.md), [ADR-013](docs/decisions/ADR-013-sac-b-pilot.md). SQN-B ya entrenado se conserva como referencia. El piloto no completa #125 ni incorpora mitigación.
+
+Corrida completa SAC-B T384 finalizada: [resultados frente a SQN-B](reports/sac_b_full_comparison.md) y [guía de reproducción](docs/sac_b_full_training.md). Una semilla, solo validation; SAC no mejora el compromiso calidad–desajuste con B. Checkpoint SQN-B conservado.
+
+Recompensas de mitigación: [dos candidatas y piloto de cinco configuraciones](docs/decisions/ADR-014-dos-candidatas-recompensa.md). El [control supervisado pendiente](docs/control_supervisado_ponderado.md) pondera CE con la recompensa inmediata, sin Q ni bootstrap; implementación #127 y entrenamiento #121.
+
+Exploración preliminar de recompensas: [fórmulas, fuentes y limitaciones](docs/research/recompensas_preliminar.md) y [diagnóstico de train reproducible](reports/reward_candidates_exploration.md). No es un resultado de mitigación ni reemplaza la integración/piloto de #50/#54. Reproducir: `.venv/bin/python -m src.report.reward_candidates_explore`.
+
+Recompensas por canción en SQN y SAC: [decisión, configuraciones y comandos](docs/decisions/ADR-015-recompensa-por-cancion.md).
+Configuración SQN-Bias congelada para los controles (#64): [ADR-016](docs/decisions/ADR-016-configuracion-sqn-bias-controles.md). Evaluar otro caso a presupuesto completo: `python -m src.report.sqn_full_reward --case <caso> --run-dir <dir> --out <reporte>`.
+
+[Calibración SQN y cinco comandos para #54](reports/f54_calibration/README.md). Los YAML de cada variante se cargan directamente con `--reward-config`.
+
+[Piloto de cinco recompensas SQN (#54)](reports/reward_study.md): resultados globales y por grupo, bootstrap, costos y huellas de checkpoints.

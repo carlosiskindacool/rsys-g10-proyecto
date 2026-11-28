@@ -1,0 +1,92 @@
+[
+  {
+    "model": "SQN",
+    "reward": {
+      "version": "profile_median_v1",
+      "candidate": "relative_clipped",
+      "alpha": 0.2,
+      "discover": 1.0,
+      "relisten": 2.0
+    },
+    "validation_users": 20,
+    "top10_reload_exact": true,
+    "status": "ok",
+    "device": "mps",
+    "train": {
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 512,
+      "max_epochs": 1,
+      "patience": 6,
+      "eval_every": 1,
+      "log_every": 200,
+      "seed": 42,
+      "n_train_users": 20,
+      "n_val_users": 20,
+      "limit": 256,
+      "train_users_md5": "4a425e3b51045a87cc20bf3bc777811d",
+      "loss": "sqn_next_item_cross_entropy+td",
+      "gamma": 0.5,
+      "target_every": 1000,
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "relative_clipped",
+        "alpha": 0.2,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "double_q": "swap"
+    },
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50"
+  },
+  {
+    "model": "SAC",
+    "reward": {
+      "version": "profile_median_v1",
+      "candidate": "symmetric_ratio",
+      "alpha": 0.2,
+      "discover": 1.0,
+      "relisten": 2.0
+    },
+    "validation_users": 20,
+    "top10_reload_exact": true,
+    "status": "ok",
+    "device": "cpu",
+    "train": {
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 16,
+      "max_epochs": 1,
+      "patience": 6,
+      "eval_every": 1,
+      "log_every": 8,
+      "seed": 42,
+      "n_train_users": 20,
+      "n_val_users": 20,
+      "limit": 64,
+      "selection_start_update": 3,
+      "train_users_md5": "4a425e3b51045a87cc20bf3bc777811d",
+      "loss": "xin_sac_raw_q_weighted_ce+td",
+      "gamma": 0.5,
+      "target_every": 1000,
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "symmetric_ratio",
+        "alpha": 0.2,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "double_q": "swap",
+      "training_mode": "xin_sac",
+      "warmup_updates": 2,
+      "q_weight_mode": "raw",
+      "negative_q": "allow",
+      "td_weight": 1.0,
+      "td_reduction": "mean_squared_error",
+      "optimizer_transition": "preserve",
+      "inference_head": "supervised_a",
+      "exact_resume": false
+    },
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50"
+  }
+]

@@ -1,0 +1,493 @@
+{
+  "created_at": "2026-11-24T22:12:00.059286+00:00",
+  "cut": "val",
+  "users": 115779,
+  "checkpoints_sha256": {
+    "SAC_B": "c4d54ecfa7f8dcb2314c395e457c53cc08cc882acba5ead744f78485a9b26545",
+    "SQN_B": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
+    "SASRec": "051f818d52bca81088b20de90e8134e7552bcd4f2944bceda79bbe60eeda725d"
+  },
+  "configuration": {
+    "SAC_B": {
+      "model": "SAC",
+      "label": "SAC-Xin(W=50, d=64, L=2, gamma=0.5, warmup=384)",
+      "k": 10,
+      "seed": 42,
+      "cut": "val",
+      "history": "train",
+      "exclude_seen": true,
+      "params_fit_on": "train",
+      "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+      "protocol": "ADR-007",
+      "users": 5000,
+      "users_md5": "1bb1f0f4c049d8362ff69a2789a83013",
+      "arch": {
+        "n_items": 56512,
+        "window": 50,
+        "d": 64,
+        "heads": 2,
+        "layers": 2,
+        "dropout": 0.2
+      },
+      "train": {
+        "optimizer": "adam",
+        "lr": 0.001,
+        "batch_size": 512,
+        "max_epochs": 20,
+        "patience": 6,
+        "eval_every": 1,
+        "log_every": 200,
+        "seed": 42,
+        "n_train_users": 10000,
+        "n_val_users": 5000,
+        "limit": null,
+        "selection_start_update": 385,
+        "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+        "loss": "xin_sac_raw_q_weighted_ce+td",
+        "gamma": 0.5,
+        "target_every": 1000,
+        "reward": {
+          "discover": 1.0,
+          "relisten": 2.0
+        },
+        "double_q": "swap",
+        "training_mode": "xin_sac",
+        "warmup_updates": 384,
+        "q_weight_mode": "raw",
+        "negative_q": "allow",
+        "td_weight": 1.0,
+        "td_reduction": "mean_squared_error",
+        "optimizer_transition": "preserve",
+        "inference_head": "supervised_a",
+        "exact_resume": false
+      },
+      "checkpoint": "model.pt",
+      "training_state": {
+        "completed_updates": 136220,
+        "warmup_updates": 384,
+        "last_phase": "sac",
+        "next_phase": "sac",
+        "updates_by_phase_and_network": {
+          "sqn": {
+            "a": 194,
+            "b": 190
+          },
+          "sac": {
+            "a": 67747,
+            "b": 68089
+          }
+        },
+        "weighted_updates": 135836
+      },
+      "checkpoint_training_state": {
+        "completed_updates": 122598,
+        "warmup_updates": 384,
+        "last_phase": "sac",
+        "next_phase": "sac",
+        "updates_by_phase_and_network": {
+          "sqn": {
+            "a": 194,
+            "b": 190
+          },
+          "sac": {
+            "a": 60843,
+            "b": 61371
+          }
+        },
+        "weighted_updates": 122214
+      },
+      "best": {
+        "epoch": 17,
+        "ndcg": 0.20472554292658166,
+        "recall": 0.10222730174308764,
+        "training_state": {
+          "completed_updates": 122598,
+          "warmup_updates": 384,
+          "last_phase": "sac",
+          "next_phase": "sac",
+          "updates_by_phase_and_network": {
+            "sqn": {
+              "a": 194,
+              "b": 190
+            },
+            "sac": {
+              "a": 60843,
+              "b": 61371
+            }
+          },
+          "weighted_updates": 122214
+        }
+      },
+      "status": "ok",
+      "epochs_run": 20,
+      "seconds": 20141.04447197914,
+      "device": "mps"
+    },
+    "SQN_B": {
+      "model": "SQN",
+      "label": "SQN(W=50, d=64, L=2, H=2, \u03b3=0.5)",
+      "k": 10,
+      "seed": 42,
+      "cut": "val",
+      "history": "train",
+      "exclude_seen": true,
+      "params_fit_on": "train",
+      "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+      "protocol": "ADR-007",
+      "users": 5000,
+      "users_md5": "1bb1f0f4c049d8362ff69a2789a83013",
+      "arch": {
+        "n_items": 56512,
+        "window": 50,
+        "d": 64,
+        "heads": 2,
+        "layers": 2,
+        "dropout": 0.2
+      },
+      "train": {
+        "optimizer": "adam",
+        "lr": 0.001,
+        "batch_size": 512,
+        "max_epochs": 20,
+        "patience": 6,
+        "eval_every": 1,
+        "log_every": 200,
+        "seed": 42,
+        "n_train_users": 10000,
+        "n_val_users": 5000,
+        "limit": null,
+        "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+        "loss": "sqn_next_item_cross_entropy+td",
+        "gamma": 0.5,
+        "target_every": 1000,
+        "reward": {
+          "discover": 1.0,
+          "relisten": 2.0
+        },
+        "double_q": "swap"
+      },
+      "checkpoint": "model.pt",
+      "best": {
+        "epoch": 16,
+        "ndcg": 0.2060158694357873,
+        "recall": 0.10299422618070474
+      },
+      "status": "ok",
+      "epochs_run": 20,
+      "seconds": 19338.442461013794,
+      "device": "mps"
+    },
+    "SASRec": {
+      "model": "SASRec",
+      "label": "SASRec(W=50, d=64, L=2, H=2)",
+      "k": 10,
+      "seed": 42,
+      "cut": "val",
+      "history": "train",
+      "exclude_seen": true,
+      "params_fit_on": "train",
+      "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+      "protocol": "ADR-007",
+      "users": 5000,
+      "users_md5": "1bb1f0f4c049d8362ff69a2789a83013",
+      "arch": {
+        "n_items": 56512,
+        "window": 50,
+        "d": 64,
+        "heads": 2,
+        "layers": 2,
+        "dropout": 0.2
+      },
+      "train": {
+        "optimizer": "adam",
+        "lr": 0.001,
+        "batch_size": 512,
+        "max_epochs": 10,
+        "patience": 3,
+        "eval_every": 1,
+        "log_every": 200,
+        "seed": 42,
+        "n_train_users": 10000,
+        "n_val_users": 5000,
+        "limit": null,
+        "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+        "loss": "next_item_cross_entropy"
+      },
+      "checkpoint": "model.pt",
+      "best": {
+        "epoch": 7,
+        "ndcg": 0.20488409077602465,
+        "recall": 0.10313764096173113
+      },
+      "status": "ok",
+      "epochs_run": 10,
+      "seconds": 5803.478374004364,
+      "device": "mps"
+    }
+  },
+  "training_manifest": {
+    "spec": {
+      "name": "SAC",
+      "source": "https://arxiv.org/abs/2006.05779",
+      "sac": {
+        "window": 50,
+        "d": 64,
+        "heads": 2,
+        "layers": 2,
+        "dropout": 0.2,
+        "double_q": "swap",
+        "next_topk": null,
+        "reward": {
+          "discover": 1.0,
+          "relisten": 2.0
+        },
+        "warmup_updates": 384,
+        "negative_q": "allow",
+        "td_weight": 1.0
+      },
+      "monitor": {
+        "enabled": true,
+        "every": 25,
+        "probe_every": 50
+      },
+      "train": {
+        "n_train_users": 10000,
+        "n_val_users": 5000,
+        "batch_size": 512,
+        "max_epochs": 20,
+        "patience": 6,
+        "lr": 0.001,
+        "seed": 42,
+        "log_every": 200,
+        "selection_start_update": 385
+      }
+    },
+    "gamma": 0.5,
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+    "reference_before": {
+      "model.pt": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
+      "config.json": "415d925f175d0379e3b616064ea1bb0a6e9d2120720dacdc459337c4f3acbd19",
+      "history.json": "d2af0814d3fd37f7e3f542df28197d0c7de3f0dc8d187e1ea465854a7adcf8d3"
+    },
+    "run_dir": "/Users/eayaach/Documents/Decimo-Semestre/RSYS/code/rsys-g10-proyecto/data/processed/runs/temporal/val/SAC_B_T384_seed42",
+    "provenance": {
+      "base_commit": "5fe7cee5ed3f8ab591538cac28305815006edae3",
+      "source_sha256": {
+        "src/models/sac/loss.py": "4fdf85e0d313df6f5e87b7c1129785ad38c28eeed77c8ded464259931d92e47d",
+        "src/models/sac/monitor.py": "920400742785a758bf9b0d65aab1b4844a3b9a212ebe598856c35a6df11db5c2",
+        "src/models/sac/recommender.py": "a83bc53390cc488e840abaa05cc5811653109b56f6e4058fc531a5a7bb3ed70e",
+        "src/models/sac/train.py": "41836f2e0b7c4ab4b6cc333dc6ed3fb0c2d45ab2a8f7af6938ed4ab19284fc75",
+        "src/models/sqn/model.py": "8fa8d14a68ce07f574dcedffac955e485b3ce0ad0aae7fcbe3186de21c508103",
+        "src/models/sqn/loss.py": "226493a40015c5aa87fb626b02d484de314a9ba8e7d13fdcff023d6ae61027a0",
+        "src/models/sqn/data.py": "87a4a6c38e96204b423739d9ca574d608557f0ee9ae1a672ded2624570cc80e8",
+        "src/models/sequential/train.py": "8ab65acfde50739ed5823d59dac7ee0dbb436a90697c498ca76100f9b9efa2cf",
+        "src/models/sequential/recommender.py": "2a08da8dc39336c7281daa9183e2db084ef034f3338c5baba0930e79986885c8",
+        "src/models/sequential/sasrec.py": "149d276788581fa5d2b46422a9a620d6ff1ca6ffeba5a848e7c7e93d0a416103",
+        "config/data.yaml": "099d826b81c8d64d068fc85d854f6aeb56ef5ef93fe72f75ab0b019c03b806e2",
+        "src/report/sac_b_full_train.py": "2a99d444df9dd70ec82145aa4a2044fad8bdfe6408c7586ba25fb8c1501345d7"
+      },
+      "python": "3.12.14",
+      "torch": "2.15.0",
+      "platform": "macOS-15.3.1-arm64-arm-64bit",
+      "requested_device": "mps",
+      "arguments": [
+        "--device",
+        "mps"
+      ]
+    },
+    "scope": "SAC-B full training, F10.9 partial"
+  },
+  "sqn_reference_unchanged": true,
+  "metrics": [
+    {
+      "model": "SAC_B",
+      "nDCG@10": 0.2035565429,
+      "Recall@10": 0.0993388583,
+      "Median abs %\u0394Median": 56.4495478915,
+      "Median %\u0394Median": 18.3664225862,
+      "p25 %\u0394Median": -33.0962812989,
+      "p75 %\u0394Median": 109.809815326,
+      "usuarios": 115779,
+      "quality_eligible": 115779,
+      "delta_eligible": 115779,
+      "\u0394Median indefinido": 0,
+      "relevant_head": 1699111,
+      "hits_head": 81897,
+      "eligible_head": 105208,
+      "nDCG@10 head": 0.122996049,
+      "Recall micro@10 head": 0.0481999116,
+      "relevant_middle": 1379959,
+      "hits_middle": 50021,
+      "eligible_middle": 99314,
+      "nDCG@10 middle": 0.0901926521,
+      "Recall micro@10 middle": 0.0362481784,
+      "relevant_tail": 1927568,
+      "hits_tail": 34046,
+      "eligible_tail": 89638,
+      "nDCG@10 tail": 0.0668236169,
+      "Recall micro@10 tail": 0.0176626713,
+      "relevant_unseen": 532,
+      "hits_unseen": 0,
+      "eligible_unseen": 348
+    },
+    {
+      "model": "SQN_B",
+      "nDCG@10": 0.2046628905,
+      "Recall@10": 0.0997951206,
+      "Median abs %\u0394Median": 55.6772237197,
+      "Median %\u0394Median": 15.3573176701,
+      "p25 %\u0394Median": -35.0019900572,
+      "p75 %\u0394Median": 104.3922484402,
+      "usuarios": 115779,
+      "quality_eligible": 115779,
+      "delta_eligible": 115779,
+      "\u0394Median indefinido": 0,
+      "relevant_head": 1699111,
+      "hits_head": 81638,
+      "eligible_head": 105208,
+      "nDCG@10 head": 0.1224284807,
+      "Recall micro@10 head": 0.0480474789,
+      "relevant_middle": 1379959,
+      "hits_middle": 50448,
+      "eligible_middle": 99314,
+      "nDCG@10 middle": 0.0911510813,
+      "Recall micro@10 middle": 0.0365576079,
+      "relevant_tail": 1927568,
+      "hits_tail": 34988,
+      "eligible_tail": 89638,
+      "nDCG@10 tail": 0.0683500433,
+      "Recall micro@10 tail": 0.01815137,
+      "relevant_unseen": 532,
+      "hits_unseen": 0,
+      "eligible_unseen": 348
+    },
+    {
+      "model": "SASRec",
+      "nDCG@10": 0.2030059407,
+      "Recall@10": 0.0990401067,
+      "Median abs %\u0394Median": 54.7698818551,
+      "Median %\u0394Median": 12.8736635392,
+      "p25 %\u0394Median": -36.2686055536,
+      "p75 %\u0394Median": 99.8847111033,
+      "usuarios": 115779,
+      "quality_eligible": 115779,
+      "delta_eligible": 115779,
+      "\u0394Median indefinido": 0,
+      "relevant_head": 1699111,
+      "hits_head": 80802,
+      "eligible_head": 105208,
+      "nDCG@10 head": 0.1214631142,
+      "Recall micro@10 head": 0.0475554569,
+      "relevant_middle": 1379959,
+      "hits_middle": 50002,
+      "eligible_middle": 99314,
+      "nDCG@10 middle": 0.0902311372,
+      "Recall micro@10 middle": 0.0362344099,
+      "relevant_tail": 1927568,
+      "hits_tail": 34534,
+      "eligible_tail": 89638,
+      "nDCG@10 tail": 0.06788079,
+      "Recall micro@10 tail": 0.0179158401,
+      "relevant_unseen": 532,
+      "hits_unseen": 0,
+      "eligible_unseen": 348
+    }
+  ],
+  "quality_gate": [
+    {
+      "model": "SQN_B",
+      "group": "all",
+      "reference_ndcg": 0.2030059407,
+      "candidate_ndcg": 0.2046628905,
+      "relative_drop": -0.0081620755,
+      "eligible_users": 115779,
+      "passes": true
+    },
+    {
+      "model": "SQN_B",
+      "group": "niche",
+      "reference_ndcg": 0.2040672255,
+      "candidate_ndcg": 0.2061373766,
+      "relative_drop": -0.0101444567,
+      "eligible_users": 38593,
+      "passes": true
+    },
+    {
+      "model": "SQN_B",
+      "group": "middle",
+      "reference_ndcg": 0.2106396136,
+      "candidate_ndcg": 0.212615193,
+      "relative_drop": -0.0093789546,
+      "eligible_users": 38593,
+      "passes": true
+    },
+    {
+      "model": "SQN_B",
+      "group": "mainstream",
+      "reference_ndcg": 0.194310983,
+      "candidate_ndcg": 0.195236102,
+      "relative_drop": -0.0047610225,
+      "eligible_users": 38593,
+      "passes": true
+    },
+    {
+      "model": "SAC_B",
+      "group": "all",
+      "reference_ndcg": 0.2030059407,
+      "candidate_ndcg": 0.2035565429,
+      "relative_drop": -0.0027122469,
+      "eligible_users": 115779,
+      "passes": true
+    },
+    {
+      "model": "SAC_B",
+      "group": "niche",
+      "reference_ndcg": 0.2040672255,
+      "candidate_ndcg": 0.2041000144,
+      "relative_drop": -0.0001606769,
+      "eligible_users": 38593,
+      "passes": true
+    },
+    {
+      "model": "SAC_B",
+      "group": "middle",
+      "reference_ndcg": 0.2106396136,
+      "candidate_ndcg": 0.2112099599,
+      "relative_drop": -0.0027076876,
+      "eligible_users": 38593,
+      "passes": true
+    },
+    {
+      "model": "SAC_B",
+      "group": "mainstream",
+      "reference_ndcg": 0.194310983,
+      "candidate_ndcg": 0.1953596545,
+      "relative_drop": -0.005396872,
+      "eligible_users": 38593,
+      "passes": true
+    }
+  ],
+  "checkpoint_validation": [
+    {
+      "model": "SAC_B",
+      "checkpoint_selection_users": 5000,
+      "training_best_ndcg": 0.2047255429,
+      "reevaluated_ndcg": 0.2047255429,
+      "difference": 0.0
+    },
+    {
+      "model": "SQN_B",
+      "checkpoint_selection_users": 5000,
+      "training_best_ndcg": 0.2060158694,
+      "reevaluated_ndcg": 0.2060158694,
+      "difference": 0.0
+    },
+    {
+      "model": "SASRec",
+      "checkpoint_selection_users": 5000,
+      "training_best_ndcg": 0.2048840908,
+      "reevaluated_ndcg": 0.2048840908,
+      "difference": 0.0
+    }
+  ]
+}

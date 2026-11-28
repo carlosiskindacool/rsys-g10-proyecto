@@ -1,5 +1,11 @@
 # Handoff de Diego · 27 de noviembre
 
+## Actualización del 28 de noviembre
+
+Carlos finalizó GRU-CE y la corrida completa de la simétrica. La recortada y la simétrica conservaron la calidad y aumentaron el desajuste frente a SQN-B. Para #120, #121 y #125 se usa la recortada al 15% (α = 0,328683) con el protocolo y el checkpoint documentados en [ADR-016](../docs/decisions/ADR-016-configuracion-sqn-bias-controles.md). Las instrucciones del 27 se conservan como registro del traspaso. [GRU-CE](../docs/gru_ce_baseline.md) · [Simétrica](../reports/f64_full/README.md).
+
+## Traspaso original del 27 de noviembre
+
 **Puedes empezar hoy con #127 y #45.** Asumes las tareas pendientes de implementación e integración que tenía Elías. Las recompensas, sus intensidades, el piloto de cinco SQN y la corrida completa de la recortada ya tienen artefactos publicados. Carlos coordina la selección de la candidata y tú recibes la configuración para los controles. [Resumen compartido](README.md) · [Estado del piloto](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/reward_study.md).
 
 ## Para empezar con tu agente

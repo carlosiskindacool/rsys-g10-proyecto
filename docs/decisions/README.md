@@ -24,8 +24,10 @@ con la evidencia; se actualiza al obtener hallazgos importantes.
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |
 | [008](ADR-008-double-q-sqn.md) | Objetivo TD de SQN: Double Q del paper (dos redes alternadas), con el doble de épocas | **Decidida** 2026-11-04 | F6.3 [#42](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/42) (corrige F6.2) |
 | [009](ADR-009-evaluacion-nicho.md) | Propuesta histórica de evaluación de nicho | Selección sustituida por ADR-010 | F4 / F8 |
-| [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Implementada/verificada en val; PR pendiente | F4.5 #116 / F4.6 #117 / F12 #65 |
-| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Implementado/verificado; integración pendiente | #118 / #119 / #122 |
+| [010](ADR-010-reenfoque-cierre.md) | Pregunta original, métricas finales y re-ranking por mediana | Integrada en main (#128) | F4.5 #116 / F4.6 #117 / F12 #65 |
+| [011](ADR-011-implementaciones-handoff.md) | GRU-CE, referencias SQN y contrato del re-ranking | Integrada en main (#130 vía #128) | #118 / #119 / #122 |
+| [012](ADR-012-sac-xin.md) | SAC de Xin separado de SQN | Implementado/verificado; PR #131 | #124 |
+| [013](ADR-013-sac-b-pilot.md) | Prepiloto B con presupuesto común | Ejecutado; comparación final pendiente | #125 (parcial) |
 
 Los números 001–004 están reservados para las decisiones que el plan ya anticipa (sus issues apuntan a esos
 nombres de archivo). Los enlaces de las pendientes funcionan cuando se escriba el ADR. Las decisiones nuevas
@@ -572,6 +574,46 @@ y #49/#50/#56/#57 para señal/escala; #127 sigue pendiente. Los hallazgos están
 
 Cierre administrativo de #118/#119/#122: su código y evidencia ya están integrados en main mediante #130 y #128. Al haberse integrado #130 primero sobre una rama intermedia, las issues no se cerraron automáticamente; se cierran como completed, con YAML done ya presente en main.
 
+Prepiloto B autorizado por Elias, con Carlos como owner de #125 y Elias colaborador. Diseño fijado en ADR-013/config/sac_b_pilot.yaml antes de resultados: dos warm-ups y un control SQN pequeño, mismo presupuesto, inicialización y ventana de selección. Fuente: [reporte generado](../../reports/sac_b_pilot.md). Suite completa: 237 passed.
+
+Ambas variantes SAC mejoran las estimaciones de calidad frente al control acotado; T384 es el mejor punto observado. Los snapshots de MPS muestran pequeñas diferencias numéricas previas a la transición, pese a inicialización idéntica. Los intervalos por usuario no cubren esa variación ni las semillas. Se conserva SQN-B completo sin reentrenarlo y sus hashes no cambian. No es una demostración de mitigación ni de calidad competitiva frente a la referencia de mayor presupuesto.
+
+Se prepara config/sac_b_candidate.yaml para una corrida más larga con B: arquitectura, muestras y máximo presupuesto iguales al SQN-B existente. Fue validada su construcción y hashes de muestras; en esa etapa aún no se había ejecutado el presupuesto completo (resultado posterior abajo). #125 permanece in_progress y conserva sus dependencias para la comparación anti-sesgo, re-ranking y control ponderado.
+
+Entrenamiento completo SAC-B T384 autorizado por Elias: misma arquitectura, B/gamma0.5, seed42, 10000 usuarios train y 5000 val, hasta20 épocas/paciencia6 como SQN-B. Se usa telemetría observacional después de las actualizaciones completadas; las pruebas verifican que no cambia los pesos respecto a SAC estándar. El modelo SQN-B existente se conserva para la comparación posterior en validation. No se cambia test ni la señal de reward durante la corrida.
+
+**Resultado del entrenamiento completo SAC-B T384**
+
+Se completó el entrenamiento autorizado y la [comparación generada](../../reports/sac_b_full_comparison.md) con SQN-B y SASRec en los mismos usuarios de validation. [Registro/reproducción](../sac_b_full_training.md). SAC-B tiene menor nDCG y mayor desajuste que SQN-B; los IC globales por usuarios excluyen cero para esas diferencias, pero no sustituyen réplicas. El efecto de desajuste es más claro en niche/mainstream; middle incluye cero. Cumple el criterio de calidad frente a SASRec, lo cual no demuestra mitigación.
+
+La ventaja del prepiloto no se trasladó a esta corrida de presupuesto completo. Q/pérdidas permanecen finitos; la calidad no es monótona y se conserva el mejor checkpoint. SQN-B original conserva hashes y la reevaluación de los tres checkpoints reproduce sus métricas de selección. Suite completa: 245 passed; plan sin errores. Hallazgo incorporado al hilo lógico y handoffs. No se cambia método/recompensa ni se promueve SAC a central con esta evidencia de una semilla y B; #125 continúa parcial por sus dependencias anti-sesgo, control y re-ranking.
+
+**Límite al extrapolar la calibración T384**
+
+Al interpretar SAC-B se registró en el [hilo lógico](../hilo_logico_investigacion.md) que el mismo T absoluto ocupaba tres épocas del piloto y aproximadamente 0,056 épocas del entrenamiento completo. Esto limita la validación del warm-up para el nuevo presupuesto; no demuestra que fuera insuficiente ni selecciona otro T. El CSV regional muestra mejor nDCG head y peor middle/tail, sin identificar la causa. Se conserva SQN como método central y la comparación con recompensa de mitigación de #125 permanece pendiente; esta nota no cambia el plan ni autoriza otra corrida.
+
+**ADR-014: dos candidatas de mitigación y control supervisado inmediato**
+
+Por solicitud de Elias, Diego debe definir/implementar dos penalizaciones distintas respecto al historial y ejecutar un piloto de cinco configuraciones: B y dos intensidades por candidata. [Decisión](ADR-014-dos-candidatas-recompensa.md). #56/#57 fijan escalas y alphas antes de comparar rendimiento; #64 selecciona una para gamma, SAC, control ponderado y réplicas. No se cambia la suite ni se reabren A-E/C/composición. [Control supervisado](../control_supervisado_ponderado.md): SASRec con CE ponderada por recompensa inmediata transformada y normalizada, sin Q/TD/bootstrap; Elias implementa #127 y Diego entrena #121. Fórmulas y código siguen pendientes: se ajustan alcance/DoD en YAML, issues y handoffs, conservando responsables, estados y dependencias.
+
+## 2026-11-25
+
+**Exploración preliminar autorizada de recompensas (#50)**
+
+Elias añade [dos propuestas documentadas y fuentes primarias](../research/recompensas_preliminar.md), con [diagnóstico train-only generado](../../reports/reward_candidates_exploration.md), configuración, CSV y figura. Se mantienen B y el historial individual, sin cambiar capa de datos o modelos. Igual alpha penaliza más con la desviación recortada que con la distancia simétrica; se proponen intensidades comparables por atenuación media, todavía no fijadas para el piloto. Se conserva el contraejemplo de listas con mediana correcta y costo individual positivo. No hay entrenamiento ni selección con validation/test. Diego sigue owner, Elias colaborador; F8.2/Project pasan a in_progress como avance parcial. No hay nueva decisión metodológica definitiva ni cierre de #50.
+
+## 2026-11-26
+
+[ADR-015](ADR-015-recompensa-por-cancion.md) integra las dos recompensas por canción de #49/#50 y justifica su relación con el feedback del profesor. [Evidencia funcional](../../reports/profile_reward_smoke.json).
+
+**F9.1/F9.2 · Intensidades congeladas para el piloto.** Adoptamos reducción relativa media por transición de B del 5% y del 15%, calibrada sobre las seis épocas planificadas. Conservamos la escala original de cada costo y los mismos α en los controles posteriores. [Configuraciones, presupuesto, diagnóstico y comandos](../../reports/f54_calibration/README.md).
+
+**#54 · Piloto SQN finalizado.** [Reporte, cinco checkpoints identificados, calidad y desajuste por grupo](../../reports/reward_study.md). Todas las recompensas mejoran el desajuste respecto al control pareado. Ninguna queda admisible por ADR-010 frente al SASRec de referencia. #64 recibe el resultado negativo para el criterio conjunto.
+
+### 2026-11-27 · Seguimiento de #54 a presupuesto completo
+
+Elias autorizó una corrida adicional de la recortada fuerte con el mismo presupuesto de SQN-B. La recompensa y α se conservaron desde la calibración. Se satisface el umbral de calidad, pero aumenta el desajuste frente al control en cada grupo, también al reevaluar los 1.000 usuarios del piloto en conjunto. Se entrega la evidencia a #64. El resultado corresponde a la semilla 42 y a validación temporal. [Reporte reproducible](../../reports/f54_full/README.md) y [protocolo](../../reports/f54_full/protocol.md).
+
 ### 2026-11-26
 
 Frontera del re-ranking por mediana (F12.2, #123), ejecutada por Carlos en validation sobre la cohorte
@@ -597,3 +639,19 @@ En la suite final, nDCG@10 es 0,1789 frente a 0,2030 de SASRec y la mediana |δ_
 54,8 %; no cumple la tolerancia de 5 %. Registro completo en docs/gru_ce_baseline.md y hallazgo en el
 hilo lógico. `src/report/final_metrics.py` ahora escribe la ruta de artefactos relativa al repo, para que
 el reporte versionado no dependa de la máquina.
+
+### 2026-11-28 · #64: la simétrica al 15% a presupuesto completo
+
+Carlos entrenó la simétrica (α = 0,53118) en la misma versión y con el mismo presupuesto que la recortada y SQN-B
+(MacBook Air M4, MPS, 6 h 07 min; early stop tras 19 épocas). En validation conserva la calidad frente a SASRec,
+pero la mediana de |Δ_u| sube 3,07 puntos frente a SQN-B (IC [2,78, 3,40]), con desplazamiento hacia lo popular y
+el mayor aumento en niche. Ninguna de las dos candidatas cumple el objetivo conjunto. `src/report/sqn_full_reward.py`
+ahora acepta `--case/--run-dir/--out/--eval-dir`; sin argumentos reproduce el reporte de la recortada.
+[Reporte](../../reports/f64_full/README.md). Pendiente: acordar con Diego la configuración de los controles; la
+recomendación de Carlos es usar una penalización (opción B del hilo lógico), no B.
+
+**Cierre de #64.** [ADR-016](ADR-016-configuracion-sqn-bias-controles.md): Carlos fija la recortada al 15 %
+(α = 0,328683) como configuración de los controles #120, #121 y #125. Es la candidata que menos aumentó el
+desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
+El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
+previo de test.

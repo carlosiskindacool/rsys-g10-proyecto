@@ -1,0 +1,107 @@
+{
+  "protocol": {
+    "seed": 42,
+    "train_users": 1000,
+    "validation_users": 1000,
+    "decisions_per_epoch": 65536,
+    "epochs": 6,
+    "batch_size": 512,
+    "lr": 0.001,
+    "gamma": 0.5,
+    "td_weight": 1,
+    "double_q": "swap",
+    "next_topk": null,
+    "reranking_lambda": 0,
+    "checkpoint": "highest validation nDCG@10, first on tie, every epoch",
+    "attenuation_targets": [
+      0.05,
+      0.15
+    ],
+    "probe_updates": 32
+  },
+  "cases": [
+    {
+      "name": "B",
+      "reward_file": null,
+      "reward": {
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "alpha": 0.0,
+      "target_attenuation": 0.0
+    },
+    {
+      "name": "relative_clipped_5pct",
+      "reward_file": "rewards/relative_clipped_5pct.yaml",
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "relative_clipped",
+        "alpha": 0.109561,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "alpha": 0.109561,
+      "target_attenuation": 0.05
+    },
+    {
+      "name": "relative_clipped_15pct",
+      "reward_file": "rewards/relative_clipped_15pct.yaml",
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "relative_clipped",
+        "alpha": 0.328683,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "alpha": 0.328683,
+      "target_attenuation": 0.15
+    },
+    {
+      "name": "symmetric_ratio_5pct",
+      "reward_file": "rewards/symmetric_ratio_5pct.yaml",
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "symmetric_ratio",
+        "alpha": 0.17706,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "alpha": 0.17706,
+      "target_attenuation": 0.05
+    },
+    {
+      "name": "symmetric_ratio_15pct",
+      "reward_file": "rewards/symmetric_ratio_15pct.yaml",
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "symmetric_ratio",
+        "alpha": 0.53118,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "alpha": 0.53118,
+      "target_attenuation": 0.15
+    }
+  ],
+  "architecture": {
+    "window": 50,
+    "d": 64,
+    "heads": 2,
+    "layers": 2,
+    "dropout": 0.2,
+    "lr": 0.001,
+    "batch_size": 512
+  },
+  "protocol_sha256": "d5590952b9a1851a0c92619a0cc603f8452db22f7ab35c97d8f223c4ba28f081",
+  "split": "acc206cba619c281738a7c159dc7bb50",
+  "users_sha256": "a5945f07a324256e5c786005e5c332a2d27e63de3315c25bf88b199d2cab01a0",
+  "draws_sha256": "2e84daff3717f8c4928bfa1340d45baf660e07fe65db7d3e5bc39ad90d77d7f3",
+  "decisions": 393216,
+  "unique_decisions": 243679,
+  "invalid_profiles": 0,
+  "total_updates": 768,
+  "updates_a": 389,
+  "updates_b": 379,
+  "probe_device": "mps",
+  "torch_version": "2.15.0"
+}

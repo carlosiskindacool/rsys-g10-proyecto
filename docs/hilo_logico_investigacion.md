@@ -1,7 +1,7 @@
 # Hilo lógico de la investigación
 
 Documento vivo para contrastar el argumento del proyecto con la evidencia que vayamos obteniendo.
-Última actualización: 2026-11-24. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
+Última actualización: 2026-11-25. Registro inicial solicitado por Elias; publicado para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).
 Trabajo relacionado: [F4.5 #116](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/116),
 [F16 #71](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/71) y
 [F17 #72](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/72).
@@ -112,16 +112,17 @@ Trabajo: F12.1 (#122), F12.2 (#123).
 
 ### Paso 4 — Probar la intervención central: SQN-Bias
 
-Definimos una recompensa por ítem que combine la relevancia base con una señal sensible al desajuste
-de popularidad respecto al usuario. La fórmula concreta sigue pendiente: esta narrativa no adopta
-automáticamente una distancia, un signo ni una escala específicos.
+Definimos dos candidatas por ítem que combinan B con penalizaciones distintas del desajuste de
+popularidad respecto al usuario, según [ADR-014](decisions/ADR-014-dos-candidatas-recompensa.md).
+Diego justifica ambas fórmulas y su escala; aún no se adopta una distancia o normalización concreta.
+El piloto compara B y dos intensidades de cada candidata; después se selecciona una para los controles.
 
 Debe explicar qué se premia, cómo trata recomendaciones por encima y por debajo del perfil y por qué
 podría mejorar el desajuste de la lista. Una señal local por canción no garantiza optimizar su mediana.
 La hipótesis se prueba comparando SQN de referencia y SQN-Bias con condiciones comparables.
 
-Controlamos escala antes del piloto, exploramos pocos pesos en validation y congelamos la configuración
-candidata. Un piloto sin mejora también se registra; no se amplía el barrido hasta obtener un éxito.
+Controlamos escala antes del piloto, comparamos cinco configuraciones en validation y congelamos una
+candidata y su peso. Un piloto sin mejora también se registra; no se amplía el barrido hasta obtener un éxito.
 
 Trabajo: F8.1 (#49), F8.2 (#50), F9.1 (#56), F9.2 (#57), F8.6 (#54) y F11 (#64).
 
@@ -181,10 +182,10 @@ resultado sea nulo o contradiga la expectativa.
 | E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE (F5.6) entrenado y evaluado en la cohorte completa: una semilla, mejor época en el límite del presupuesto. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. GRU-CE queda por debajo de SASRec en calidad y con más desajuste. |
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada; frontera F12.2 completa en validation (cohorte completa, una semilla por modelo base, λ elegido por modelo). | [Frontera](../reports/reranking.md); smokes [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Seleccionar la lista dentro del pool reduce fuertemente la mediana de \|Δ_u\| dentro de la tolerancia de calidad: es la vara contra la que se mide SQN-Bias (H2). No prueba calibración de toda la distribución. |
-| E4 | Recompensa, escala y SQN-Bias seleccionado en validation. | Pendiente F8/F9/F11. | Por completar. | Contrastar H1. |
+| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto y dos corridas completas en validación; candidata de controles fijada en ADR-016. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
-| E7 | SAC de Xin frente a SQN. | F10.8 implementada/verificada con dry runs; comparación F10.9 pendiente. | [Guía](sac_xin.md), [dry run](../reports/sac_dry_run.md), [warm-up mayor](../reports/sac_dry_run_warmup1000.md) | Gradientes, fases y recarga verificados; Q negativos y calidad no monótona exigen calibración. Los smokes no responden H5. |
+| E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -265,6 +266,8 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
 | 2026-11-26 | E3 pasa a evidencia: frontera del re-ranking en validation y λ elegido para SASRec y SQN. | [reports/reranking.md](../reports/reranking.md); grilla fijada antes de los resultados en config/rerank_frontier.yaml. |
 | 2026-11-27 | GRU-CE (F5.6) se agrega a E1. | Corrida completa en validation registrada en docs/gru_ce_baseline.md; reporte final regenerado sin cambios en las cifras previas. |
+| 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
+| 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -318,6 +321,60 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Próximo paso: #49/#50, #56/#57 y piloto #54; congelar T, presupuesto y ventana antes de #125.
   #127 implementa el control supervisado tras definir la señal. GRU-CE y frontera pueden avanzar ya.
 
+### Hallazgo: SAC-B mejora frente a un control de igual presupuesto en el prepiloto — 2026-11-24
+
+- Evidencia: [reporte generado](../reports/sac_b_pilot.md), JSON, CSV de métricas/grupos/quintiles y configuración; ADR-013. Solo validation y una semilla.
+- Observación: ambos warm-ups de SAC mejoran los puntos de nDCG/Recall y magnitud del desajuste frente al control SQN acotado. T384 presenta el mejor punto de los dos. Las diferencias globales de calidad tienen IC bootstrap por usuario que excluye cero; T128 conserva incertidumbre en middle. No se interpreta esto como robustez entre entrenamientos.
+- Control: mismo estado inicial, datos, presupuesto total, conteos por copia y ventana de selección. Hay pequeña deriva numérica en snapshots MPS previos al cambio de fase; no se afirma identidad bit a bit de la trayectoria GPU. La recarga reproduce las listas guardadas.
+- Escala/signo: persisten pesos negativos al activar SAC. El porcentaje promedio de T384 abarca una ventana posterior y más corta; no implica por sí solo una mejora del crítico. Las curvas y gradientes se conservan para revisar este canal.
+- Interpretación: evidencia preliminar favorable al canal de ponderación en H5 con B, sin señal anti-sesgo. La calidad y el desajuste de los modelos pequeños siguen lejos de las referencias ya entrenadas; no responde H1 ni demuestra mitigación competitiva.
+- Referencia conservada: SQN-B completo ya estaba entrenado y se reevaluó solo como contexto en la misma cohorte; sus artefactos no cambian. Su presupuesto es distinto del control pequeño.
+- Seguimiento: la configuración candidata se ejecutó después al presupuesto completo; ver el hallazgo siguiente. #49/#50 y escala siguen definiendo la intervención central. #125 permanece parcial para la comparación anti-sesgo.
+
+### Hallazgo: la ventaja del prepiloto SAC-B no se traslada al presupuesto completo — 2026-11-24
+
+- Hipótesis/registro afectado: H5/E7; H1 sigue pendiente de la intervención anti-sesgo.
+- Evidencia: [comparación generada](../reports/sac_b_full_comparison.md), JSON/CSV y figura; [guía y manifiesto](sac_b_full_training.md). Corrida SAC_B_T384_seed42 de 20 épocas; misma arquitectura, B, gamma, muestras y máximo presupuesto que SQN-B. T384 fue elegido en el prepiloto; una semilla y solo validation.
+- Observación: en la cohorte completa común, SAC-B reduce nDCG y aumenta la mediana del desajuste absoluto frente a SQN-B; ambos IC globales pareados excluyen cero. Recall global tiene IC que incluye cero. La reevaluación reproduce exactamente el nDCG en la muestra de selección de los tres checkpoints; SQN-B conserva sus hashes.
+- Calidad y usuarios: SAC cumple el umbral acordado frente a SASRec globalmente y en cada grupo. El desajuste tiene puntos mayores en niche, middle y mainstream; el IC de middle incluye cero. La pérdida de nDCG es más clara en niche/middle; mainstream incluye cero. Los cortes por largo de historial no muestran una reducción uniforme y varios intervalos incluyen cero; no afirmar un efecto idéntico para todos los estratos.
+- Estabilidad: aprendizaje y pérdidas finitas, sin explosión observada; calidad no monótona y checkpoint anterior a la última época. Pesos negativos al inicio de la fase ponderada, luego infrecuentes; Q crudo se conserva. Las curvas de CE/validación y el diagnóstico del crítico quedan separados.
+- Interpretación: resultado desfavorable al beneficio adicional de SAC con B en esta configuración. No invalida la implementación ni demuestra que toda variante SAC falle. El bootstrap por usuario no cubre semillas, elección de T o selección de checkpoint en validation. B no contiene la señal explícita de mitigación y este contraste no responde H1.
+- Cambio al hilo: E7 incorpora evidencia de presupuesto completo; no se promueve SAC a método principal por el prepiloto ni se cambia la pregunta original. El foco sigue en definir y probar la recompensa sensible al desajuste sobre B, con sus controles.
+- Próximo paso: #49/#50, #56/#57, #54/#64 y control #127/#121; frontera #123 y comparación de #125 según dependencias. No ampliar el barrido SAC solo para obtener una mejora. #125 sigue in_progress.
+
+### Interpretación de SAC-B: mecanismo y transferencia del warm-up — 2026-11-24
+
+- Evidencia adicional de E7: [CSV pareado](../reports/sac_b_full_comparison_paired.csv), [configuración del prepiloto](../config/sac_b_pilot.yaml), [reporte del prepiloto](../reports/sac_b_pilot.md) e historia/configuración de la [corrida completa](sac_b_full_training.md). El nDCG regional de SAC sube en head y cae en middle/tail frente a SQN, con IC por usuarios que excluyen cero. Las regiones de ítems son distintas de los grupos de usuarios. Esto describe el patrón, sin demostrar correlación de Q con popularidad ni una causa del cambio.
+- Límite de la calibración: el piloto tenía 128 actualizaciones por época y 768 totales. T384 correspondía a tres épocas y a la mitad del presupuesto. En la corrida completa hay 6811 por época y 136220 totales: 384/6811 equivale a unas 0,056 épocas, y 384/136220 al 0,28% del presupuesto. Se mantuvo T absoluto, pero no se verificó su adecuación con ese tamaño de entrenamiento. Esa diferencia no demuestra que T fuera insuficiente ni prescribe conservar el porcentaje del piloto.
+- Hipótesis, no conclusión causal: activar la ponderación cuando Q aún es poco fiable puede modificar pronto la trayectoria; además, Q crudo cambia los pesos entre ejemplos y el balance supervisión/TD. La estabilidad numérica no valida que esos pesos favorezcan nDCG o el desajuste individual. Los negativos se vuelven infrecuentes y no hay evidencia para atribuirles por sí solos el resultado final. El [paper, sección 3.2](https://arxiv.org/pdf/2006.05779), motiva la fase SQN inicial por la inestabilidad temprana del crítico.
+- Alcance: B distingue descubrimiento/re-escucha; no codifica explícitamente cercanía a la mediana histórica. El patrón con B no determina el resultado con otra recompensa: puede haber interacción entre señal y mecanismo. La comparación actual favorece mantener SQN como vía principal. Un piloto pareado SQN/SAC con la misma recompensa de mitigación, escala, datos y presupuesto sigue siendo una comparación útil de #125; se debe revisar signo/escala de Q y justificar T antes de fijar esa corrida. No se inicia otro entrenamiento ni se cambia la metodología con esta interpretación.
+
+### Ajuste solicitado: dos candidatas de mitigación — 2026-11-24
+
+Elias amplía el diseño de Diego a dos penalizaciones distintas, manteniendo B y la referencia al historial. [ADR-014](decisions/ADR-014-dos-candidatas-recompensa.md) fija cinco configuraciones de piloto: B compartida y dos intensidades por candidata. Las fórmulas/alphas aún no están seleccionados ni implementados. Carlos congela una candidata/alpha para controles y réplicas, con el criterio de calidad y desajuste ya acordado; un resultado negativo sigue siendo válido. El [control supervisado](control_supervisado_ponderado.md) pondera CE con la señal inmediata, sin Q/TD/bootstrap. Este cambio amplía la comparación de recompensas y no cambia la RQ ni aporta resultados nuevos.
+
+### Exploración preliminar de dos recompensas — 2026-11-25
+
+Elias contribuye a #50 por solicitud explícita, manteniendo a Diego como responsable. [Investigación con fuentes](research/recompensas_preliminar.md) y [reporte generado](../reports/reward_candidates_exploration.md). Se proponen desviación relativa recortada y distancia simétrica entre popularidades, ambas respecto al historial individual y con B fija. El diagnóstico de train muestra que igual alpha no implica igual castigo; se ilustra calibración por atenuación media de B. No selecciona pesos por rendimiento. Los contraejemplos confirman que costo por ítem y mediana de lista son objetivos diferentes; el re-ranking conserva su papel. La integración productiva, evaluación de modelos y selección siguen pendientes: F8.2 pasa a in_progress, no a done, y no cambia la RQ ni se utiliza test.
+
+### 2026-11-26 · Señal por canción implementada
+
+[ADR-015](decisions/ADR-015-recompensa-por-cancion.md) conecta el feedback de RL y el signo observado por grupo con dos penalizaciones continuas respecto al historial. La prueba corta verifica que ambas arquitecturas puedan consumir la recompensa y recargar su ranking. Falta medir el efecto en validación bajo el presupuesto común de #54.
+
+### 2026-11-26 · Escala de las dos recompensas fijada antes de comparar rankings
+
+El [sondeo de SQN con transiciones de train](../reports/f54_calibration/README.md) verifica que al igualar la atenuación media las dos formas producen pérdidas TD iniciales similares a cada intensidad. El castigo relativo sigue siendo mayor para descubrimientos sin reescucha y varía por grupo. Esto permite interpretar el próximo piloto en términos de calidad y desajuste respecto al historial. La evidencia actual cubre escala y estabilidad temprana.
+
+### 2026-11-26 · Piloto de mitigación SQN en validación
+
+El [piloto pareado](../reports/reward_study.md) completó las cinco configuraciones de ADR-014. Las cuatro señales redujeron el desajuste frente a SQN-B del mismo presupuesto en los tres grupos. La distancia simétrica fuerte consiguió el menor desajuste; la desviación recortada fuerte obtuvo el mayor nDCG y lo mejoró en cada grupo frente a B. Ninguna satisface el criterio de calidad frente a SASRec. El presupuesto de piloto ya deja al control B lejos del SASRec histórico. Con una semilla y checkpoints seleccionados en la misma validación, la comparación respalda un efecto local de la señal, mientras que la calidad competitiva a presupuesto completo sigue abierta.
+
+### 2026-11-27 · La recortada al 15% mantuvo la calidad y aumentó el desajuste
+
+Se entrenó la recompensa con α = 0,328683 desde cero con el presupuesto histórico de SQN-B. Completó las 20 épocas en 5 h 32 min y se eligió la época 16 según el nDCG de los 5.000 usuarios de seguimiento. La recarga reprodujo sus listas. En los 115.779 usuarios de validación, el nDCG pasó de 0,2047 a 0,2053 y se cumplió el criterio de calidad frente a SASRec en los tres grupos y globalmente. El desajuste absoluto respecto al historial subió de 55,68% a 57,09%. La mayor diferencia fue la de niche (+2,68 puntos porcentuales). El desplazamiento con signo también aumentó en cada grupo, en dirección a canciones más populares. [Protocolo y comparación pareada](../reports/f54_full/README.md).
+
+Al mantener fijos los mismos 1.000 usuarios del piloto, la recompensa también aumenta el desajuste frente a B con el presupuesto completo. El cambio de personas evaluadas por sí solo resulta insuficiente para explicar la inversión del efecto. Al ampliar el entrenamiento cambiaron conjuntamente la muestra de entrenamiento y el número de actualizaciones. Este resultado cubre una sola semilla y una sola variante a presupuesto completo. Para #64, la recortada no satisface el objetivo conjunto. Carlos ya evaluó la selección directa por mediana en la misma cohorte. Reordenar las listas de SQN-B con λ = 0,1 redujo el desajuste de 55,7% a 2,2% y la caída relativa global de nDCG fue de 4,1%. La frontera y el criterio por grupo están en su [PR #135](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/135). [Comparación en cohorte fija](../reports/f54_full/pilot_users.csv).
+
 ### Hallazgo: el re-ranking por mediana mitiga fuerte dentro de la tolerancia de calidad — 2026-11-26
 
 - Hipótesis/registro afectado: H2 y E3; contexto para H1.
@@ -346,10 +403,6 @@ Por decisión de Elias se descarta entrenar C y se mantiene B como base de relev
 - Próximo paso: aplicar el mismo componente y grilla a SQN-Bias, al control ponderado y a SAC cuando
   existan (#125, #68, #69); réplicas en F15. Ninguna decisión se revisa con test.
 
-### 2026-11-27 · Recompensa recortada a presupuesto completo
-
-En validación con 115.779 usuarios y semilla 42, SQN con la recortada al 15% conservó el nDCG frente a SQN-B (0,2053 frente a 0,2047). El desajuste subió de 55,68% a 57,09%, con el mayor aumento en niche. La mejora de desajuste del piloto se invirtió también al comparar los modelos completos en los mismos 1.000 usuarios originales. La simétrica al 15% tuvo el menor desajuste en el piloto y su resultado a presupuesto completo sigue abierto en #64. [Reporte y comparaciones pareadas](https://github.com/carlosiskindacool/rsys-g10-proyecto/blob/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7/reports/f54_full/README.md) · [Frontera de reordenamiento medida por Carlos](../reports/reranking.md).
-
 ### Hallazgo: GRU-CE no alcanza a SASRec y desajusta más — 2026-11-27
 
 - Registro afectado: E1 (baselines). No cambia H1 ni la comparación central entre B y B con penalización.
@@ -368,3 +421,46 @@ En validación con 115.779 usuarios y semilla 42, SQN con la recortada al 15% co
   cambia la regla de selección.
 - Próximo paso: ninguno obligatorio para F5.6. Si el equipo quisiera aislar el efecto de la convergencia,
   sería una corrida aparte con presupuesto declarado de antemano, nunca elegido con test.
+
+### 2026-11-28 · La simétrica al 15% tampoco mitiga: ninguna candidata cumple el objetivo conjunto
+
+- Registro afectado: E4 y H1. Completa la comparación de las dos candidatas de ADR-014 a presupuesto completo.
+- Evidencia: [reporte reproducible](../reports/f64_full/README.md), con manifiesto, CSV pareados y evolución por
+  época. Recompensa `symmetric_ratio`, α = 0,53118, entrenada desde cero en la misma versión (`6dbac8a`) y con
+  el mismo presupuesto que SQN-B y la recortada: semilla 42, 10.000 usuarios de train, 5.000 para elegir
+  checkpoint, γ = 0,5, Double Q `swap`, máximo 20 épocas y paciencia 6. Paró por paciencia tras 19 épocas; se
+  eligió la época 13 (contada desde 1). La recarga reproduce el nDCG y el 100 % de las listas de la muestra.
+  Solo validation; test no se leyó.
+- Observación: en los 115.779 usuarios, el nDCG queda igual que SQN-B (0,2045 frente a 0,2047; diferencia
+  pareada −0,0002, IC [−0,0006, 0,0003]) y cumple la tolerancia frente a SASRec en los cuatro cortes. La mediana
+  de |Δ_u| sube de 55,68 % a 58,75 % (+3,07 puntos, IC [2,78, 3,40]), más que con la recortada (+1,41). Sube en
+  los tres grupos, más en niche (+4,05). La mediana con signo pasa de 15,4 % a 25,0 %: las listas se desplazan
+  hacia canciones más populares que el historial.
+- Interpretación: las dos fórmulas, distintas entre sí, conservan la calidad y empujan el desajuste en la misma
+  dirección contraria a la buscada. En el piloto chico la simétrica fuerte era la de menor desajuste; a
+  presupuesto completo es la de mayor. Una hipótesis, todavía no probada, es que el problema sea el canal: en
+  SQN la recomendación sale de la cabeza supervisada, así que la penalización llega al ranking solo de forma
+  indirecta, a través de Q y del encoder compartido. Una señal correcta por canción podría no traducirse en
+  listas mejor calibradas por esa vía.
+- Cambio al hilo: H1 tiene un resultado negativo con ambas candidatas en una semilla. SQN-B no se presenta como
+  mitigación lograda. El re-ranking por mediana sigue siendo la única vía que redujo el desajuste dentro de la
+  tolerancia (E3).
+- Próximo paso: acordar con Diego la configuración de los controles (#120, #121, #125). Opción A: usar B en todos;
+  es lo más barato (SAC-B ya está corrido) y diría si el mecanismo de entrenamiento cambia algo, pero nada
+  sobre mitigación, porque B no tiene penalización. Opción B, recomendada: usar una penalización, porque los
+  controles ponen a prueba justo la hipótesis del canal. En el control supervisado (#121) la penalización
+  pondera directamente la pérdida de la cabeza que recomienda, y en SAC Q también pondera esa pérdida. Las
+  réplicas con otras semillas (F15) siguen pendientes.
+
+### 2026-11-28 · Configuración congelada para los controles (#64)
+
+- Decisión: los controles usan la recortada al 15 % (α = 0,328683), según
+  [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md). De las dos candidatas probadas a presupuesto
+  completo, es la que menos aumentó el desajuste frente a SQN-B (+1,41 frente a +3,07 puntos) y la de mayor nDCG.
+  Aplica a SAC frente a SQN (#125), γ = 0 frente a γ = 0,5 (#120) y la supervisión ponderada (#121).
+- Por qué una penalización y no B: es la opción B de la sección anterior. Los controles ponen a prueba la
+  hipótesis del canal, porque cambian cómo llega la penalización a la cabeza que recomienda.
+- Qué no significa: la recortada no reduce el desajuste. H1 se informa como resultado negativo con ambas
+  candidatas. Los controles responden si otro canal de entrenamiento cambia ese resultado.
+- Límites: una semilla; el orden entre candidatas cambió entre el piloto y el presupuesto completo, y la
+  diferencia entre ambas no se comparó de forma pareada. El checkpoint de la recortada está en la máquina de Elías.

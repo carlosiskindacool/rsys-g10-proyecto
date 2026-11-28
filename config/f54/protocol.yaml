@@ -1,0 +1,16 @@
+# Chosen before examining pilot quality; shared by B and four profile rewards.
+seed: 42
+train_users: 1000
+validation_users: 1000
+decisions_per_epoch: 65536
+epochs: 6
+batch_size: 512
+lr: 0.001
+gamma: 0.5
+td_weight: 1
+double_q: swap
+next_topk: null
+reranking_lambda: 0
+checkpoint: highest validation nDCG@10, first on tie, every epoch
+attenuation_targets: [0.05, 0.15]
+probe_updates: 32

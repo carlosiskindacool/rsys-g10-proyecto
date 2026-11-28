@@ -1,5 +1,7 @@
 # ADR-016 · Configuración SQN-Bias congelada para los controles
 
+**Actualización del 28 de noviembre.** Las nuevas réplicas por semilla pasan a trabajo futuro. La evaluación final conserva el bootstrap pareado por usuario y el costo de las corridas. [Decisión de alcance](README.md#2026-11-28--una-semilla-en-la-entrega-final).
+
 28 de noviembre de 2026 · Cierre de #64 (F11) sobre ADR-010, ADR-014 y ADR-015. Decisión de Carlos.
 
 ## Contexto

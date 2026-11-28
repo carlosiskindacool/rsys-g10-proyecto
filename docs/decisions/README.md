@@ -655,3 +655,7 @@ recomendación de Carlos es usar una penalización (opción B del hilo lógico),
 desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
 El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
 previo de test.
+
+### 2026-11-28 · Una semilla en la entrega final
+
+Por decisión de Elías se difieren las réplicas de entrenamiento de F15 (#70). La semilla 42 y los checkpoints ya elegidos se conservan para los controles. F16 (#71) reporta intervalos pareados por usuario y el costo de cada corrida. Las conclusiones quedan condicionadas a los entrenamientos observados. Este ajuste actualiza el alcance de réplicas de ADR-010 y ADR-016.

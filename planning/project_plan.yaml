@@ -103,7 +103,7 @@ team:
   assignment_updated: '2026-11-27'
   assignment_policy: Diego asume el trabajo pendiente de implementación e integración de Elias, además del
     diagnóstico, el control ponderado y la entrega reproducible. Carlos conserva la selección en validación,
-    los baselines y la evaluación. Ambos comparten SAC, réplicas, cierre y póster según las issues.
+    los baselines y la evaluación. Ambos comparten SAC, cierre y póster según las issues.
     Los responsables de tareas cerradas antes del traspaso se conservan como registro histórico.
 
 milestones:
@@ -137,7 +137,6 @@ critical_path:
   - F8.6
   - F11
   - F10.9
-  - F15
   - F16
 
 near_critical:
@@ -818,7 +817,7 @@ phases:
           - docs/evaluacion_final.md
           - 'pytest -q: 185 passed; verificación focalizada posterior: 36 passed'
         remaining: Implementación y validación completadas y publicadas en PR 128; revisión e integración pendientes. Las corridas
-          de modelos nuevos y las réplicas siguen en sus issues.
+          de modelos nuevos siguen en sus issues.
 
   # F5
   - id: F5
@@ -1300,7 +1299,7 @@ phases:
     goal: Definir dos penalizaciones distintas alineadas al historial individual y comparar pocos pesos para seleccionar
       una configuración en validation.
     motivation: Elias amplía el alcance a dos candidatas justificadas; se conserva un presupuesto acotado y una
-      sola recompensa seleccionada para controles y réplicas.
+      sola recompensa seleccionada para controles.
     deliverables:
       - Interfaz reutilizable con selección de candidata por configuración
       - Dos recompensas definidas, implementadas y con escala documentada
@@ -1607,7 +1606,7 @@ phases:
         dod:
           - Dos alphas positivos y normalización por candidata en configuración, más el control B compartido
           - Manifiesto congelado antes de comparar rendimiento, con justificación de intensidades y manejo de signos/extremos
-          - Distinguir alpha de reward, peso TD, gamma y lambda; la candidata seleccionada conserva su escala en controles/réplicas
+          - Distinguir alpha de reward, peso TD, gamma y lambda; la candidata seleccionada conserva su escala en controles
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
@@ -1903,8 +1902,7 @@ phases:
             disponibles
           - Decidir con validation si SAC pasa a la comparación central; si se descarta, registrar evidencia y límite
             sin abrir un barrido adicional
-          - Si SAC se adopta como método principal, comparar gamma 0 y 0.5 dentro de SAC y repetir sus semillas en
-            F15; no atribuirle el resultado de la ablación de SQN
+          - Si SAC se adopta como método principal, comparar gamma 0 y 0.5 dentro de SAC con la semilla acordada; no atribuirle el resultado de la ablación de SQN
           - Checkpoint/configuración y métricas por usuario persistidos para corridas estables; fallos registrados
             explícitamente, sin exigir una mejora positiva
         prepilot_scope: Elias autoriza prepiloto con B para calibrar SAC antes de la señal anti-sesgo. Mantener
@@ -1927,7 +1925,7 @@ phases:
           - 'B-only full training and common validation comparison complete; 245 tests passed'
         remaining: SAC-B T384 completo y comparado con SQN-B/SASRec en validation; reporte sac_b_full_comparison.
           Siguen pendientes la comparación anti-sesgo según dependencias, control ponderado, re-ranking y decisión
-          de alcance/réplicas. No cerrar F10.9 con la evidencia B de una semilla.
+          de alcance. No cerrar F10.9 con la evidencia B de una semilla.
 
         full_b_configuration: config/sac_b_candidate.yaml
         full_b_run: data/processed/runs/temporal/val/SAC_B_T384_seed42
@@ -1979,7 +1977,7 @@ phases:
       - F9.2
       - F6.5
     goal: Seleccionar una de las dos candidatas y su alpha en validation, y congelar recompensa/configuración SQN
-      para controles y réplicas.
+      para controles.
     motivation: La selección no espera a variantes arquitectónicas ni requiere superar un umbral de mejora inventado
       después de ver resultados.
     deliverables:
@@ -2215,33 +2213,19 @@ phases:
   - id: F15
     issue: 70
     name: Réplicas de la comparación central, incertidumbre y costo
-    status: backlog
+    status: done
     milestone: H4
     track: Experiments
     team_track: C
     priority: high
     effort: 5
-    blocked_by:
-      - F11
-      - F10.6
-      - F10.7
-      - F10.9
-    goal: Separar variación entre entrenamientos de incertidumbre entre usuarios, con presupuesto acotado.
-    motivation: El bootstrap por usuario no mide variación entre semillas y un efecto pequeño requiere réplicas.
-    deliverables:
-      - Resultados multi-seed
-      - Intervalos de confianza
-      - Robustness checks
-    exit_criteria: La comparación central tiene al menos tres semillas y evidencia pareada; otras sensibilidades
-      quedan fuera del cierre.
-    checklist:
-      - Al menos 3 seeds para la comparación central; declarar cuáles modelos tienen una sola corrida
-      - Media y dispersión entre seeds y diferencias pareadas sobre los mismos usuarios
-      - Reutilizar F4.4; adaptar bootstrap a los estadísticos acordados en F4.5
-      - Fijar muestra y presupuesto tras medir hardware, antes de la evaluación final
-      - Registrar tiempo, memoria y costo; posponer otra definición de popularidad y grandes barridos de hiperparámetros
-      - Si SAC se selecciona como modelo central en F10.9, incluir al menos 3 seeds y su ablación de gamma; un
-        piloto aislado se declara preliminar
+    disposition: not_planned
+    blocked_by: []
+    previous_blocked_by: [F11, F10.6, F10.7, F10.9]
+    description: El 28 de noviembre Elías retiró de la entrega las corridas adicionales por semilla.
+      La comparación central usa la semilla 42. La robustez entre entrenamientos queda como trabajo futuro.
+      F16 conserva el bootstrap pareado por usuario y el registro de tiempos y recursos.
+    previous_exit_criteria: Al menos tres semillas para la comparación central.
     target_date: '2026-11-27'
     owner: carlosiskindacool
     collaborators:
@@ -2258,7 +2242,6 @@ phases:
     priority: high
     effort: 5
     blocked_by:
-      - F15
       - F14
       - F13.2
       - F5.6
@@ -2280,7 +2263,8 @@ phases:
       - 'Solo suite acordada: mediana(|delta_u|), desviación con signo, nDCG/Recall y calidad por regiones; sin
         ARP/APLT/Coverage/Gini; unidades y definiciones en el cuerpo'
       - Curvas y puntos seleccionados en validation; test sin ajustar decisiones a sus resultados
-      - Heterogeneidad por grupo/historial, incertidumbre y limitaciones de relevancia observada
+      - Heterogeneidad por grupo e historial e intervalos mediante bootstrap pareado por usuario.
+      - Registrar la semilla, tiempo, hardware y memoria disponible o medida por corrida. Declarar el alcance de una semilla y las limitaciones de la relevancia observada.
       - 'Calidad competitiva: verificar la caída relativa de nDCG <= 5% frente a SASRec global y por cada grupo;
         incumplimientos visibles, sin cambiar el criterio tras test'
     target_date: '2026-11-27'

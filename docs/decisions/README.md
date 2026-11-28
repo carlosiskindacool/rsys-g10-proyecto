@@ -18,7 +18,7 @@ con la evidencia; se actualiza al obtener hallazgos importantes.
 | [001](ADR-001-baseline-dl.md) | Encoder secuencial DL: **SASRec** | **Decidida** 2026-11-01 | F0.3 [#11](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/11) |
 | [002](ADR-002-re-escuchas.md) | Re-escuchas: contexto sí, objetivo y evaluación solo de descubrimiento | **Decidida** 2026-11-01 | F1.3 [#15](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/15) |
 | [003](ADR-003-sesiones.md) | Trayectorias continuas por usuario, sin cortes de sesión | **Decidida** 2026-11-01 | F1.4 [#16](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/16) |
-| [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Pendiente — sale de F7 | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
+| [004](ADR-004-canal-q.md) | Canal de influencia de la señal Q | Borrador para revisión del equipo (F7) | F7.4 [#47](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/47) |
 | [005](ADR-005-timestamps.md) | Timestamps anómalos y desempate | **Decidida** 2026-11-01 | F1.2 [#13](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/13) |
 | [006](ADR-006-split-temporal.md) | Split temporal por usuario sobre los descubrimientos (80/10/10) | **Decidida** 2026-11-01 | F1.5 [#17](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/17) |
 | [007](ADR-007-protocolo-evaluacion.md) | Protocolo de evaluación: parámetros solo con train, entrada = todo lo previo al corte | **Decidida** 2026-11-01 | F3.1 [#26](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/26), F3.3 [#28](https://github.com/carlosiskindacool/rsys-g10-proyecto/issues/28) |

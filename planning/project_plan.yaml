@@ -1799,7 +1799,7 @@ phases:
       - id: F10.7
         issue: 121
         name: Entrenar un control supervisado ponderado por la misma señal de recompensa
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: C
         owner: dgolzm
@@ -1937,7 +1937,7 @@ phases:
       - id: F10.10
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
-        status: ready
+        status: done
         track: Deep Learning
         team_track: B
         owner: dgolzm

@@ -24,6 +24,14 @@ from ...eval.runner import evaluate
 from .recommender import SACRecommender, load_sac_config, sac_train_config
 
 
+def _method_params(spec, *, reward):
+    """SAC parameters from the config; an explicit --reward-config replaces the config reward."""
+    params = dict(spec["sac"])
+    if reward is not None:
+        params.pop("reward", None)
+    return params
+
+
 def _empty_output(path):
     if path.exists() and any(path.iterdir()):
         raise ValueError(f"output directory is not empty: {path}; choose a separate run directory")
@@ -86,7 +94,7 @@ def main(argv=None):
                       "batch_size": 32, "log_every": 8} if args.dry_run else {})
         overrides.update({k: v for k, v in values.items() if v is not None})
         tcfg = sac_train_config(data.cfg, spec, **overrides)
-        params = dict(spec["sac"])
+        params = _method_params(spec, reward=reward)
         if args.dry_run: params["warmup_updates"] = 16
         params.update({k: v for k, v in {"warmup_updates": args.warmup_updates,
                       "negative_q": args.negative_q, "td_weight": args.td_weight}.items() if v is not None})

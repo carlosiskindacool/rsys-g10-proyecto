@@ -636,7 +636,7 @@ phases:
   - id: F4
     issue: 29
     name: 'Suite de evaluación: base implementada y acuerdo de métricas finales'
-    status: in_progress
+    status: done
     milestone: H4
     track: Evaluation
     team_track: C
@@ -990,7 +990,7 @@ phases:
   - id: F6
     issue: 38
     name: SQN estándar completado y auditoría de la recompensa de referencia
-    status: in_progress
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: B
@@ -1291,7 +1291,7 @@ phases:
   - id: F8
     issue: 48
     name: Dos recompensas anti-sesgo justificadas y piloto acotado
-    status: in_progress
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: C
@@ -1547,7 +1547,7 @@ phases:
   - id: F9
     issue: 55
     name: Control acotado de escala de la recompensa
-    status: in_progress
+    status: done
     milestone: H4
     track: Experiments
     team_track: C
@@ -2010,7 +2010,7 @@ phases:
   - id: F12
     issue: 65
     name: Re-ranking por desviación de mediana respecto al historial
-    status: in_progress
+    status: done
     milestone: H4
     track: Evaluation
     team_track: A
@@ -2087,7 +2087,7 @@ phases:
       - id: F12.2
         issue: 123
         name: Medir la frontera calidad-desajuste del re-ranking por mediana
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: carlosiskindacool

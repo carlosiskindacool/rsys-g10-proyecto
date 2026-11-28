@@ -179,12 +179,12 @@ resultado sea nulo o contradiga la expectativa.
 | ID | Pregunta/resultado | Estado de evidencia | Fuente | Implicación actual |
 |---|---|---|---|---|
 | E0 | SQN de referencia frente a SASRec en la entrega anterior. | Preliminar; suite anterior y una semilla por modelo principal. | [sqn_eval.md](../reports/sqn_eval.md) | La mejora leve de calidad no vino acompañada de menor desplazamiento positivo; motiva evaluar mitigación explícita. |
-| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
-| E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
-| E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
-| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto de cinco configuraciones completado en validación; #64 pendiente. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. |
+| E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE (F5.6) entrenado y evaluado en la cohorte completa: una semilla, mejor época en el límite del presupuesto. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. GRU-CE queda por debajo de SASRec en calidad y con más desajuste. |
+| E2 | Auditoría del SQN de referencia. | F6.5 verificada; estabilidad F7.2 medida en el [reporte](../reports/stability_summary.md). | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
+| E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada; frontera F12.2 completa en validation (cohorte completa, una semilla por modelo base, λ elegido por modelo). | [Frontera](../reports/reranking.md); smokes [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Seleccionar la lista dentro del pool reduce fuertemente la mediana de \|Δ_u\| dentro de la tolerancia de calidad: es la vara contra la que se mide SQN-Bias (H2). No prueba calibración de toda la distribución. |
+| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto y dos corridas completas en validación; candidata de controles fijada en ADR-016. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
-| E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
+| E6 | Supervisión ponderada sin Q. | Implementación #127 verificada; entrenamiento #121 pendiente. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
@@ -264,6 +264,10 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-23 | Se separa implementación de entrenamiento y se aclara el cierre de F4.6 con modelos disponibles. | Elias implementa; Carlos/Diego ejecutan. F5.6 #126 y F10.10 #127 descomponen trabajo existente; alcance científico preservado. |
 | 2026-11-23 | F4.6 implementada y verificada: suite final, cohortes fijas y reportes desde listas existentes. | Reporte de validation enlazado en E1; no se ajustaron decisiones con test. |
 | 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
+| 2026-11-26 | E3 pasa a evidencia: frontera del re-ranking en validation y λ elegido para SASRec y SQN. | [reports/reranking.md](../reports/reranking.md); grilla fijada antes de los resultados en config/rerank_frontier.yaml. |
+| 2026-11-27 | GRU-CE (F5.6) se agrega a E1. | Corrida completa en validation registrada en docs/gru_ce_baseline.md; reporte final regenerado sin cambios en las cifras previas. |
+| 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
+| 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -370,6 +374,104 @@ El [piloto pareado](../reports/reward_study.md) completó las cinco configuracio
 Se entrenó la recompensa con α = 0,328683 desde cero con el presupuesto histórico de SQN-B. Completó las 20 épocas en 5 h 32 min y se eligió la época 16 según el nDCG de los 5.000 usuarios de seguimiento. La recarga reprodujo sus listas. En los 115.779 usuarios de validación, el nDCG pasó de 0,2047 a 0,2053 y se cumplió el criterio de calidad frente a SASRec en los tres grupos y globalmente. El desajuste absoluto respecto al historial subió de 55,68% a 57,09%. La mayor diferencia fue la de niche (+2,68 puntos porcentuales). El desplazamiento con signo también aumentó en cada grupo, en dirección a canciones más populares. [Protocolo y comparación pareada](../reports/f54_full/README.md).
 
 Al mantener fijos los mismos 1.000 usuarios del piloto, la recompensa también aumenta el desajuste frente a B con el presupuesto completo. El cambio de personas evaluadas por sí solo resulta insuficiente para explicar la inversión del efecto. Al ampliar el entrenamiento cambiaron conjuntamente la muestra de entrenamiento y el número de actualizaciones. Este resultado cubre una sola semilla y una sola variante a presupuesto completo. Para #64, la recortada no satisface el objetivo conjunto. Carlos ya evaluó la selección directa por mediana en la misma cohorte. Reordenar las listas de SQN-B con λ = 0,1 redujo el desajuste de 55,7% a 2,2% y la caída relativa global de nDCG fue de 4,1%. La frontera y el criterio por grupo están en su [PR #135](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/135). [Comparación en cohorte fija](../reports/f54_full/pilot_users.csv).
+
+### Hallazgo: el re-ranking por mediana mitiga fuerte dentro de la tolerancia de calidad — 2026-11-26
+
+- Hipótesis/registro afectado: H2 y E3; contexto para H1.
+- Evidencia: [reports/reranking.md](../reports/reranking.md), sus CSV y `reports/reranking_frontier.json`
+  (hashes de checkpoints, candidatos, configuración y cohorte). Validation completa (115.779 usuarios),
+  checkpoints SASRec y SQN-B existentes (una semilla cada uno), pool Top-100, grilla
+  {0, 0.001, 0.003, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3, 1} fijada antes de los resultados en
+  `config/rerank_frontier.yaml`. Test no se leyó.
+- Observación: en ambos modelos la mediana de |Δ_u| cae de forma monótona con λ y nDCG baja de forma
+  gradual. Con la regla de ADR-010 se elige λ=0.05 para SASRec y λ=0.1 para SQN; sus caídas relativas de
+  nDCG frente a SASRec quedan bajo el 5% en el global y en los tres grupos. La restricción que se activa
+  primero en SASRec es por grupo (niche y middle en λ=0.1), no la global. La mediana con signo se acerca
+  a cero y se estrecha su rango intercuartílico. La calidad regional baja sobre todo en head y algo en
+  tail; middle casi no cambia. Los intervalos bootstrap por usuario excluyen cero en las
+  diferencias globales de nDCG, Recall, magnitud y signo del desajuste frente a la base del mismo pool.
+- Interpretación: el optimizador maximiza directamente la misma mediana que mide |Δ_u|, por lo que una
+  reducción grande es esperable por construcción; el resultado informativo es su costo en calidad.
+  Ajustar solo la selección de la lista, sin reentrenar, alcanza una mitigación central grande dentro
+  de la tolerancia acordada. Eso fija una vara exigente para SQN-Bias: un entrenamiento con señal
+  anti-sesgo tendría que mejorar este compromiso o complementarlo. La mediana no describe toda la
+  distribución de popularidad de la lista (punto 2 de la sección 7), y λ no es comparable entre modelos
+  porque q depende de cada uno.
+- Calidad y usuarios: los tres grupos cumplen en el λ elegido; los niveles de calidad de base difieren
+  entre grupos y no se interpretan como efecto causal del grupo.
+- Cambio al hilo: E3 pasa de pendiente a evidencia en validation; H2 tiene su primer resultado.
+- Próximo paso: aplicar el mismo componente y grilla a SQN-Bias, al control ponderado y a SAC cuando
+  existan (#125, #68, #69); réplicas en F15. Ninguna decisión se revisa con test.
+
+### Hallazgo: GRU-CE no alcanza a SASRec y desajusta más — 2026-11-27
+
+- Registro afectado: E1 (baselines). No cambia H1 ni la comparación central entre B y B con penalización.
+- Evidencia: [final_metrics_val.md](../reports/final_metrics_val.md) con sus artefactos y manifest, y el
+  registro de la corrida en [gru_ce_baseline.md](gru_ce_baseline.md). Solo validation, una semilla y el mismo
+  presupuesto y protocolo que SASRec. Los intervalos son bootstrap por usuario, no variación entre semillas.
+- Observación: nDCG@10 0,1789 frente a 0,2030 (diferencia pareada −0,0241, IC [−0,0248, −0,0234]).
+  La mediana |δ_u| sube de 54,8 % a 62,7 % (+7,95 puntos, IC [7,54, 8,39]) y la mediana con signo
+  de 12,9 % a 40,8 %. La caída de calidad es mayor en niche (16,3 %) que en mainstream (7,7 %), y en
+  tail que en head (nDCG regional −0,0177 frente a −0,0062). Ningún corte cumple la tolerancia de 5 %.
+- Interpretación: con este presupuesto, el encoder recurrente recomienda más popular que SASRec y que el
+  historial de cada usuario, sobre todo en usuarios niche. Como la mejor época fue la última, parte de la
+  brecha puede deberse a que no convergió; el resultado describe GRU-CE con el presupuesto común, no su
+  techo.
+- Cambio al hilo: E1 incorpora el baseline recurrente. SASRec sigue como referencia de calidad y no
+  cambia la regla de selección.
+- Próximo paso: ninguno obligatorio para F5.6. Si el equipo quisiera aislar el efecto de la convergencia,
+  sería una corrida aparte con presupuesto declarado de antemano, nunca elegido con test.
+
+### 2026-11-28 · La simétrica al 15% tampoco mitiga: ninguna candidata cumple el objetivo conjunto
+
+- Registro afectado: E4 y H1. Completa la comparación de las dos candidatas de ADR-014 a presupuesto completo.
+- Evidencia: [reporte reproducible](../reports/f64_full/README.md), con manifiesto, CSV pareados y evolución por
+  época. Recompensa `symmetric_ratio`, α = 0,53118, entrenada desde cero en la misma versión (`6dbac8a`) y con
+  el mismo presupuesto que SQN-B y la recortada: semilla 42, 10.000 usuarios de train, 5.000 para elegir
+  checkpoint, γ = 0,5, Double Q `swap`, máximo 20 épocas y paciencia 6. Paró por paciencia tras 19 épocas; se
+  eligió la época 13 (contada desde 1). La recarga reproduce el nDCG y el 100 % de las listas de la muestra.
+  Solo validation; test no se leyó.
+- Observación: en los 115.779 usuarios, el nDCG queda igual que SQN-B (0,2045 frente a 0,2047; diferencia
+  pareada −0,0002, IC [−0,0006, 0,0003]) y cumple la tolerancia frente a SASRec en los cuatro cortes. La mediana
+  de |Δ_u| sube de 55,68 % a 58,75 % (+3,07 puntos, IC [2,78, 3,40]), más que con la recortada (+1,41). Sube en
+  los tres grupos, más en niche (+4,05). La mediana con signo pasa de 15,4 % a 25,0 %: las listas se desplazan
+  hacia canciones más populares que el historial.
+- Interpretación: las dos fórmulas, distintas entre sí, conservan la calidad y empujan el desajuste en la misma
+  dirección contraria a la buscada. En el piloto chico la simétrica fuerte era la de menor desajuste; a
+  presupuesto completo es la de mayor. Una hipótesis, todavía no probada, es que el problema sea el canal: en
+  SQN la recomendación sale de la cabeza supervisada, así que la penalización llega al ranking solo de forma
+  indirecta, a través de Q y del encoder compartido. Una señal correcta por canción podría no traducirse en
+  listas mejor calibradas por esa vía.
+- Cambio al hilo: H1 tiene un resultado negativo con ambas candidatas en una semilla. SQN-B no se presenta como
+  mitigación lograda. El re-ranking por mediana sigue siendo la única vía que redujo el desajuste dentro de la
+  tolerancia (E3).
+- Próximo paso: acordar con Diego la configuración de los controles (#120, #121, #125). Opción A: usar B en todos;
+  es lo más barato (SAC-B ya está corrido) y diría si el mecanismo de entrenamiento cambia algo, pero nada
+  sobre mitigación, porque B no tiene penalización. Opción B, recomendada: usar una penalización, porque los
+  controles ponen a prueba justo la hipótesis del canal. En el control supervisado (#121) la penalización
+  pondera directamente la pérdida de la cabeza que recomienda, y en SAC Q también pondera esa pérdida. Las
+  réplicas con otras semillas (F15) siguen pendientes.
+
+### 2026-11-28 · Configuración congelada para los controles (#64)
+
+- Decisión: los controles usan la recortada al 15 % (α = 0,328683), según
+  [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md). De las dos candidatas probadas a presupuesto
+  completo, es la que menos aumentó el desajuste frente a SQN-B (+1,41 frente a +3,07 puntos) y la de mayor nDCG.
+  Aplica a SAC frente a SQN (#125), γ = 0 frente a γ = 0,5 (#120) y la supervisión ponderada (#121).
+- Por qué una penalización y no B: es la opción B de la sección anterior. Los controles ponen a prueba la
+  hipótesis del canal, porque cambian cómo llega la penalización a la cabeza que recomienda.
+- Qué no significa: la recortada no reduce el desajuste. H1 se informa como resultado negativo con ambas
+  candidatas. Los controles responden si otro canal de entrenamiento cambia ese resultado.
+- Límites: una semilla; el orden entre candidatas cambió entre el piloto y el presupuesto completo, y la
+  diferencia entre ambas no se comparó de forma pareada. El checkpoint de la recortada está en la máquina de Elías.
+
+### 2026-11-27 · Control supervisado ponderado implementado (#127)
+
+Observación: `src/models/weighted_ce/` entrena SASRec con CE por ejemplo multiplicada por `r / mean(r)` del batch, sin cabeza Q, TD ni bootstrap. La transformación queda en `config/weighted_ce.yaml`: identidad, normalización por la media del batch, y error ante recompensas negativas, no finitas o suma de pesos cero. Las pruebas (`tests/test_weighted_ce.py`) verifican que pesos constantes reproducen la pérdida y los gradientes de SASRec, que B con α = 0 da pesos distintos (2/3 y 4/3) y que la recompensa consumida es idéntica a la de SQN. Una corrida corta con datos reales (`--dry-run`, recortada α = 0,2) terminó sin divergir, con pesos sin normalizar entre 0,8 y 2,0.
+
+Interpretación: es una verificación de implementación, no un resultado. Con B=(1,2) y costo en [0,1], α < 1 garantiza recompensas positivas, así que la política de error no recorta ejemplos en las configuraciones calibradas.
+
+Próximo paso: #121 entrena una sola configuración con la recortada al 15% fijada en ADR-016, con el presupuesto de SASRec, y compara calidad, desajuste y grupos en validación.
 
 ### 2026-11-28 · SQN-B es estable, pero Q no se aplana y el `max` sobreestima (#45)
 

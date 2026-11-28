@@ -1,0 +1,64 @@
+{
+  "task": "F12.2 #123",
+  "cut": "val",
+  "k": 10,
+  "n_candidates": 100,
+  "lambdas": [
+    0.0,
+    0.001,
+    0.003,
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.1,
+    0.3,
+    1.0
+  ],
+  "users": 115779,
+  "cohort_sha256": "be8952da5001af973599e1b8e707468e1ad7f3c2ada3cc774ac7e1ee287b12be",
+  "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+  "config": "config/rerank_frontier.yaml",
+  "config_sha256": "09c9ab1c134e208a3e7c9f5ba010e6b4d1d65b8dbdad1dab5da0be06f4db25e4",
+  "quality": {
+    "reference": "SASRec_eval",
+    "max_relative_ndcg_drop": 0.05
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 0,
+    "alpha": 0.05
+  },
+  "sources": {
+    "reference": {
+      "run": "data/processed/runs/temporal/val/SASRec_eval",
+      "topk_sha256": "5659f719119dade5814f07799c11978f42c081e3608799082fcc0b297c2a49c5",
+      "config_sha256": "b327cfc1139a77f316df6201bc91886eb37f5d244f59df2f8a3ff94e7d9cb95b"
+    },
+    "SASRec": {
+      "run": "data/processed/runs/rerank_frontier/val/SASRec",
+      "run_config_sha256": "09c9ab1c134e208a3e7c9f5ba010e6b4d1d65b8dbdad1dab5da0be06f4db25e4",
+      "checkpoint": "/Users/maddog/Desktop/S12/RecSys/proyecto/rsys-g10-proyecto/data/processed/runs/temporal/val/SASRec",
+      "checkpoint_sha256": "051f818d52bca81088b20de90e8134e7552bcd4f2944bceda79bbe60eeda725d",
+      "candidates_sha256": "6be27e8a191f3ed57c56f5ecd8c9728ecdcb6fc45e0dee7da931d78d11533144",
+      "device": "cpu",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "generation_seconds": 69.43740754202008
+    },
+    "SQN": {
+      "run": "data/processed/runs/rerank_frontier/val/SQN",
+      "run_config_sha256": "09c9ab1c134e208a3e7c9f5ba010e6b4d1d65b8dbdad1dab5da0be06f4db25e4",
+      "checkpoint": "/Users/maddog/Desktop/S12/RecSys/proyecto/rsys-g10-proyecto/data/processed/runs/temporal/val/SQN",
+      "checkpoint_sha256": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
+      "candidates_sha256": "04a9c3f1e9868aa2b5523294272e5481547ac61c6c5ae8cf865f04e4ca8051a0",
+      "device": "cpu",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "generation_seconds": 79.2058043750003
+    }
+  },
+  "lambda0_vs_reference": {
+    "users_with_different_set": 1,
+    "users": 115779
+  },
+  "selection": "validation only; test never read"
+}

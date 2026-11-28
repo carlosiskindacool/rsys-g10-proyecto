@@ -169,6 +169,19 @@ La guía [handoffs por persona](handoff/README.md) reúne el baseline GRU-CE ada
 la auditoría SQN y el re-ranking de mediana, sus comandos y límites.
 Las verificaciones breves no sustituyen las corridas completas de sus issues.
 
+## Frontera del re-ranking por mediana (F12.2)
+
+```bash
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+.venv/bin/python -m src.report.reranking_frontier
+```
+
+Recorre la grilla fija de λ de `config/rerank_frontier.yaml` sobre la cohorte completa de validation
+(~10 min por modelo en CPU) y guarda listas en `data/processed/runs/rerank_frontier/val/`. El reporte
+aplica el criterio de calidad frente a SASRec, elige λ por modelo y genera `reports/reranking.md`.
+Detalles: [re-ranking por mediana](docs/reranking_mediana.md).
+
 ## Modelos y métricas
 
 ```python
@@ -296,11 +309,22 @@ Prepiloto SAC con B ejecutado: [reporte](reports/sac_b_pilot.md), [guía y sigui
 
 Corrida completa SAC-B T384 finalizada: [resultados frente a SQN-B](reports/sac_b_full_comparison.md) y [guía de reproducción](docs/sac_b_full_training.md). Una semilla, solo validation; SAC no mejora el compromiso calidad–desajuste con B. Checkpoint SQN-B conservado.
 
-Recompensas de mitigación: [dos candidatas y piloto de cinco configuraciones](docs/decisions/ADR-014-dos-candidatas-recompensa.md). El [control supervisado pendiente](docs/control_supervisado_ponderado.md) pondera CE con la recompensa inmediata, sin Q ni bootstrap; implementación #127 y entrenamiento #121.
+Recompensas de mitigación: [dos candidatas y piloto de cinco configuraciones](docs/decisions/ADR-014-dos-candidatas-recompensa.md). El [control supervisado ponderado](docs/control_supervisado_ponderado.md) pondera CE con la recompensa inmediata, sin Q ni bootstrap; implementación #127 y entrenamiento #121.
+
+Control supervisado ponderado (#127) implementado en `src/models/weighted_ce/`: SASRec sin cabeza Q ni TD, con
+CE por ejemplo ponderada por `r / mean(r)` del batch. La transformación vive en `config/weighted_ce.yaml`
+(recompensa negativa o suma cero detienen la corrida). Sin `--reward-config` usa B. Usa un directorio nuevo por corrida:
+
+```bash
+.venv/bin/python -m src.models.weighted_ce.train --dry-run --device auto
+.venv/bin/python -m src.models.weighted_ce.train --reward-config reports/f54_calibration/rewards/relative_clipped_15pct.yaml --run-dir <run>
+.venv/bin/python -m src.models.weighted_ce.train --evaluate-run <run> --cut val --run-dir <evaluación>
+```
 
 Exploración preliminar de recompensas: [fórmulas, fuentes y limitaciones](docs/research/recompensas_preliminar.md) y [diagnóstico de train reproducible](reports/reward_candidates_exploration.md). No es un resultado de mitigación ni reemplaza la integración/piloto de #50/#54. Reproducir: `.venv/bin/python -m src.report.reward_candidates_explore`.
 
 Recompensas por canción en SQN y SAC: [decisión, configuraciones y comandos](docs/decisions/ADR-015-recompensa-por-cancion.md).
+Configuración SQN-Bias congelada para los controles (#64): [ADR-016](docs/decisions/ADR-016-configuracion-sqn-bias-controles.md). Evaluar otro caso a presupuesto completo: `python -m src.report.sqn_full_reward --case <caso> --run-dir <dir> --out <reporte>`.
 
 [Calibración SQN y cinco comandos para #54](reports/f54_calibration/README.md). Los YAML de cada variante se cargan directamente con `--reward-config`.
 

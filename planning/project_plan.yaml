@@ -36,7 +36,7 @@ project:
     owner: eayaach
     number: 5
     url: https://github.com/users/eayaach/projects/5
-  last_synced: '2026-11-23'
+  last_synced: '2026-11-27'
   final_metrics:
     status: implemented_verified_validation
     decision_task: F4.5
@@ -75,6 +75,7 @@ project:
     note: Objetivo interno de cierre experimental y borrador; no sustituye las fechas académicas del póster y
       paper.
   scope_record: docs/decisions/ADR-010-reenfoque-cierre.md
+  reward_experiment_snapshot: https://github.com/carlosiskindacool/rsys-g10-proyecto/tree/6dbac8ad51ad220fe29710eab7a4c35fd1eb0dc7
   integration_pr: https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128
 
 team:
@@ -93,17 +94,17 @@ team:
         que B y C solo la consuman
     B:
       name: Sequential + SQN Core
-      owner: eayaach
+      owner: dgolzm
       scope: baseline DL, encoder secuencial, SQN, Q-head, variantes arquitectónicas
     C:
       name: Metrics + Rewards + RL Experiments
       owner: dgolzm
       scope: métricas nuevas, rewards, normalización, análisis de Q, infraestructura experimental
-  assignment_updated: '2026-11-23'
-  assignment_policy: Elias concentra implementación/integración; Carlos evaluación y corridas; Diego recompensas/escala
-    y otras corridas. owner coordina y cierra; collaborators también figuran como assignees. Entrenamientos se
-    reparten después de recibir implementación/configuración probadas, preservando datos, presupuesto y selección
-    en validation.
+  assignment_updated: '2026-11-27'
+  assignment_policy: Diego asume el trabajo pendiente de implementación e integración de Elias, además del
+    diagnóstico, el control ponderado y la entrega reproducible. Carlos conserva la selección en validación,
+    los baselines y la evaluación. Ambos comparten SAC, réplicas, cierre y póster según las issues.
+    Los responsables de tareas cerradas antes del traspaso se conservan como registro histórico.
 
 milestones:
   - id: H1
@@ -636,7 +637,7 @@ phases:
   - id: F4
     issue: 29
     name: 'Suite de evaluación: base implementada y acuerdo de métricas finales'
-    status: in_progress
+    status: done
     milestone: H4
     track: Evaluation
     team_track: C
@@ -961,7 +962,7 @@ phases:
       - id: F5.6
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
-        status: ready
+        status: done
         track: Experiments
         team_track: A
         owner: carlosiskindacool
@@ -990,7 +991,7 @@ phases:
   - id: F6
     issue: 38
     name: SQN estándar completado y auditoría de la recompensa de referencia
-    status: in_progress
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: B
@@ -1283,7 +1284,7 @@ phases:
           - Ablaciones de F10 identificadas como comparaciones empíricas, sin exigir una mejora positiva
         milestone: H4
         target_date: '2026-11-26'
-        owner: eayaach
+        owner: dgolzm
 
     target_date: '2026-11-26'
 
@@ -1291,7 +1292,7 @@ phases:
   - id: F8
     issue: 48
     name: Dos recompensas anti-sesgo justificadas y piloto acotado
-    status: in_progress
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: C
@@ -1318,8 +1319,6 @@ phases:
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        collaborators:
-          - eayaach
         evidence:
           - docs/decisions/ADR-015-recompensa-por-cancion.md
           - src/models/sqn/profile_reward.py
@@ -1347,8 +1346,6 @@ phases:
         track: Reinforcement Learning
         team_track: C
         owner: dgolzm
-        collaborators:
-          - eayaach
         priority: critical
         effort: 2
         blocked_by:
@@ -1504,7 +1501,6 @@ phases:
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
-        collaborators: [eayaach]
         evidence: [reports/reward_study.md, reports/f54_pilot/manifest.json]
 
       - id: F8.7
@@ -1547,7 +1543,7 @@ phases:
   - id: F9
     issue: 55
     name: Control acotado de escala de la recompensa
-    status: in_progress
+    status: done
     milestone: H4
     track: Experiments
     team_track: C
@@ -1590,7 +1586,6 @@ phases:
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
-        collaborators: [eayaach]
         evidence: [reports/f54_calibration/README.md, reports/f54_calibration/manifest.json]
 
       - id: F9.2
@@ -1616,7 +1611,6 @@ phases:
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
-        collaborators: [eayaach]
         evidence: [reports/f54_calibration/README.md, reports/f54_calibration/manifest.json]
 
     target_date: '2026-11-26'
@@ -1782,7 +1776,7 @@ phases:
       - id: F10.6
         issue: 120
         name: Comparar gamma = 0 y gamma = 0.5 con la misma recompensa
-        status: backlog
+        status: in_progress
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool
@@ -1805,7 +1799,7 @@ phases:
       - id: F10.7
         issue: 121
         name: Entrenar un control supervisado ponderado por la misma señal de recompensa
-        status: backlog
+        status: ready
         track: Deep Learning
         team_track: C
         owner: dgolzm
@@ -1818,7 +1812,7 @@ phases:
         branch: f10/f10-7
         milestone: H4
         description: Diego entrena SASRec con CE ponderada por la recompensa inmediata seleccionada en F11, usando
-          la implementación de Elias en F10.10. Sin cabeza Q, TD ni bootstrap. Fijar antes la transformación a pesos
+          la implementación de Diego en F10.10. Sin cabeza Q, TD ni bootstrap. Fijar antes la transformación a pesos
           no negativos y su normalización; no sustituirla por Q aprendido. Usar una sola candidata seleccionada, no
           entrenar el producto completo de ambas familias y sus alphas. Mantener datos, presupuesto por red/total y
           selección comparables; persistir métricas/listas con y sin el mismo re-ranking según disponibilidad.
@@ -1884,7 +1878,7 @@ phases:
         team_track: C
         owner: carlosiskindacool
         collaborators:
-          - eayaach
+          - dgolzm
         priority: high
         effort: 5
         blocked_by:
@@ -1943,10 +1937,10 @@ phases:
       - id: F10.10
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
-        status: ready
+        status: done
         track: Deep Learning
         team_track: B
-        owner: eayaach
+        owner: dgolzm
         priority: high
         effort: 2
         blocked_by:
@@ -1956,10 +1950,10 @@ phases:
         branch: f10/weighted-supervised-implementation
         target_date: '2026-11-25'
         deliverable: Modo CE ponderada sin Q, pruebas y configuración/comando para F10.7
-        description: Elias implementa en SASRec la CE por ejemplo ponderada por una transformación explícita de la
+        description: Diego implementa en SASRec la CE por ejemplo ponderada por una transformación explícita de la
           recompensa inmediata de F8.2. No hay cabeza Q, objetivo TD ni bootstrap. La interfaz acepta la candidata
           configurada; F10.7 entrena solo la seleccionada en F11. Definir pesos no negativos, normalización, rewards
-          negativos y el caso de suma de pesos cero sin transformaciones silenciosas. Entregar a Diego un comando probado
+          negativos y el caso de suma de pesos cero sin transformaciones silenciosas. Entregar para F10.7 un comando probado
           y configuración breve; se puede implementar antes de la selección final. Especificación en docs/control_supervisado_ponderado.md.
         dod:
           - CE ponderada por ejemplo antes de agregar; transformación no negativa y normalización explícitas, incluidos
@@ -1974,7 +1968,7 @@ phases:
   - id: F11
     issue: 64
     name: Fijar configuración candidata SQN-Bias en validation
-    status: ready
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: B
@@ -2010,7 +2004,7 @@ phases:
   - id: F12
     issue: 65
     name: Re-ranking por desviación de mediana respecto al historial
-    status: in_progress
+    status: done
     milestone: H4
     track: Evaluation
     team_track: A
@@ -2087,7 +2081,7 @@ phases:
       - id: F12.2
         issue: 123
         name: Medir la frontera calidad-desajuste del re-ranking por mediana
-        status: ready
+        status: done
         track: Evaluation
         team_track: A
         owner: carlosiskindacool
@@ -2251,7 +2245,6 @@ phases:
     target_date: '2026-11-27'
     owner: carlosiskindacool
     collaborators:
-      - eayaach
       - dgolzm
 
   # F16
@@ -2325,10 +2318,9 @@ phases:
       - Enlace de GitHub en el documento y código/configs/comandos de reproducción dentro de la entrega
       - README, checkpoints/manifiesto, tablas/figuras generadas por código y revisión grupal
     target_date: '2026-11-28'
-    owner: eayaach
+    owner: dgolzm
     collaborators:
       - carlosiskindacool
-      - dgolzm
 
 deliveries:
   - id: D-H2
@@ -2372,7 +2364,6 @@ deliveries:
     target_date: '2026-12-03'
     owner: dgolzm
     collaborators:
-      - eayaach
       - carlosiskindacool
 
   - id: D-H2-IA

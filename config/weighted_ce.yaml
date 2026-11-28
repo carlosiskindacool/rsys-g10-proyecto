@@ -8,4 +8,4 @@ weighting:
   normalization: batch_mean # w / mean(w) en cada batch: pesos constantes positivos = CE de SASRec
   negative: error           # r < 0 detiene la corrida (B=(1,2) con alpha < 1 nunca da r < 0)
   zero_sum: error           # todos los pesos del batch en cero detiene la corrida
-train: {}                   # hereda sequential.train (mismo presupuesto, batch, lr y muestras que SASRec)
+train: {}                   # presupuesto de sequential.train, batch_size y lr del SASRec seleccionado

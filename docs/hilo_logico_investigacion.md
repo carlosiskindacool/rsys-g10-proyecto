@@ -83,7 +83,7 @@ La evidencia histórica muestra una mejora leve de calidad junto a un mayor desp
 en la métrica con signo. Es un antecedente preliminar, no una demostración de robustez ni un resultado
 de la nueva suite completa. Fuente: [SQN actual](../reports/sqn_eval.md). La magnitud ya fue recalculada
 en validation con la suite final (E1): confirma un mayor desajuste de SQN de referencia frente a SASRec.
-Las réplicas de entrenamiento siguen pendientes antes de extender la conclusión.
+La conclusión se limita a la semilla observada; su robustez entre entrenamientos queda como trabajo futuro.
 
 Las curvas de pérdidas y Q respaldan el diagnóstico del entrenamiento. El rendimiento se evalúa con
 listas y métricas de validation: la recompensa fija de las transiciones del log no mide por sí sola
@@ -137,7 +137,7 @@ Trabajo: F8.1 (#49), F8.2 (#50), F9.1 (#56), F9.2 (#57), F8.6 (#54) y F11 (#64).
 | Modelos con y sin el mismo re-ranking | Si entrenamiento y selección final se complementan, y qué cambia dentro de los candidatos disponibles. | F12 / F14 #69 |
 
 SAC significa Self-Supervised Actor-Critic de Xin. Compararlo bajo recompensa, gamma, presupuesto y
-protocolo de re-ranking comunes. Si se vuelve el método central, evaluar gamma y réplicas dentro de SAC;
+protocolo de re-ranking comunes. Si se vuelve el método central, evaluar gamma dentro de SAC con semilla 42;
 una corrida piloto se declara preliminar. Su descarte documentado por inestabilidad es admisible.
 
 No convertir estas comparaciones en un producto factorial completo: cada una responde una pregunta
@@ -150,19 +150,18 @@ grupos mejoran o empeoran, cuánto pagan en calidad y si la tendencia se conserv
 comparables. La calidad por regiones de ítems permite examinar los descubrimientos relevantes de
 head/middle/tail; no reemplaza la referencia histórica individual.
 
-Las réplicas de entrenamiento y el bootstrap pareado por usuario responden a fuentes de variación
-diferentes y se reportan por separado. No presentar un intervalo sobre usuarios como robustez entre
+La comparación central se evalúa con la semilla 42. El bootstrap pareado estima incertidumbre entre usuarios con los modelos entrenados fijos. No presentar un intervalo sobre usuarios como robustez entre
 entrenamientos. Las comparaciones reordenadas deben declarar los pools; diferencias entre pools
 limitan atribuciones sobre selección y entrenamiento.
 
-Trabajo: F13.2 (#68), F14 (#69), F15 (#70) y F16 (#71). F17 (#72) y el póster (#74) pueden redactar el
+Trabajo: F13.2 (#68), F14 (#69) y F16 (#71). F17 (#72) y el póster (#74) pueden redactar el
 problema, método y estructura mientras se obtienen resultados.
 
 ## 4. Hipótesis a contrastar, sin resultados anticipados
 
 | ID | Hipótesis o cuestión experimental | Qué debe mostrar la evidencia |
 |---|---|---|
-| H1 | La recompensa propuesta reduce el desajuste de SQN preservando calidad competitiva. | Comparación con referencia y SASRec, magnitud y signo, criterio de calidad, grupos y réplicas. |
+| H1 | La recompensa propuesta reduce el desajuste de SQN preservando calidad competitiva. | Comparación con referencia y SASRec, magnitud y signo, criterio de calidad y grupos en la semilla evaluada. |
 | H2 | El ajuste directo de lista ofrece una alternativa o complemento a la mitigación aprendida. | Fronteras con/sin re-ranking y candidatos/costo declarados. |
 | H3 | Los efectos varían entre grupos de usuario y no se explican solo por largo de historial. | Comparaciones por grupo y dentro de quintiles, con tamaños e incertidumbre. |
 | H4 | El bootstrap aporta a las métricas evaluadas más allá de la señal inmediata. | Gamma=0 vs 0.5 con controles de escala y condiciones comparables; sin inferencia de comportamiento futuro real. |
@@ -184,9 +183,9 @@ resultado sea nulo o contradiga la expectativa.
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada; frontera F12.2 completa en validation (cohorte completa, una semilla por modelo base, λ elegido por modelo). | [Frontera](../reports/reranking.md); smokes [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Seleccionar la lista dentro del pool reduce fuertemente la mediana de \|Δ_u\| dentro de la tolerancia de calidad: es la vara contra la que se mide SQN-Bias (H2). No prueba calibración de toda la distribución. |
 | E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto y dos corridas completas en validación; candidata de controles fijada en ADR-016. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
-| E6 | Supervisión ponderada sin Q. | Implementación #127 verificada; entrenamiento #121 pendiente. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
+| E6 | Supervisión ponderada por recompensa inmediata. | #121 evaluada en validación completa, semilla 42. | [Reporte, métricas por grupo y bootstrap pareado](../reports/f121/README.md). | La recortada aplicada a la pérdida supervisada bajó el desajuste de 54,77% a 52,64% frente a SASRec y cumplió la tolerancia de calidad en los cuatro cortes. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
-| E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
+| E8 | Resultados por grupo e historial, con intervalos pareados por usuario. | Pendiente F13.2/F16. | Por completar. | Contrastar H3 y documentar el alcance de una sola semilla. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
 ## 6. Conclusiones posibles según lo que ocurra
@@ -480,3 +479,12 @@ Observación: el [resumen de estabilidad](../reports/stability_summary.md) reuti
 Interpretación: estabilidad no implica convergencia de Q; la sobreestimación del `max` sobre el catálogo persiste pese al Double Q. La ventaja de calidad de SQN-B sobre SASRec no se distingue del ruido con una semilla. La señal de B parece actuar más sobre el desajuste que sobre la calidad, condicionada a corridas cortas y una semilla por lado.
 
 Próximo paso: #47 describe en ADR-004 cómo Q entrena el encoder compartido con esta evidencia; #70 aporta réplicas entre semillas.
+
+### 28 de noviembre · Alcance del análisis final
+
+Elías retiró las réplicas adicionales por semilla de la entrega para priorizar los controles y el análisis por grupo. Para las comparaciones centrales se usará la semilla 42. Los intervalos pareados describen la variación entre usuarios dados los checkpoints evaluados. La reproducibilidad del efecto entre inicializaciones queda como trabajo futuro. #71 incorpora los intervalos y el costo de las corridas.
+
+
+### 2026-11-28 · El control ponderado reduce el desajuste frente a SASRec
+
+WeightedCE bajó la mediana del desajuste absoluto de 54,77% a 52,64% en los 115.779 usuarios de validación. La reducción fue de 2,13 puntos porcentuales (IC95% de 1,85 a 2,39) y apareció en los tres grupos. El nDCG global pasó de 0,2030 a 0,2027. El grupo middle registró la mayor caída relativa de nDCG (0,31%), dentro del límite acordado de 5%. En esta semilla, aplicar la señal inmediata a la pérdida supervisada obtuvo menor desajuste que SASRec, SQN-B y SQN con la misma recompensa recortada. Cada contraste con SQN compara objetivos de entrenamiento distintos. El siguiente control del mecanismo es la comparación con SAC de Xin bajo la recompensa congelada. [Reporte reproducible](../reports/f121/README.md).

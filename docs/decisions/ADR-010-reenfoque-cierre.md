@@ -1,5 +1,7 @@
 # ADR-010 — Alcance de cierre y evaluación final
 
+**Actualización del 28 de noviembre.** Las nuevas réplicas por semilla pasan a trabajo futuro. La evaluación final conserva el bootstrap pareado por usuario y el costo de las corridas. [Decisión de alcance](README.md#2026-11-28--una-semilla-en-la-entrega-final).
+
 - Fecha: 2026-11-23.
 - Decisiones solicitadas por Elias tras el feedback de RL/RSYS y la iteración de métricas.
 - Suite implementada y verificada en validation; publicada para revisión en [PR #128](https://github.com/carlosiskindacool/rsys-g10-proyecto/pull/128).

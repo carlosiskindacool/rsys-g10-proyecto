@@ -962,7 +962,7 @@ phases:
       - id: F5.6
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
-        status: in_progress
+        status: done
         track: Experiments
         team_track: A
         owner: carlosiskindacool

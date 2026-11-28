@@ -1974,7 +1974,7 @@ phases:
   - id: F11
     issue: 64
     name: Fijar configuración candidata SQN-Bias en validation
-    status: ready
+    status: in_progress
     milestone: H4
     track: Reinforcement Learning
     team_track: B

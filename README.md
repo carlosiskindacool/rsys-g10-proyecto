@@ -329,3 +329,5 @@ Configuración SQN-Bias congelada para los controles (#64): [ADR-016](docs/decis
 [Calibración SQN y cinco comandos para #54](reports/f54_calibration/README.md). Los YAML de cada variante se cargan directamente con `--reward-config`.
 
 [Piloto de cinco recompensas SQN (#54)](reports/reward_study.md): resultados globales y por grupo, bootstrap, costos y huellas de checkpoints.
+
+[Estabilidad, recompensa y ruido (#45)](reports/stability_summary.md): pérdidas, escala de Q y gradientes de SQN-B, nDCG por separado, piloto de #54 y placebo frente a semillas, sin entrenar (`python -m src.report.stability_summary`; requiere las corridas `SQN` y `SASRec` de `data/processed/runs/temporal/val`).

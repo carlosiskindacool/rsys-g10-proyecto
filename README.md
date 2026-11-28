@@ -169,6 +169,19 @@ La guía [handoffs por persona](handoff/README.md) reúne el baseline GRU-CE ada
 la auditoría SQN y el re-ranking de mediana, sus comandos y límites.
 Las verificaciones breves no sustituyen las corridas completas de sus issues.
 
+## Frontera del re-ranking por mediana (F12.2)
+
+```bash
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+.venv/bin/python -m src.report.reranking_frontier
+```
+
+Recorre la grilla fija de λ de `config/rerank_frontier.yaml` sobre la cohorte completa de validation
+(~10 min por modelo en CPU) y guarda listas en `data/processed/runs/rerank_frontier/val/`. El reporte
+aplica el criterio de calidad frente a SASRec, elige λ por modelo y genera `reports/reranking.md`.
+Detalles: [re-ranking por mediana](docs/reranking_mediana.md).
+
 ## Modelos y métricas
 
 ```python

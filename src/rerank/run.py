@@ -3,6 +3,11 @@
     python -m src.rerank.run --model SASRec
     python -m src.rerank.run --model SQN
     python -m src.rerank.run --candidates <previous-output-directory>
+
+F12.2 frontier (config with `lambdas`; full cohort, outputs in runs/rerank_frontier/):
+
+    python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml
+    python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
 """
 import argparse
 import hashlib
@@ -74,10 +79,27 @@ def freeze_snapshot(path, users, pools, data, meta):
     (path/"candidate_config.json").write_text(json.dumps(meta,indent=2,default=str)+"\n")
 
 
+def lambda_grid(settings):
+    """(lambdas, mode). A config declaring `lambdas` is an F12.2 frontier run; otherwise smoke.
+
+    The frontier grid is fixed in its config before results; it must include 0 so the
+    canonical base is reproduced and checked inside every frontier.
+    """
+    if "lambdas" in settings:
+        grid,mode=[float(x) for x in settings["lambdas"]],"frontier"
+        if 0. not in grid:raise ValueError("frontier lambdas must include 0 (canonical base check)")
+    else:
+        grid,mode=[float(x) for x in settings["smoke_lambdas"]],"smoke"
+    if not grid or len(set(grid))!=len(grid) or any(not np.isfinite(x) or x<0 for x in grid):
+        raise ValueError("lambdas must be a nonempty list of unique finite nonnegative values")
+    return grid,mode
+
+
 def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, config=None, limit=None,
         output=None, report=None, cut="val", device=None):
     config=Path(config) if config else ROOT/"config/rerank.yaml"
     settings=yaml.safe_load(config.read_text())
+    lambdas,mode=lambda_grid(settings)
     if settings["normalization"]!="pool_softmax":raise ValueError("unsupported score normalization")
     if settings["candidate_order"]!="score_desc_item_idx_asc":raise ValueError("unsupported candidate ordering")
     if settings["selection_order"]!="q_desc_raw_desc_item_idx_asc":raise ValueError("unsupported selection ordering")
@@ -93,7 +115,8 @@ def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, conf
         if meta["n_candidates"]!=n:raise ValueError("snapshot N differs from config; keep normalization/pool fixed")
         model=meta["model"]
     else:
-        count=settings["smoke_users"] if limit is None else limit
+        # Frontier configs default to the whole cohort (users: 0); smoke keeps its fixed subset.
+        count=(settings["smoke_users"] if mode=="smoke" else int(settings.get("users",0))) if limit is None else limit
         if count < 0:raise ValueError("limit must be nonnegative; zero explicitly means the whole cohort")
         if settings["batch_size"] < 1:raise ValueError("batch_size must be positive")
         users=np.sort(np.asarray(data.eval_user_idx,dtype=np.int64))
@@ -121,7 +144,7 @@ def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, conf
               "platform":platform.platform(),"config_sha256":sha256(config)}
     if not len(users):raise ValueError("empty candidate cohort")
     if any(len(ids)<k for ids,_ in pools):raise ValueError("fewer than K eligible candidates; cannot evaluate fixed-K lists")
-    dest=dest if dest is not None else ROOT/"data/processed/runs/rerank_smoke"/cut/model
+    dest=dest if dest is not None else ROOT/"data/processed/runs"/f"rerank_{mode}"/cut/model
     dest.mkdir(parents=True,exist_ok=True)
     freeze_snapshot(dest,users,pools,data,meta)
     (dest/"rerank_settings.json").write_text(json.dumps({"settings":settings,"config_sha256":sha256(config)},indent=2)+"\n")
@@ -136,7 +159,7 @@ def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, conf
                "reranking_config_sha256":sha256(config),"reranking":"base order only"}
     save_run(dest/"base",users,base_recs,base_metrics,base_conf)
     summaries.append({"lambda":"base",**aggregate_final(base_metrics,k)})
-    for lam in settings["smoke_lambdas"]:
+    for lam in lambdas:
         start=time.perf_counter();recs,results=rerank_pools(pools,pop,med,k,float(lam));elapsed=time.perf_counter()-start
         if lam==0 and not np.array_equal(recs,base_recs):raise AssertionError("lambda=0 changed the canonical base")
         if any(r.objective+1e-12<r.baseline_objective for r in results):raise AssertionError("optimizer worsened its objective")
@@ -148,7 +171,7 @@ def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, conf
                               "pairs":[r.pairs_evaluated for r in results],"delta_percent":[r.delta_percent for r in results]})
         details.to_parquet(out/"optimizer_details.parquet",index=False)
         summaries.append({"lambda":float(lam),**aggregate_final(metrics,k)})
-        timings.append({"phase":"smoke_rerank","N":n,"lambda":float(lam),"users":len(users),"seconds":elapsed,"ms_per_user":1000*elapsed/len(users)})
+        timings.append({"phase":f"{mode}_rerank","N":n,"lambda":float(lam),"users":len(users),"seconds":elapsed,"ms_per_user":1000*elapsed/len(users)})
     bench_n=min(len(users),int(settings["benchmark_users"]))
     if bench_n<1:raise ValueError("benchmark_users must be positive")
     for size in settings["benchmark_sizes"]:
@@ -160,16 +183,23 @@ def run(model="SASRec", checkpoint=None, model_class=None, candidates=None, conf
         timings.append({"phase":"optimizer_size_benchmark","N":size,"lambda":settings["benchmark_lambda"],"users":bench_n,"seconds":elapsed,"ms_per_user":1000*elapsed/bench_n})
     pd.DataFrame(timings).to_csv(dest/"benchmark.csv",index=False)
     pd.DataFrame(summaries).to_csv(dest/"summary.csv",index=False)
-    target=Path(report) if report else ROOT/"reports"/f"rerank_optimizer_smoke_{model.lower()}.md"
+    # Frontier runs keep their per-model technical note next to the artifacts; the versioned
+    # smoke reports are never overwritten. F12.2 selection lives in reports/reranking.md.
+    default_report=dest/"run_report.md" if mode=="frontier" else ROOT/"reports"/f"rerank_optimizer_smoke_{model.lower()}.md"
+    target=Path(report) if report else default_report
     summary=pd.DataFrame(summaries)[["lambda",f"nDCG@{k}",f"Recall@{k}","Median abs %ΔMedian","Median %ΔMedian"]]
     def table(frame):
         return "\n".join(["| "+" | ".join(frame.columns)+" |","|"+"---|"*len(frame.columns)]+["| "+" | ".join(f"{v:.6g}" if isinstance(v,(float,np.floating)) else str(v) for v in row)+" |" for row in frame.itertuples(index=False,name=None)])
     replay_note="Snapshot reutilizado: no se ejecutó inferencia en esta corrida." if candidates else "Scores generados desde el checkpoint en esta corrida."
+    config_label=str(config.resolve().relative_to(ROOT)) if config.resolve().is_relative_to(ROOT) else str(config)
+    intro=(f"Corrida de frontera F12.2 con `{config_label}`: lambdas {lambdas}, fijadas antes de los resultados.\n"
+           "Nota técnica por modelo; la frontera, el criterio de calidad y la selección están en reports/reranking.md."
+           if mode=="frontier" else
+           "Es una prueba funcional y de costo, no la frontera F12.2\nni evidencia de mejora generalizable.")
     target.write_text(f'''# Verificación del re-ranking por mediana — {model}
 
 Generado por `python -m src.rerank.run --model {model}`. Corte {cut}; {len(users)} usuarios
-deterministas del conjunto elegible. Es una prueba funcional y de costo, no la frontera F12.2
-ni evidencia de mejora generalizable. N={n} está predeclarado en config/rerank.yaml.
+deterministas del conjunto elegible. {intro} N={n} está predeclarado en {config_label}.
 
 Objetivo exacto en el pool: suma q - lambda * abs(mediana(P(lista))-mediana_historial) / mediana_historial.
 q = softmax de logits supervisados **condicional al pool**. Al cambiar N cambia la normalización;
@@ -198,7 +228,7 @@ Las mediciones son de este piloto/hardware, no proyecciones garantizadas de la c
 base y listas por lambda, métricas por usuario, detalles del optimizador y benchmark.csv.
 La mediana/perfiles/popularidad vienen solo de train. Se excluye todo lo visto antes del corte.
 Perfiles indefinidos vuelven a base; pools con menos de K se rechazan para evaluación fija.
-Los valores lambda de smoke están fijados en config; no se seleccionan con estas cifras.
+Los valores lambda {"de smoke " if mode=="smoke" else ""}están fijados en config; no se seleccionan con estas cifras.
 ''')
     print(target,flush=True)
     return dest,target

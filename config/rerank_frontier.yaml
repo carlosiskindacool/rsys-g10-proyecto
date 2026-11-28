@@ -1,0 +1,32 @@
+# F12.2 (#123): quality–mismatch frontier of the median re-ranking on validation.
+# Fixed BEFORE examining frontier results. Same pool contract as config/rerank.yaml (F12.1).
+k: 10
+n_candidates: 100
+normalization: pool_softmax
+candidate_order: score_desc_item_idx_asc
+selection_order: q_desc_raw_desc_item_idx_asc
+population_order: popularity_asc_item_idx_asc
+users: 0                 # 0 = complete validation cohort
+batch_size: 16
+device: cpu
+# Grid agreed 2026-11-26 (Carlos). Log-spaced from "few lists change" to the saturation of the
+# central-pair optimizer. Calibrated only with label-free pool quantities (q, train popularity,
+# train profile medians) on a small subset; no nDCG or delta of the resulting lists was examined.
+# 0.3 and 1 close the grid at saturation so a selection at the upper edge is not an artefact
+# of truncating the grid. lambda=0 must reproduce the canonical base.
+lambdas: [0, 0.001, 0.003, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3, 1]
+# Cost benchmark kept from F12.1 (does not select N).
+smoke_lambdas: [0.0, 0.1]  # unused when `lambdas` is present; kept for schema compatibility
+smoke_users: 64
+benchmark_users: 64
+benchmark_sizes: [20, 50, 100]
+benchmark_lambda: 0.1
+frontier:
+  models: [SASRec, SQN]
+  # Quality reference "SASRec sin mitigación" (ADR-010): the original full-cohort SASRec lists,
+  # the same reference used by final_metrics and the SAC-B comparison. Each model's own pool
+  # base (lambda=0) is reported as well, with its difference from this reference.
+  reference_run: SASRec_eval
+  # Tolerance and bootstrap come from config/data.yaml evaluation.final.
+  # Selection (ADR-010): among lambdas passing the four constraints (global + niche/middle/
+  # mainstream), minimum global median |delta_u|; ties -> higher global nDCG -> smaller lambda.

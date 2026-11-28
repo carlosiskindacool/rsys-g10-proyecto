@@ -1171,7 +1171,7 @@ phases:
   - id: F7
     issue: 43
     name: Diagnóstico acotado y límites de interpretación de SQN
-    status: ready
+    status: in_progress
     milestone: H4
     track: Reinforcement Learning
     team_track: C
@@ -1215,7 +1215,7 @@ phases:
       - id: F7.2
         issue: 45
         name: Resumir estabilidad, recompensa y ruido con las corridas existentes
-        status: ready
+        status: done
         track: Experiments
         team_track: C
         priority: medium
@@ -1264,7 +1264,7 @@ phases:
       - id: F7.4
         issue: 47
         name: Documentar formulación item-level, canal Q y límites offline
-        status: backlog
+        status: ready
         track: Research
         team_track: C
         priority: high

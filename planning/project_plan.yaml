@@ -1264,7 +1264,7 @@ phases:
       - id: F7.4
         issue: 47
         name: Documentar formulación item-level, canal Q y límites offline
-        status: ready
+        status: done
         track: Research
         team_track: C
         priority: high

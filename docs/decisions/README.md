@@ -613,3 +613,13 @@ Elias añade [dos propuestas documentadas y fuentes primarias](../research/recom
 ### 2026-11-27 · Seguimiento de #54 a presupuesto completo
 
 Elias autorizó una corrida adicional de la recortada fuerte con el mismo presupuesto de SQN-B. La recompensa y α se conservaron desde la calibración. Se satisface el umbral de calidad, pero aumenta el desajuste frente al control en cada grupo, también al reevaluar los 1.000 usuarios del piloto en conjunto. Se entrega la evidencia a #64. El resultado corresponde a la semilla 42 y a validación temporal. [Reporte reproducible](../../reports/f54_full/README.md) y [protocolo](../../reports/f54_full/protocol.md).
+
+### 2026-11-28 · #64: la simétrica al 15% a presupuesto completo
+
+Carlos entrenó la simétrica (α = 0,53118) en la misma versión y con el mismo presupuesto que la recortada y SQN-B
+(MacBook Air M4, MPS, 6 h 07 min; early stop tras 19 épocas). En validation conserva la calidad frente a SASRec,
+pero la mediana de |Δ_u| sube 3,07 puntos frente a SQN-B (IC [2,78, 3,40]), con desplazamiento hacia lo popular y
+el mayor aumento en niche. Ninguna de las dos candidatas cumple el objetivo conjunto. `src/report/sqn_full_reward.py`
+ahora acepta `--case/--run-dir/--out/--eval-dir`; sin argumentos reproduce el reporte de la recortada.
+[Reporte](../../reports/f64_full/README.md). Pendiente: acordar con Diego la configuración de los controles; la
+recomendación de Carlos es usar una penalización (opción B del hilo lógico), no B.

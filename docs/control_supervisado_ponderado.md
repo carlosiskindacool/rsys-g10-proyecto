@@ -1,6 +1,6 @@
 # Control supervisado ponderado por recompensa inmediata
 
-Estado: especificación de #127 (implementa Elias) y #121 (entrena Diego). No está implementado aún.
+Estado: Diego implementó el control en #127. El entrenamiento comparativo corresponde a #121.
 Se conserva SASRec como backbone, con la misma entrada secuencial y cabeza de ranking supervisada.
 Se usa la recompensa de mitigación seleccionada por #64 tras el piloto de dos candidatas (ADR-014).
 
@@ -33,7 +33,7 @@ constituyen por sí solas una identificación causal de cada componente.
 
 ## Entrega y evaluación
 
-Elias entrega en #127 pérdida por ejemplo, manejo de signos/casos límite, configuración y comando
+Diego entrega en #127 pérdida por ejemplo, manejo de signos/casos límite, configuración y comando
 probados. Puede implementar la interfaz antes de que #64 fije la candidata final. Diego ejecuta
 #121 con una sola candidata/alpha seleccionados y la transformación de pesos congelada. No entrena
 el producto de ambas candidatas y todos sus pesos.
@@ -41,5 +41,5 @@ el producto de ambas candidatas y todos sus pesos.
 Conservar datos, exclusiones y evaluación; documentar presupuesto por red/total y criterio de
 checkpoint para que la comparación sea interpretable. Guardar listas y métricas por usuario y usar
 la suite final, grupos, quintiles y el mismo re-ranking según disponibilidad. Selección solo en
-validation. Un resultado nulo también es evidencia. Esta especificación describe el control pendiente; no
+validation. Un resultado nulo también es evidencia. La implementación se verificó en #127; esta especificación no
 reporta una corrida ejecutada.

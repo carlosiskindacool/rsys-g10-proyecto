@@ -613,3 +613,45 @@ Elias añade [dos propuestas documentadas y fuentes primarias](../research/recom
 ### 2026-11-27 · Seguimiento de #54 a presupuesto completo
 
 Elias autorizó una corrida adicional de la recortada fuerte con el mismo presupuesto de SQN-B. La recompensa y α se conservaron desde la calibración. Se satisface el umbral de calidad, pero aumenta el desajuste frente al control en cada grupo, también al reevaluar los 1.000 usuarios del piloto en conjunto. Se entrega la evidencia a #64. El resultado corresponde a la semilla 42 y a validación temporal. [Reporte reproducible](../../reports/f54_full/README.md) y [protocolo](../../reports/f54_full/protocol.md).
+
+### 2026-11-26
+
+Frontera del re-ranking por mediana (F12.2, #123), ejecutada por Carlos en validation sobre la cohorte
+completa con los checkpoints SASRec y SQN-B existentes (hashes verificados frente a los usados en la
+comparación SAC-B). Grilla λ ∈ {0, 0.001, 0.003, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3, 1}, fijada antes de los
+resultados en `config/rerank_frontier.yaml` y calibrada solo con cantidades del pool que no usan relevantes:
+0,3 y 1 cierran la grilla en la saturación del optimizador. Referencia de calidad: `SASRec_eval`, las listas
+originales; la base del pool coincide con ella salvo en el conjunto Top-10 de un usuario (desempate).
+`src.rerank.run` acepta `lambdas` (modo frontera) sin cambiar el smoke; `src.report.reranking_frontier` aplica
+la regla de ADR-010 y genera [reports/reranking.md](../../reports/reranking.md). Elegidos: λ=0.05 (SASRec) y
+λ=0.1 (SQN), ambos dentro de la tolerancia global y por grupo. Interpretación y alcance en el hilo lógico.
+
+### 2026-11-27 · Traspaso de responsabilidades y cierres
+
+A petición de Elías, Diego asume sus asignaciones abiertas. Coordina #47, #127 y #72, y comparte #125, #70, #72 y #74 con Carlos según el plan. Las issues #49, #50, #54, #56 y #57 se cerraron con evidencia de los PR de recompensas. Las fases de métricas (#29), SQN-B (#38), recompensas (#48), escala (#55) y frontera (#65) cumplieron sus criterios de salida. #123 ya se había cerrado al integrar la frontera de Carlos. La selección experimental #64 sigue a cargo de Carlos. [Documentos de traspaso](../../handoff/README.md).
+
+### 2026-11-27 · Baseline GRU-CE (F5.6)
+
+F5.6 (#126): GRU-CE entrenado en MPS (10 épocas, 68.110 actualizaciones, 1 h 48 min con la evaluación) y
+evaluado en los 115.779 usuarios de validation. La mejor época fue la última (9), así que el modelo no
+convergió dentro del presupuesto común; no se extendió para no romper la comparabilidad con SASRec.
+En la suite final, nDCG@10 es 0,1789 frente a 0,2030 de SASRec y la mediana |δ_u| es 62,7 % frente a
+54,8 %; no cumple la tolerancia de 5 %. Registro completo en docs/gru_ce_baseline.md y hallazgo en el
+hilo lógico. `src/report/final_metrics.py` ahora escribe la ruta de artefactos relativa al repo, para que
+el reporte versionado no dependa de la máquina.
+
+### 2026-11-28 · #64: la simétrica al 15% a presupuesto completo
+
+Carlos entrenó la simétrica (α = 0,53118) en la misma versión y con el mismo presupuesto que la recortada y SQN-B
+(MacBook Air M4, MPS, 6 h 07 min; early stop tras 19 épocas). En validation conserva la calidad frente a SASRec,
+pero la mediana de |Δ_u| sube 3,07 puntos frente a SQN-B (IC [2,78, 3,40]), con desplazamiento hacia lo popular y
+el mayor aumento en niche. Ninguna de las dos candidatas cumple el objetivo conjunto. `src/report/sqn_full_reward.py`
+ahora acepta `--case/--run-dir/--out/--eval-dir`; sin argumentos reproduce el reporte de la recortada.
+[Reporte](../../reports/f64_full/README.md). Pendiente: acordar con Diego la configuración de los controles; la
+recomendación de Carlos es usar una penalización (opción B del hilo lógico), no B.
+
+**Cierre de #64.** [ADR-016](ADR-016-configuracion-sqn-bias-controles.md): Carlos fija la recortada al 15 %
+(α = 0,328683) como configuración de los controles #120, #121 y #125. Es la candidata que menos aumentó el
+desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
+El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
+previo de test.

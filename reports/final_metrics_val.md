@@ -14,6 +14,7 @@ nDCG/Recall ↑ miden relevancia observada. nDCG regional conserva posiciones de
 
 | model | stratum | usuarios | quality_eligible | delta_eligible | nDCG@10 ↑ | Recall@10 ↑ | Mediana abs Δ (%) ↓ | Mediana Δ (%) [objetivo 0] | p25 Δ (%) | p75 Δ (%) | IC nDCG | IC magnitud Δ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GRU_CE | all | 115779 | 115779 | 115779 | 0.1789 | 0.0869 | 62.7234 | 40.8472 | -20.6835 | 154.9301 | [0.1775, 0.1803] | [62.2512, 63.2002] |
 | ItemKNN | all | 115779 | 115779 | 115779 | 0.0881 | 0.0566 | 53.9045 | 44.7788 | -6.3538 | 138.9362 | [0.0870, 0.0891] | [53.4249, 54.4142] |
 | ItemKNN_k50 | all | 115779 | 115779 | 115779 | 0.0854 | 0.0562 | 47.3518 | 31.1836 | -13.5818 | 111.7780 | [0.0844, 0.0865] | [47.0095, 47.7103] |
 | MostPopular | all | 115779 | 115779 | 115779 | 0.0207 | 0.0067 | 1328.3296 | 1328.3296 | 935.6532 | 1935.1502 | [0.0203, 0.0211] | [1323.2298, 1333.6525] |
@@ -25,6 +26,9 @@ nDCG/Recall ↑ miden relevancia observada. nDCG regional conserva posiciones de
 
 | model | stratum | usuarios | quality_eligible | delta_eligible | nDCG@10 ↑ | Recall@10 ↑ | Mediana abs Δ (%) ↓ | Mediana Δ (%) [objetivo 0] | p25 Δ (%) | p75 Δ (%) | IC nDCG | IC magnitud Δ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GRU_CE | niche | 38593 | 38593 | 38593 | 0.1709 | 0.0822 | 69.0368 | 53.5193 | -14.9992 | 204.7945 | [0.1685, 0.1733] | [68.1959, 70.0859] |
+| GRU_CE | middle | 38593 | 38593 | 38593 | 0.1865 | 0.0713 | 62.3655 | 38.5831 | -21.7623 | 159.6141 | [0.1840, 0.1890] | [61.6739, 63.1641] |
+| GRU_CE | mainstream | 38593 | 38593 | 38593 | 0.1794 | 0.1072 | 58.2348 | 32.5334 | -24.6187 | 120.6756 | [0.1769, 0.1819] | [57.5107, 58.8930] |
 | ItemKNN | niche | 38593 | 38593 | 38593 | 0.0949 | 0.0652 | 48.4753 | 35.1505 | -11.3239 | 132.7485 | [0.0930, 0.0967] | [47.7427, 49.2095] |
 | ItemKNN | middle | 38593 | 38593 | 38593 | 0.0850 | 0.0419 | 56.9915 | 49.1189 | -3.9484 | 159.8401 | [0.0834, 0.0868] | [56.0644, 57.7907] |
 | ItemKNN | mainstream | 38593 | 38593 | 38593 | 0.0842 | 0.0625 | 56.7615 | 49.9029 | -3.2317 | 128.7576 | [0.0825, 0.0859] | [55.8962, 57.5331] |
@@ -48,6 +52,21 @@ nDCG/Recall ↑ miden relevancia observada. nDCG regional conserva posiciones de
 
 | model | stratum | usuarios | quality_eligible | delta_eligible | nDCG@10 ↑ | Recall@10 ↑ | Mediana abs Δ (%) ↓ | Mediana Δ (%) [objetivo 0] | p25 Δ (%) | p75 Δ (%) | IC nDCG | IC magnitud Δ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GRU_CE | niche/Q1 | 9322 | 9322 | 9322 | 0.1488 | 0.1771 | 106.0423 | 106.0423 | 16.2768 | 317.8942 | [0.1429, 0.1547] | [102.4292, 111.4471] |
+| GRU_CE | middle/Q1 | 5012 | 5012 | 5012 | 0.1610 | 0.1861 | 63.9043 | 55.5507 | -6.9029 | 191.8461 | [0.1524, 0.1698] | [61.0157, 66.0680] |
+| GRU_CE | mainstream/Q1 | 8822 | 8822 | 8822 | 0.1638 | 0.1973 | 53.7394 | 27.0099 | -24.2128 | 104.7458 | [0.1579, 0.1701] | [52.2621, 54.9047] |
+| GRU_CE | niche/Q2 | 6910 | 6910 | 6910 | 0.1336 | 0.1121 | 77.5471 | 76.8196 | 2.4298 | 246.3292 | [0.1289, 0.1389] | [74.2437, 81.8938] |
+| GRU_CE | middle/Q2 | 6568 | 6568 | 6568 | 0.1421 | 0.1174 | 66.4692 | 57.4064 | -10.4874 | 187.2983 | [0.1370, 0.1475] | [63.9666, 68.7491] |
+| GRU_CE | mainstream/Q2 | 9678 | 9678 | 9678 | 0.1548 | 0.1332 | 59.4821 | 38.6001 | -20.2728 | 126.1253 | [0.1502, 0.1590] | [58.1327, 60.8066] |
+| GRU_CE | niche/Q3 | 5812 | 5812 | 5812 | 0.1599 | 0.0666 | 69.3916 | 62.2847 | -7.1785 | 214.0612 | [0.1544, 0.1652] | [66.1909, 71.9479] |
+| GRU_CE | middle/Q3 | 7778 | 7778 | 7778 | 0.1677 | 0.0691 | 65.1352 | 52.3148 | -13.9217 | 178.5533 | [0.1632, 0.1728] | [62.9962, 67.4409] |
+| GRU_CE | mainstream/Q3 | 9566 | 9566 | 9566 | 0.1775 | 0.0779 | 60.4762 | 37.8591 | -22.1984 | 130.4893 | [0.1732, 0.1821] | [58.9015, 61.7899] |
+| GRU_CE | niche/Q4 | 6674 | 6674 | 6674 | 0.2039 | 0.0357 | 64.1424 | 45.1000 | -19.2900 | 175.6787 | [0.1985, 0.2093] | [61.8259, 65.8663] |
+| GRU_CE | middle/Q4 | 9103 | 9103 | 9103 | 0.2165 | 0.0384 | 59.6738 | 33.9454 | -23.0818 | 153.1259 | [0.2116, 0.2209] | [58.0636, 61.5020] |
+| GRU_CE | mainstream/Q4 | 7379 | 7379 | 7379 | 0.2125 | 0.0408 | 59.4400 | 29.1569 | -28.0400 | 121.4741 | [0.2072, 0.2177] | [58.0850, 60.6646] |
+| GRU_CE | niche/Q5 | 9875 | 9875 | 9875 | 0.2018 | 0.0123 | 59.4778 | 1.4363 | -48.0259 | 97.5949 | [0.1975, 0.2063] | [58.3950, 60.5663] |
+| GRU_CE | middle/Q5 | 10132 | 10132 | 10132 | 0.2155 | 0.0158 | 60.4322 | 13.5148 | -41.0969 | 117.8811 | [0.2113, 0.2200] | [58.9170, 61.9275] |
+| GRU_CE | mainstream/Q5 | 3148 | 3148 | 3148 | 0.2267 | 0.0199 | 58.8463 | 22.8892 | -36.2831 | 114.0231 | [0.2184, 0.2347] | [56.5982, 61.1474] |
 | ItemKNN | niche/Q1 | 9322 | 9322 | 9322 | 0.1183 | 0.1682 | 37.0780 | 16.5960 | -18.1165 | 79.2302 | [0.1132, 0.1234] | [36.1144, 37.8540] |
 | ItemKNN | middle/Q1 | 5012 | 5012 | 5012 | 0.1000 | 0.1389 | 37.6059 | 10.0665 | -23.6729 | 73.1926 | [0.0940, 0.1066] | [36.3619, 39.1139] |
 | ItemKNN | mainstream/Q1 | 8822 | 8822 | 8822 | 0.1024 | 0.1398 | 39.3667 | 15.2676 | -20.2284 | 71.7466 | [0.0978, 0.1072] | [38.4409, 40.4055] |
@@ -143,6 +162,9 @@ nDCG/Recall ↑ miden relevancia observada. nDCG regional conserva posiciones de
 
 | model | region | nDCG ↑ | Recall micro ↑ | eligible_users | relevants |
 |---|---|---|---|---|---|
+| GRU_CE | head | 0.1153 | 0.0447 | 105208 | 1699111 |
+| GRU_CE | middle | 0.0799 | 0.0305 | 99314 | 1379959 |
+| GRU_CE | tail | 0.0502 | 0.0114 | 89638 | 1927568 |
 | ItemKNN | head | 0.0679 | 0.0291 | 105208 | 1699111 |
 | ItemKNN | middle | 0.0343 | 0.0143 | 99314 | 1379959 |
 | ItemKNN | tail | 0.0160 | 0.0038 | 89638 | 1927568 |
@@ -170,6 +192,10 @@ Caída relativa de nDCG ≤ 5% frente a SASRec, global y en cada grupo. Una refe
 
 | model | group | nDCG referencia ↑ | nDCG candidato ↑ | Caída relativa (fracción) | eligible_users | passes |
 |---|---|---|---|---|---|---|
+| GRU_CE | all | 0.2030 | 0.1789 | 0.1186 | 115779 | False |
+| GRU_CE | niche | 0.2041 | 0.1709 | 0.1628 | 38593 | False |
+| GRU_CE | middle | 0.2106 | 0.1865 | 0.1145 | 38593 | False |
+| GRU_CE | mainstream | 0.1943 | 0.1794 | 0.0768 | 38593 | False |
 | ItemKNN | all | 0.2030 | 0.0881 | 0.5662 | 115779 | False |
 | ItemKNN | niche | 0.2041 | 0.0949 | 0.5349 | 38593 | False |
 | ItemKNN | middle | 0.2106 | 0.0850 | 0.5962 | 38593 | False |
@@ -199,6 +225,16 @@ Caída relativa de nDCG ≤ 5% frente a SASRec, global y en cada grupo. Una refe
 
 | reference | candidate | metric | estimate | lo | hi | eligible_users | n_boot_valid |
 |---|---|---|---|---|---|---|---|
+| SASRec | GRU_CE | ndcg | -0.0241 | -0.0248 | -0.0234 | 115779 | 1000 |
+| SASRec | GRU_CE | recall | -0.0121 | -0.0127 | -0.0115 | 115779 | 1000 |
+| SASRec | GRU_CE | abs_delta_median | 7.9536 | 7.5386 | 8.3902 | 115779 | 1000 |
+| SASRec | GRU_CE | delta_median | 27.9736 | 27.2323 | 28.7427 | 115779 | 1000 |
+| SASRec | GRU_CE | ndcg_head | -0.0062 | -0.0068 | -0.0056 | 105208 | 1000 |
+| SASRec | GRU_CE | recall_micro_head | -0.0029 | -0.0032 | -0.0026 | 105208 | 1000 |
+| SASRec | GRU_CE | ndcg_middle | -0.0104 | -0.0109 | -0.0098 | 99314 | 1000 |
+| SASRec | GRU_CE | recall_micro_middle | -0.0057 | -0.0060 | -0.0055 | 99314 | 1000 |
+| SASRec | GRU_CE | ndcg_tail | -0.0177 | -0.0183 | -0.0171 | 89638 | 1000 |
+| SASRec | GRU_CE | recall_micro_tail | -0.0065 | -0.0067 | -0.0063 | 89638 | 1000 |
 | SASRec | ItemKNN | ndcg | -0.1149 | -0.1164 | -0.1135 | 115779 | 1000 |
 | SASRec | ItemKNN | recall | -0.0425 | -0.0434 | -0.0415 | 115779 | 1000 |
 | SASRec | ItemKNN | abs_delta_median | -0.8654 | -1.4055 | -0.2825 | 115779 | 1000 |
@@ -256,44 +292,27 @@ Las diferencias de medianas son mediana(B) − mediana(A); no mediana de diferen
 
 | run | users | reason |
 |---|---|---|
+| GRU_CE | 5000 | different cohort; pilot omitted |
+| SASRec | 5000 | different cohort; pilot omitted |
+| SASRec_w100_d64_l2_h2_lr1.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w200_d64_l2_h2_lr1.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d128_l2_h2_lr1.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d32_l2_h2_lr1.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr1.0e-03_b128_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr1.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
 | SASRec_w50_d64_l2_h2_lr1.0e-03_b512_u1000 | 5000 | different cohort; pilot omitted |
-| SASRec_w50_d64_l2_h2_lr1.0e-03_b512_u1000_s43 | 5000 | different cohort; pilot omitted |
-| SASRec_w50_d64_l2_h2_lr1.0e-03_b512_u1000_s44 | 5000 | different cohort; pilot omitted |
-| SASRec_w50_d64_l2_h2_lr1.0e-03_b512_u1000_s45 | 5000 | different cohort; pilot omitted |
-| SASRec_w50_d64_l2_h2_lr1.0e-03_b512_u1000_s46 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr1.4e-03_b512_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr3.0e-03_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr3.0e-04_b256_u1000 | 5000 | different cohort; pilot omitted |
+| SASRec_w50_d64_l2_h2_lr7.1e-04_b128_u1000 | 5000 | different cohort; pilot omitted |
 | SQN | 5000 | different cohort; pilot omitted |
-| SQN_stab_A_d1_r5_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_A_d1_r5_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_A_placebo0_d1_r5_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_A_placebo0_d1_r5_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_d1_r2_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_d1_r2_g0.5_e1000_u1000_swap | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_d1_r2_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_d1_r2_g0.5_e1000_u1000_top10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo0_d1_r2_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo0_d1_r2_g0.5_e1000_u1000_swap | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo0_d1_r2_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo0_d1_r2_g0.5_e1000_u1000_top10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo1_d1_r2_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_B_placebo2_d1_r2_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_d0.2_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_d0.2_r1_g0.5_e1000_u1000_swap | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_d0.2_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_d0.2_r1_g0.5_e1000_u1000_top10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo0_d0.2_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo0_d0.2_r1_g0.5_e1000_u1000_swap | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo0_d0.2_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo0_d0.2_r1_g0.5_e1000_u1000_top10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo1_d0.2_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_C_placebo2_d0.2_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_D_d0.5_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_D_d0.5_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_D_placebo0_d0.5_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_D_placebo0_d0.5_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_E_d0_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_E_d0_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
-| SQN_stab_E_placebo0_d0_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
-| SQN_stab_E_placebo0_d0_r1_g0.5_e1000_u1000_swap_ep10 | 5000 | different cohort; pilot omitted |
+| SQN_r10_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r1_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r2_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r5_g0.5_e1000_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r5_g0.5_e200_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r5_g0.5_e3000_u1000 | 5000 | different cohort; pilot omitted |
+| SQN_r5_g0.9_e1000_u1000 | 5000 | different cohort; pilot omitted |
 
 ## Artefactos reproducibles
 

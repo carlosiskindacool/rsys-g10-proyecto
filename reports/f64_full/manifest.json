@@ -1,0 +1,68 @@
+{
+  "validation_users": 115779,
+  "checkpoint_sha256": {
+    "SQN": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
+    "SASRec": "051f818d52bca81088b20de90e8134e7552bcd4f2944bceda79bbe60eeda725d",
+    "symmetric_ratio_15pct": "efd793d2f1f80c068bcb8f78e91f2eec4197829121f2d7905218ec6b1e083cfa"
+  },
+  "training": {
+    "model": "SQN",
+    "label": "SQN(W=50, d=64, L=2, H=2, \u03b3=0.5)",
+    "k": 10,
+    "seed": 42,
+    "cut": "val",
+    "history": "train",
+    "exclude_seen": true,
+    "params_fit_on": "train",
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+    "protocol": "ADR-007",
+    "users": 5000,
+    "users_md5": "1bb1f0f4c049d8362ff69a2789a83013",
+    "arch": {
+      "n_items": 56512,
+      "window": 50,
+      "d": 64,
+      "heads": 2,
+      "layers": 2,
+      "dropout": 0.2
+    },
+    "train": {
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 512,
+      "max_epochs": 20,
+      "patience": 6,
+      "eval_every": 1,
+      "log_every": 200,
+      "seed": 42,
+      "n_train_users": 10000,
+      "n_val_users": 5000,
+      "limit": null,
+      "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+      "loss": "sqn_next_item_cross_entropy+td",
+      "gamma": 0.5,
+      "target_every": 1000,
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "symmetric_ratio",
+        "alpha": 0.53118,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "double_q": "swap"
+    },
+    "checkpoint": "model.pt",
+    "best": {
+      "epoch": 12,
+      "ndcg": 0.20666277013086742,
+      "recall": 0.10276475872869632
+    },
+    "status": "early_stop",
+    "epochs_run": 19,
+    "seconds": 21998.315932035446,
+    "device": "mps"
+  },
+  "selection_ndcg_reloaded": 0.20666277013086742,
+  "selection_lists_exact_fraction": 1.0,
+  "reward_sha256": "545710b12bbf26edd25b3da8b2aac047906620ddcd2bed10654fdf29465a373f"
+}

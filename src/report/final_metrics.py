@@ -232,7 +232,7 @@ def render_report(out, reports):
     if omitted:
         lines += ["## Corridas omitidas por cohorte distinta\n", _table(pd.DataFrame(omitted)) + "\n"]
     lines += ["## Artefactos reproducibles\n",
-              f"Directorio: `{out}`. `manifest.json` identifica listas/configuraciones mediante SHA-256, "
+              f"Directorio: `{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}`. `manifest.json` identifica listas/configuraciones mediante SHA-256, "
               "cohorte, split y parámetros. `estimates.csv`, `intervals.csv`, `paired_comparisons.csv` y "
               "`quality_checks.csv` contienen los valores completos. Las listas originales permanecen en "
               "su directorio de origen; no se entrenó ningún modelo.\n"]

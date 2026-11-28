@@ -659,3 +659,7 @@ previo de test.
 ### 2026-11-28 · Una semilla en la entrega final
 
 Por decisión de Elías se difieren las réplicas de entrenamiento de F15 (#70). La semilla 42 y los checkpoints ya elegidos se conservan para los controles. F16 (#71) reporta intervalos pareados por usuario y el costo de cada corrida. Las conclusiones quedan condicionadas a los entrenamientos observados. Este ajuste actualiza el alcance de réplicas de ADR-010 y ADR-016.
+
+### 2026-11-28 · Evaluación del control supervisado ponderado
+
+La #121 completó el presupuesto de SASRec con la recortada de ADR-016. El control mejoró el desajuste respecto al historial en niche, middle y mainstream, con nDCG dentro de la tolerancia de ADR-010. Se utilizaron la semilla 42 y la cohorte completa de validación. [Reporte reproducible](../../reports/f121/README.md).

@@ -85,7 +85,7 @@ def _fmt(v):
 
 
 def _table(frame):
-    return "\n".join(["| " + " | ".join(map(str, frame.columns)) + " |", "|" + "---|" * len(frame.columns)] +
+    return "\n".join(["| " + " | ".join(_fmt(col) for col in frame.columns) + " |", "|" + "---|" * len(frame.columns)] +
                      ["| " + " | ".join(_fmt(v) for v in row) + " |" for row in frame.itertuples(index=False, name=None)])
 
 

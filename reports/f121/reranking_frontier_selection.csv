@@ -1,0 +1,2 @@
+model,lambda,n_passing,upper_edge,abs_delta,ndcg,drop_all
+WeightedCE,0.05,7,False,6.353256096030783,0.19510574702001365,0.038916071341047395

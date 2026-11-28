@@ -250,7 +250,7 @@ def build():
     for r in shapes[2].text_frame.paragraphs[0].runs:
         r.font.size = Pt(52)
     shapes[2].left, shapes[2].width = Inches(4.6), Inches(30.9)
-    replace_text(shapes[4], ["Carlos · Diego · Elías — Grupo 10",
+    replace_text(shapes[4], ["Carlos Rupallán · Elías Ayaach · Diego Lizama — Grupo 10",
                              "IIC3633 Sistemas Recomendadores · Pontificia Universidad Católica de Chile"])
     slide.shapes.add_picture(str(transparent_logo()), Inches(1.15), Inches(0.22), height=Inches(3.0))
 

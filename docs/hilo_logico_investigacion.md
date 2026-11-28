@@ -182,7 +182,7 @@ resultado sea nulo o contradiga la expectativa.
 | E1 | Baselines con suite final, magnitud individual y cortes por usuario. | Implementado/verificado con los seis modelos disponibles en validation; una semilla por modelo principal. GRU-CE implementado en F5.5; corrida completa pendiente F5.6. | [Reporte generado](../reports/final_metrics_val.md) y sus artefactos/manifest. | SQN de referencia mejora levemente nDCG y aumenta la magnitud del desajuste frente a SASRec; el resultado no era solo una lectura de la mediana con signo. |
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
-| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto de cinco configuraciones completado en validación; #64 pendiente. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto (#64 sigue abierta hasta acordar la configuración de los controles). |
+| E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto de cinco configuraciones completado en validación; #64 pendiente. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
@@ -265,6 +265,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-23 | F4.6 implementada y verificada: suite final, cohortes fijas y reportes desde listas existentes. | Reporte de validation enlazado en E1; no se ajustaron decisiones con test. |
 | 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
 | 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
+| 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -401,3 +402,16 @@ Al mantener fijos los mismos 1.000 usuarios del piloto, la recompensa también a
   controles ponen a prueba justo la hipótesis del canal. En el control supervisado (#121) la penalización
   pondera directamente la pérdida de la cabeza que recomienda, y en SAC Q también pondera esa pérdida. Las
   réplicas con otras semillas (F15) siguen pendientes.
+
+### 2026-11-28 · Configuración congelada para los controles (#64)
+
+- Decisión: los controles usan la recortada al 15 % (α = 0,328683), según
+  [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md). De las dos candidatas probadas a presupuesto
+  completo, es la que menos aumentó el desajuste frente a SQN-B (+1,41 frente a +3,07 puntos) y la de mayor nDCG.
+  Aplica a SAC frente a SQN (#125), γ = 0 frente a γ = 0,5 (#120) y la supervisión ponderada (#121).
+- Por qué una penalización y no B: es la opción B de la sección anterior. Los controles ponen a prueba la
+  hipótesis del canal, porque cambian cómo llega la penalización a la cabeza que recomienda.
+- Qué no significa: la recortada no reduce el desajuste. H1 se informa como resultado negativo con ambas
+  candidatas. Los controles responden si otro canal de entrenamiento cambia ese resultado.
+- Límites: una semilla; el orden entre candidatas cambió entre el piloto y el presupuesto completo, y la
+  diferencia entre ambas no se comparó de forma pareada. El checkpoint de la recortada está en la máquina de Elías.

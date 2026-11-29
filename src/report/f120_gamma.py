@@ -10,6 +10,18 @@ The gamma = 0.5 arm is the run of reports/f54_full (ADR-016). Its full-cohort li
 repo. Without them this report compares gamma = 0 against SQN-B with the same paired bootstrap that
 f54_full used for gamma = 0.5, and puts the two intervals side by side as an unpaired reference.
 With `--gamma05-eval` it adds the paired comparison gamma = 0 against gamma = 0.5.
+
+If the F12.2 re-ranking frontier of both models exists (reports/f120/rerank.yaml), it also pairs
+gamma = 0 against gamma = 0.5 after re-ranking, each at the lambda the ADR-010 rule selected for it:
+
+    python -m src.rerank.run --model SQN_gamma0 --model-class src.models.sqn:SQNRecommender \
+        --checkpoint data/processed/runs/f120/gamma0_relative_clipped_15pct \
+        --config reports/f120/rerank.yaml --output data/processed/runs/f120/rerank/SQN_gamma0
+    python -m src.rerank.run --model SQN_gamma05 --model-class src.models.sqn:SQNRecommender \
+        --checkpoint data/processed/runs/f54_full/relative_clipped_15pct \
+        --config reports/f120/rerank.yaml --output data/processed/runs/f120/rerank/SQN_gamma05
+    python -m src.report.reranking_frontier --config reports/f120/rerank.yaml \
+        --runs-dir data/processed/runs/f120/rerank --report-dir reports/f120
 """
 import argparse
 import json
@@ -34,6 +46,7 @@ RUN = RUNS / "f120" / CASE
 OUT = ROOT / "reports/f120"
 GAMMA05_REPORT = ROOT / "reports/f54_full"
 METRICS = ["ndcg", "recall", "abs_delta_median", "delta_median"]
+RERANK = {"SQN_gamma0": CASE, "SQN_gamma05": "gamma05"}
 NAMES = {"SQN": "SQN-B", "SASRec": "SASRec", CASE: "γ = 0", "gamma05": "γ = 0,5"}
 
 
@@ -45,11 +58,13 @@ def settings(argv=None):
                                        "(default: <run-dir>/../evaluation/<run name>)")
     ap.add_argument("--gamma05-eval", help="full-cohort evaluation of the frozen gamma = 0.5 run "
                                            "(topk.parquet + config.json); enables the paired arm")
+    ap.add_argument("--rerank-dir", help="frontier runs of both models (default: <run-dir>/../rerank)")
     a = ap.parse_args(argv)
     run_dir = _resolve(a.run_dir)
     return dict(run=run_dir, out=_resolve(a.out),
                 evaluation=_resolve(a.eval_dir) if a.eval_dir else run_dir.parent / "evaluation" / run_dir.name,
-                gamma05=_resolve(a.gamma05_eval) if a.gamma05_eval else None, argv=list(argv or []))
+                gamma05=_resolve(a.gamma05_eval) if a.gamma05_eval else None,
+                rerank=_resolve(a.rerank_dir) if a.rerank_dir else run_dir.parent / "rerank", argv=list(argv or []))
 
 
 def validate_gamma0(control, candidate, reward=REWARD):
@@ -117,6 +132,34 @@ def paired(control, candidate, protocol, label):
     return pd.concat(out, ignore_index=True).assign(comparison=label)
 
 
+def reranked(opts, users, scorer, protocol, hashes):
+    """Gamma = 0 against gamma = 0.5 after the same F12.2 re-ranking, each at its own ADR-010 lambda.
+
+    Returns None when the frontier of both models is not available."""
+    selection = opts["out"] / "reranking_frontier_selection.csv"
+    if not selection.exists():
+        return None
+    sel = pd.read_csv(selection).set_index("model")
+    if set(sel.index) != set(RERANK) or sel["lambda"].isna().any():
+        raise ValueError("Frontier selection must cover both models with a passing lambda")
+    frames, lambdas = {}, {}
+    for model, name in RERANK.items():
+        meta = json.loads((opts["rerank"] / model / "candidate_config.json").read_text())
+        if meta["checkpoint_sha256"] != hashes[name]:
+            raise ValueError(f"{model}: frontier was generated from another checkpoint")
+        lambdas[name] = float(sel.loc[model, "lambda"])
+        ids, lists = load_topk(opts["rerank"] / model / f"lambda_{lambdas[name]:g}")
+        if not np.array_equal(ids, users):
+            raise ValueError(f"{model}: re-ranked lists do not cover the validation cohort")
+        frames[name] = scorer.score(lists, ids, 10)
+    label = f"γ = 0 (λ={lambdas[CASE]:g}) − γ = 0,5 (λ={lambdas['gamma05']:g}), con re-ranking"
+    ci = paired(frames["gamma05"], frames[CASE], protocol, label)
+    scores = pd.DataFrame([dict(model=f"{NAMES[n]} + re-ranking (λ={lambdas[n]:g})", kind=kind, scope=scope,
+                                **aggregate_final(subset))
+                           for n, f in frames.items() for kind, scope, subset in scope_frames(f)])
+    return dict(intervals=ci, scores=scores, lambdas=lambdas, label=label)
+
+
 def run(argv=None):
     opts = settings(argv)
     run_dir, out = opts["run"], opts["out"]
@@ -161,6 +204,8 @@ def run(argv=None):
     has_gamma05 = opts["gamma05"] is not None
     if has_gamma05:
         frames["gamma05"] = scorer.score(load_gamma05(opts["gamma05"], users, data), users, 10)
+        # load_gamma05 already checked that these lists come from the checkpoint frozen in ADR-016.
+        hashes["gamma05"] = json.loads((GAMMA05_REPORT / "manifest.json").read_text())["checkpoint_sha256"]["relative_clipped_15pct"]
 
     scores = pd.DataFrame([dict(model=NAMES[name], kind=kind, scope=scope, **aggregate_final(subset))
                            for name, per_user in frames.items() for kind, scope, subset in scope_frames(per_user)])
@@ -169,6 +214,10 @@ def run(argv=None):
     intervals = [paired(frames["SQN"], frame, protocol, "γ = 0 − SQN-B"), gamma05_reference()]
     if has_gamma05:
         intervals.append(paired(frames["gamma05"], frame, protocol, "γ = 0 − γ = 0,5"))
+    rerank = reranked(opts, users, scorer, protocol, hashes) if has_gamma05 else None
+    if rerank is not None:
+        intervals.append(rerank["intervals"])
+        scores = pd.concat([scores, rerank["scores"]], ignore_index=True)
     intervals = pd.concat(intervals, ignore_index=True)
     history = json.loads((run_dir / "history.json").read_text())
     epochs = epoch_table(history)
@@ -183,9 +232,9 @@ def run(argv=None):
         validation_users=len(users), checkpoint_sha256=hashes, training=candidate,
         selection_ndcg_reloaded=selection_ndcg, selection_lists_exact_fraction=matched_lists,
         reward_sha256=reward_sha, gamma05_checkpoint_sha256=gamma05_manifest["checkpoint_sha256"]["relative_clipped_15pct"],
-        gamma05_paired=has_gamma05, gamma05_eval=str(opts["gamma05"]) if has_gamma05 else None,
+        gamma05_paired=has_gamma05, reranked_lambdas=rerank["lambdas"] if rerank else None, gamma05_eval=str(opts["gamma05"]) if has_gamma05 else None,
         max_abs_y_minus_reward=float(epochs.max_y_minus_r.max())), indent=2) + "\n")
-    (out / "README.md").write_text(render(scores, gates, intervals, epochs, candidate, history, has_gamma05, opts["argv"]))
+    (out / "README.md").write_text(render(scores, gates, intervals, epochs, candidate, history, has_gamma05, opts["argv"], rerank))
     print(_table(scores[scores.kind.isin(["global", "group"])][["scope", "model", "nDCG@10", ABS_LABEL]]), flush=True)
 
 
@@ -194,7 +243,7 @@ def _ci(intervals, comparison, metric):
     return sub.set_index("scope")[["estimate", "lo", "hi"]]
 
 
-def render(scores, gates, intervals, epochs, candidate, history, has_gamma05, argv):
+def render(scores, gates, intervals, epochs, candidate, history, has_gamma05, argv, rerank=None):
     primary = scores[scores.kind.isin(["global", "group"])][
         ["scope", "model", "usuarios", "nDCG@10", "Recall@10", ABS_LABEL, "Median %ΔMedian"]]
     side = []
@@ -240,9 +289,23 @@ def render(scores, gates, intervals, epochs, candidate, history, has_gamma05, ar
         f"({candidate['device']}); total {candidate['seconds'] / 3600:.2f} h. Los tiempos de γ = 0,5 se midieron en otra",
         "máquina y no son comparables.", "",
         _table(loss), "",
-        "La comparación tras aplicar el mismo re-ranking (F12.2) queda para cuando esté el checkpoint de γ = 0,5.", "",
+        *rerank_lines(rerank),
         f"Para reproducir, ejecutar `{' '.join(['python -m src.report.f120_gamma', *argv])}`.", ""]
     return "\n".join(lines)
+
+
+
+def rerank_lines(rerank):
+    if rerank is None:
+        return ["## Con el mismo re-ranking", "",
+                "Pendiente: falta la frontera de re-ranking de los dos modelos (ver el docstring del módulo).", ""]
+    ci = rerank["intervals"]
+    ci = ci[ci.metric.isin(["ndcg", "abs_delta_median", "delta_median"])][["scope", "metric", "estimate", "lo", "hi"]]
+    return ["## Con el mismo re-ranking", "",
+            "Re-ranking por mediana de F12.2 (top-100 propio, misma grilla de λ y misma tolerancia frente a SASRec),",
+            "con el λ que la regla de ADR-010 eligió para cada modelo en validation. Frontera completa en",
+            "[reranking.md](reranking.md). Diferencias pareadas por usuario γ = 0 − γ = 0,5:", "",
+            _table(ci), ""]
 
 
 if __name__ == "__main__":

@@ -140,3 +140,23 @@ def test_short_training_run_is_finite_and_reduces_loss():
         losses.append(loss.item())
     assert all(np.isfinite(losses)) and losses[-1] < losses[0]
     assert step.training_state()["batches"] == 20
+
+
+@pytest.mark.parametrize("flags, expected_batch", [([], None), (["--dry-run"], 32), (["--batch-size", "64"], 64)])
+def test_cli_uses_selected_sasrec_budget_and_supports_overrides(monkeypatch, tmp_path, flags, expected_batch):
+    from types import SimpleNamespace
+    from src.data.config import load_config
+    from src.models.weighted_ce import train as cli
+
+    cfg = load_config()
+    monkeypatch.setattr(cli, "load_temporal_dataset", lambda cut: SimpleNamespace(cfg=cfg))
+
+    def capture_training(self, data):
+        self.history = {"status": "ok", "best": {"epoch": 0}}
+        return self
+
+    monkeypatch.setattr(cli.WeightedCERecommender, "fit", capture_training)
+    rec = cli.main(["--run-dir", str(tmp_path), *flags])
+    selected = cfg["sequential"]["selected"]
+    assert rec.train["batch_size"] == (expected_batch or selected["batch_size"])
+    assert rec.train["lr"] == selected["lr"]

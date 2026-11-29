@@ -79,8 +79,11 @@ def main(argv=None):
         values = {"n_train_users": args.n_users, "n_val_users": args.n_val_users, "max_epochs": args.max_epochs,
                   "limit": args.limit, "batch_size": args.batch_size, "seed": args.seed, "patience": args.patience,
                   "log_every": args.log_every, "lr": args.lr}
-        overrides = ({"n_train_users": 80, "n_val_users": 80, "max_epochs": 2, "limit": 2048,
-                      "batch_size": 32, "log_every": 8} if args.dry_run else {})
+        selected = data.cfg["sequential"]["selected"]
+        overrides = {"batch_size": selected["batch_size"], "lr": selected["lr"]}
+        if args.dry_run:
+            overrides.update(n_train_users=80, n_val_users=80, max_epochs=2, limit=2048,
+                             batch_size=32, log_every=8)
         overrides.update(spec.get("train") or {})
         overrides.update({k: v for k, v in values.items() if v is not None})
         tcfg = train_config(data.cfg, **overrides)

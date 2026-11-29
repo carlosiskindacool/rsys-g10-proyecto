@@ -62,3 +62,9 @@ def test_epoch_table_reports_y_equals_r():
     assert table.selected.tolist() == [False, True]
     assert table.max_y_minus_r.max() == pytest.approx(0.0)
     assert isinstance(table, pd.DataFrame)
+
+
+def test_rerank_comparison_is_skipped_without_frontier(tmp_path):
+    opts = {"out": tmp_path, "rerank": tmp_path}
+    assert m.reranked(opts, None, None, None, {}) is None
+    assert "Pendiente" in "\n".join(m.rerank_lines(None))

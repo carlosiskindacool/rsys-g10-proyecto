@@ -672,3 +672,13 @@ SAC de Xin entrenado con la recortada de ADR-016, con los datos, la muestra, γ 
 ### 2026-11-29 · Avance de #120 y artefactos para el contraste directo
 
 Se incorpora el reporte de Carlos sobre γ = 0 y se comparten las listas completas de validación y el checkpoint de la recortada con γ = 0,5. El paquete permite calcular la diferencia pareada y aplicar el mismo reordenamiento a ambos brazos. #120 sigue en curso. [Reporte](../../reports/f120/README.md) · [Descarga verificada](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/f120-gamma05-seed42).
+
+### 2026-11-29 · Cierre de #120 (F10.6)
+
+Con los artefactos de Elías, Carlos completó el contraste pareado γ = 0 − γ = 0,5 en validación. Sin re-ranking, γ = 0
+tiene 1,81 pp menos de desajuste (IC [−2,10, −1,50], los tres grupos excluyen cero) y 0,0010 menos de nDCG. Con el
+mismo re-ranking de F12.2 (λ = 0,1 en ambos) el desajuste se iguala (−0,007 pp, IC [−0,037, 0,021]). Con la recortada,
+el bootstrap no aporta a la mitigación. Es una semilla por brazo, en máquinas distintas, y se informa como
+observación offline. `src/report/f120_gamma.py` agrega la comparación tras el re-ranking; la frontera usa
+[reports/f120/rerank.yaml](../../reports/f120/rerank.yaml), que es la grilla de F12.2 sin cambios.
+[Reporte](../../reports/f120/README.md) · [Frontera](../../reports/f120/reranking.md).

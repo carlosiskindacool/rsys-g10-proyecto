@@ -667,3 +667,8 @@ La #121 completó el presupuesto de SASRec con la recortada de ADR-016. El contr
 ### 2026-11-29 · SAC frente a SQN con la recortada (#125)
 
 SAC de Xin entrenado con la recortada de ADR-016, con los datos, la muestra, γ y el presupuesto de SQN-Bias, cumple la tolerancia de calidad y baja el desajuste frente a SQN-B, pero no se separa de SASRec y queda sobre el control ponderado de #121. No pasa a la comparación central, no se abre un barrido adicional y no corresponde la ablación de γ dentro de SAC. La regla de decisión se escribió después de ver las cifras de validación y queda como propuesta para el equipo. [Reporte reproducible](../../reports/sac_comparison.md).
+
+
+### 2026-11-29 · Avance de #120 y artefactos para el contraste directo
+
+Se incorpora el reporte de Carlos sobre γ = 0 y se comparten las listas completas de validación y el checkpoint de la recortada con γ = 0,5. El paquete permite calcular la diferencia pareada y aplicar el mismo reordenamiento a ambos brazos. #120 sigue en curso. [Reporte](../../reports/f120/README.md) · [Descarga verificada](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/f120-gamma05-seed42).

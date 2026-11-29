@@ -230,3 +230,15 @@ def test_direct_sac_api_refuses_to_overwrite_existing_runs(tmp_path):
     with pytest.raises(ValueError,match="empty"):
         rec.fit(None)
     assert p.read_bytes()==b"existing SQN checkpoint"
+
+
+def test_explicit_profile_reward_replaces_the_config_reward():
+    from src.models.sac.recommender import load_sac_config
+    from src.models.sac.train import _method_params
+    spec = load_sac_config("config/sac_b_candidate.yaml")
+    assert spec["sac"]["reward"] == {"discover": 1.0, "relisten": 2.0}
+    profile = {"candidate": "relative_clipped", "alpha": 0.328683}
+    params = _method_params(spec, reward=profile)
+    assert "reward" not in params and params["warmup_updates"] == 384
+    assert _method_params(spec, reward=None)["reward"] == {"discover": 1.0, "relisten": 2.0}
+    assert spec["sac"]["reward"] == {"discover": 1.0, "relisten": 2.0}  # config is not mutated

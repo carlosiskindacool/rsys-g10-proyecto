@@ -1,0 +1,24 @@
+parámetro,SQN-Bias,SAC-Bias,SAC-B,rol
+loss,sqn_next_item_cross_entropy+td,xin_sac_raw_q_weighted_ce+td,xin_sac_raw_q_weighted_ce+td,mecanismo
+training_mode,—,xin_sac,xin_sac,mecanismo
+warmup_updates,—,384,384,mecanismo
+q_weight_mode,—,raw,raw,mecanismo
+negative_q,—,allow,allow,mecanismo
+td_weight,—,1.0,1.0,mecanismo
+selection_start_update,—,385,385,mecanismo
+inference_head,—,supervised_a,supervised_a,mecanismo
+optimizer,adam,adam,adam,fijo
+lr,0.001,0.001,0.001,fijo
+batch_size,512,512,512,fijo
+max_epochs,20,20,20,fijo
+patience,6,6,6,fijo
+eval_every,1,1,1,fijo
+seed,42,42,42,fijo
+n_train_users,10000,10000,10000,fijo
+n_val_users,5000,5000,5000,fijo
+limit,—,—,—,fijo
+train_users_md5,1f3417c436b0bc0dd32dc35e66eaed8e,1f3417c436b0bc0dd32dc35e66eaed8e,1f3417c436b0bc0dd32dc35e66eaed8e,fijo
+gamma,0.5,0.5,0.5,fijo
+target_every,1000,1000,1000,fijo
+double_q,swap,swap,swap,fijo
+reward,relative_clipped α=0.328683,relative_clipped α=0.328683,"B=(1,2)",fijo

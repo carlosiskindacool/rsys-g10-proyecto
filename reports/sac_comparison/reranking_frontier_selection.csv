@@ -1,0 +1,2 @@
+model,lambda,n_passing,upper_edge,abs_delta,ndcg,drop_all
+SAC_Bias,0.1,8,False,2.213197330311044,0.19359520190258941,0.04635837468295378

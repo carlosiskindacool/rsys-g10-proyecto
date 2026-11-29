@@ -1,0 +1,183 @@
+{
+  "cut": "val",
+  "users": 115779,
+  "k": 10,
+  "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+  "training": {
+    "model": "SAC",
+    "label": "SAC-Xin(W=50, d=64, L=2, gamma=0.5, warmup=384)",
+    "k": 10,
+    "seed": 42,
+    "cut": "val",
+    "history": "train",
+    "exclude_seen": true,
+    "params_fit_on": "train",
+    "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+    "protocol": "ADR-007",
+    "users": 5000,
+    "users_md5": "1bb1f0f4c049d8362ff69a2789a83013",
+    "arch": {
+      "n_items": 56512,
+      "window": 50,
+      "d": 64,
+      "heads": 2,
+      "layers": 2,
+      "dropout": 0.2
+    },
+    "train": {
+      "optimizer": "adam",
+      "lr": 0.001,
+      "batch_size": 512,
+      "max_epochs": 20,
+      "patience": 6,
+      "eval_every": 1,
+      "log_every": 200,
+      "seed": 42,
+      "n_train_users": 10000,
+      "n_val_users": 5000,
+      "limit": null,
+      "selection_start_update": 385,
+      "train_users_md5": "1f3417c436b0bc0dd32dc35e66eaed8e",
+      "loss": "xin_sac_raw_q_weighted_ce+td",
+      "gamma": 0.5,
+      "target_every": 1000,
+      "reward": {
+        "version": "profile_median_v1",
+        "candidate": "relative_clipped",
+        "alpha": 0.328683,
+        "discover": 1.0,
+        "relisten": 2.0
+      },
+      "double_q": "swap",
+      "training_mode": "xin_sac",
+      "warmup_updates": 384,
+      "q_weight_mode": "raw",
+      "negative_q": "allow",
+      "td_weight": 1.0,
+      "td_reduction": "mean_squared_error",
+      "optimizer_transition": "preserve",
+      "inference_head": "supervised_a",
+      "exact_resume": false
+    },
+    "checkpoint": "model.pt",
+    "training_state": {
+      "completed_updates": 129409,
+      "warmup_updates": 384,
+      "last_phase": "sac",
+      "next_phase": "sac",
+      "updates_by_phase_and_network": {
+        "sqn": {
+          "a": 194,
+          "b": 190
+        },
+        "sac": {
+          "a": 64269,
+          "b": 64756
+        }
+      },
+      "weighted_updates": 129025
+    },
+    "checkpoint_training_state": {
+      "completed_updates": 88543,
+      "warmup_updates": 384,
+      "last_phase": "sac",
+      "next_phase": "sac",
+      "updates_by_phase_and_network": {
+        "sqn": {
+          "a": 194,
+          "b": 190
+        },
+        "sac": {
+          "a": 43812,
+          "b": 44347
+        }
+      },
+      "weighted_updates": 88159
+    },
+    "best": {
+      "epoch": 12,
+      "ndcg": 0.20487869217192742,
+      "recall": 0.10223840213657748,
+      "training_state": {
+        "completed_updates": 88543,
+        "warmup_updates": 384,
+        "last_phase": "sac",
+        "next_phase": "sac",
+        "updates_by_phase_and_network": {
+          "sqn": {
+            "a": 194,
+            "b": 190
+          },
+          "sac": {
+            "a": 43812,
+            "b": 44347
+          }
+        },
+        "weighted_updates": 88159
+      }
+    },
+    "status": "early_stop",
+    "epochs_run": 19,
+    "seconds": 32113.19275379181,
+    "device": "mps"
+  },
+  "provenance": {
+    "base_commit": "4cabd42260109c54b142f3bfb5b975c96dcc85ff",
+    "source_sha256": {
+      "src/models/sac/loss.py": "4fdf85e0d313df6f5e87b7c1129785ad38c28eeed77c8ded464259931d92e47d",
+      "src/models/sac/monitor.py": "920400742785a758bf9b0d65aab1b4844a3b9a212ebe598856c35a6df11db5c2",
+      "src/models/sac/recommender.py": "a83bc53390cc488e840abaa05cc5811653109b56f6e4058fc531a5a7bb3ed70e",
+      "src/models/sac/train.py": "43ae3eb0716e3de15f18de87b1ec077c7eaf0be25cb8e94d7560ef2e8574e1b7",
+      "src/models/sqn/model.py": "8fa8d14a68ce07f574dcedffac955e485b3ce0ad0aae7fcbe3186de21c508103",
+      "src/models/sqn/loss.py": "226493a40015c5aa87fb626b02d484de314a9ba8e7d13fdcff023d6ae61027a0",
+      "src/models/sqn/data.py": "0106d337b5bb4b7a9cbf9c3ffb05026e0b1f75ada6683546e8c80087687dea12",
+      "src/models/sqn/profile_reward.py": "ecb8373d8dd6da848431b5a00487061761a353ea65ab51c17536b8bb07d02ac4",
+      "src/models/sequential/train.py": "8ab65acfde50739ed5823d59dac7ee0dbb436a90697c498ca76100f9b9efa2cf",
+      "src/models/sequential/recommender.py": "2a08da8dc39336c7281daa9183e2db084ef034f3338c5baba0930e79986885c8",
+      "src/models/sequential/sasrec.py": "149d276788581fa5d2b46422a9a620d6ff1ca6ffeba5a848e7c7e93d0a416103",
+      "config/data.yaml": "099d826b81c8d64d068fc85d854f6aeb56ef5ef93fe72f75ab0b019c03b806e2"
+    },
+    "python": "3.12.16",
+    "torch": "2.15.0",
+    "platform": "macOS-15.7.3-arm64-arm-64bit",
+    "requested_device": "mps",
+    "arguments": [
+      "--config",
+      "config/sac_b_candidate.yaml",
+      "--reward-config",
+      "reports/f54_calibration/rewards/relative_clipped_15pct.yaml",
+      "--gamma",
+      "0.5",
+      "--device",
+      "mps",
+      "--run-dir",
+      "data/processed/runs/sac_clipped/full_T384_seed42"
+    ]
+  },
+  "sources": {
+    "SASRec": {
+      "lists": "data/processed/runs/temporal/val/SASRec_eval",
+      "topk_sha256": "94cac1634ae55be813caa21040d3ee49f24346aec777547ea31b3d62016570f6",
+      "checkpoint_sha256": "051f818d52bca81088b20de90e8134e7552bcd4f2944bceda79bbe60eeda725d"
+    },
+    "SQN-B": {
+      "lists": "data/processed/runs/temporal/val/SQN_eval",
+      "topk_sha256": "bf1a2558a01ef477b71b2b7f5b3f162458cb9b5b9a793b017eb88080cf5db170",
+      "checkpoint_sha256": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2"
+    },
+    "SAC-Bias": {
+      "lists": "data/processed/runs/sac_clipped/eval_val_full_T384_seed42",
+      "topk_sha256": "7c92efe152444ed42a3ac00a2d977b9d4700e82963ab904244d68d7b8420b40b",
+      "checkpoint_sha256": "695971986da3b81c3b90ad1cc10f4684ccb69173d8137036a2f55de0ba9e7af5"
+    }
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 0,
+    "alpha": 0.05
+  },
+  "selection_ndcg_recorded": 0.20487869217192742,
+  "selection_ndcg_reloaded": 0.20487869217192742,
+  "monitor_nonfinite_values": 0,
+  "reward_sha256": "7b5a98c30919547c14b310f7b12ff519afd5690e43440991f207b11541fa8e90"
+}

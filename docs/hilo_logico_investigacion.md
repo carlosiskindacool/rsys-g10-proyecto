@@ -184,7 +184,7 @@ resultado sea nulo o contradiga la expectativa.
 | E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto y dos corridas completas en validación; candidata de controles fijada en ADR-016. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
 | E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
 | E6 | Supervisión ponderada por recompensa inmediata. | #121 evaluada en validación completa, semilla 42. | [Reporte, métricas por grupo y bootstrap pareado](../reports/f121/README.md). | La recortada aplicada a la pérdida supervisada bajó el desajuste de 54,77% a 52,64% frente a SASRec y cumplió la tolerancia de calidad en los cuatro cortes. |
-| E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
+| E7 | SAC de Xin frente a SQN. | F10.9 completa: SAC con B y con la recortada de ADR-016 a presupuesto completo, validation, semilla 42. | [Comparación con la recortada](../reports/sac_comparison.md), [comparación completa B](../reports/sac_b_full_comparison.md), [guía](sac_xin.md) | Con la misma recompensa recortada, SAC-Bias baja el desajuste frente a SQN-B (−1,13 pp, IC excluye cero) y queda 2,5 puntos bajo SQN-Bias, pero no se separa de SASRec (−0,22 pp, IC incluye cero) y queda sobre WeightedCE (52,64). No pasa a la comparación central. |
 | E8 | Resultados por grupo e historial, con intervalos pareados por usuario. | Pendiente F13.2/F16. | Por completar. | Contrastar H3 y documentar el alcance de una sola semilla. |
 | E9 | Síntesis final con calidad, desajuste y costo. | Pendiente F14/F16. | Por completar. | Responder la pregunta original con el alcance permitido por los resultados. |
 
@@ -266,6 +266,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-26 | E3 pasa a evidencia: frontera del re-ranking en validation y λ elegido para SASRec y SQN. | [reports/reranking.md](../reports/reranking.md); grilla fijada antes de los resultados en config/rerank_frontier.yaml. |
 | 2026-11-27 | GRU-CE (F5.6) se agrega a E1. | Corrida completa en validation registrada en docs/gru_ce_baseline.md; reporte final regenerado sin cambios en las cifras previas. |
 | 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
+| 2026-11-29 | E7 completa: con la recortada, SAC no supera a SASRec ni al control ponderado; no pasa a la comparación central. | [reports/sac_comparison.md](../reports/sac_comparison.md); una semilla, solo validation. |
 | 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
@@ -488,3 +489,26 @@ Elías retiró las réplicas adicionales por semilla de la entrega para prioriza
 ### 2026-11-28 · El control ponderado reduce el desajuste frente a SASRec
 
 WeightedCE bajó la mediana del desajuste absoluto de 54,77% a 52,64% en los 115.779 usuarios de validación. La reducción fue de 2,13 puntos porcentuales (IC95% de 1,85 a 2,39) y apareció en los tres grupos. El nDCG global pasó de 0,2030 a 0,2027. El grupo middle registró la mayor caída relativa de nDCG (0,31%), dentro del límite acordado de 5%. En esta semilla, aplicar la señal inmediata a la pérdida supervisada obtuvo menor desajuste que SASRec, SQN-B y SQN con la misma recompensa recortada. Cada contraste con SQN compara objetivos de entrenamiento distintos. El siguiente control del mecanismo es la comparación con SAC de Xin bajo la recompensa congelada. [Reporte reproducible](../reports/f121/README.md).
+
+### 2026-11-29 · Con la misma recompensa, SAC baja el desajuste respecto de SQN, pero no supera a SASRec (#125)
+
+- Hipótesis/registro afectado: H5 y E7.
+- Evidencia: [reporte reproducible](../reports/sac_comparison.md). SAC de Xin con T = 384 y la recortada al 15 % de
+  ADR-016; mismos datos, muestra, arquitectura, γ = 0,5, presupuesto máximo y regla de selección que SQN-Bias.
+  Corrida `sac_clipped/full_T384_seed42`, 19 épocas con parada por paciencia, checkpoint de la época 13. Semilla 42,
+  115.779 usuarios de validation; test no se usó.
+- Observación: la mediana de |Δ_u| fue 54,55 %. Frente a SQN-B bajó 1,13 pp (IC95 % de −1,39 a −0,81) con
+  0,0014 menos de nDCG. Frente a SASRec la diferencia global fue −0,22 pp, con un IC que incluye cero (−0,51 a 0,10).
+  Sin pareo, SQN-Bias marcó 57,09 % y WeightedCE 52,64 %. Q se mantuvo acotado (media final 2,7), sin valores no
+  finitos, y la fracción de pesos negativos del actor bajó de 6 % al activar SAC a menos de 0,1 %.
+- Calidad y usuarios: cumple la tolerancia de 5 % global y en los tres grupos. El desajuste baja en middle
+  (−1,19 pp) y mainstream (−0,51 pp), pero sube en niche (+1,12 pp, IC excluye cero) frente a SASRec.
+- Interpretación: la misma señal produce efectos de signo opuesto según el mecanismo. En SQN, la recortada sube el
+  desajuste; en SAC, que pondera la pérdida supervisada con Q, lo baja hasta el nivel de SASRec. Es compatible con
+  la hipótesis del canal, pero el control más directo, la ponderación inmediata de #121, logra más con menos
+  maquinaria. Con re-ranking, SAC-Bias llega a 2,21 %, similar a SQN-B (2,16 %) y por debajo de SASRec y WeightedCE, que se
+  quedan en 6,3 %; el re-ranking domina el resultado en los cuatro modelos.
+- Cambio al hilo: SAC no pasa a la comparación central y no corresponde la ablación de γ dentro de SAC. La regla de
+  decisión se escribió después de ver las cifras y queda propuesta para el equipo.
+- Próximo paso: integrar E6 y E7 en la síntesis (F14/F16). No se abre un barrido adicional de T, semillas ni
+  recompensas para SAC.

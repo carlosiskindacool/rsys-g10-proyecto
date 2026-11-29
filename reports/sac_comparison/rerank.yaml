@@ -1,0 +1,35 @@
+# F10.9 (#125): frontier of SAC-Bias with the F12.2 grid; only `frontier.models` changes.
+k: 10
+n_candidates: 100
+normalization: pool_softmax
+candidate_order: score_desc_item_idx_asc
+selection_order: q_desc_raw_desc_item_idx_asc
+population_order: popularity_asc_item_idx_asc
+users: 0
+batch_size: 16
+device: cpu
+lambdas:
+- 0
+- 0.001
+- 0.003
+- 0.01
+- 0.02
+- 0.03
+- 0.05
+- 0.1
+- 0.3
+- 1
+smoke_lambdas:
+- 0.0
+- 0.1
+smoke_users: 64
+benchmark_users: 64
+benchmark_sizes:
+- 20
+- 50
+- 100
+benchmark_lambda: 0.1
+frontier:
+  models:
+  - SAC_Bias
+  reference_run: SASRec_eval

@@ -183,7 +183,7 @@ resultado sea nulo o contradiga la expectativa.
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; diagnóstico extendido F7.2/F7.4 pendiente. | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada con pruebas exhaustivas y smoke; frontera F12.2 pendiente. | [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Exactitud solo en pool y prueba funcional; no seleccionar lambda ni afirmar mejora generalizable desde el smoke. |
 | E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto de cinco configuraciones completado en validación; #64 pendiente. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
-| E5 | Gamma=0 vs gamma=0.5. | Pendiente F10.6. | Por completar. | Contrastar H4. |
+| E5 | Gamma=0 vs gamma=0.5. | F10.6 en curso: γ = 0 entrenada y evaluada en validation; faltan la comparación pareada con γ = 0,5 y la comparación tras el re-ranking. | [reports/f120](../reports/f120/README.md) | Con la recortada al 15 %, γ = 0 cumple calidad y baja la mediana de \|Δ_u\| 0,40 puntos frente a SQN-B (IC [−0,67, −0,12]); γ = 0,5 la subía 1,41. Comparación indirecta, una semilla por brazo y máquinas distintas: no contrasta H4 todavía. |
 | E6 | Supervisión ponderada sin Q. | Pendiente F10.10/F10.7. | Por completar. | Delimitar el aporte frente a una señal inmediata. |
 | E7 | SAC de Xin frente a SQN. | F10.8 verificada; prepiloto y entrenamiento B completo de F10.9 ejecutados; comparación anti-sesgo pendiente. | [Guía](sac_xin.md), [prepiloto](../reports/sac_b_pilot.md), [comparación completa B](../reports/sac_b_full_comparison.md) | Con B y una semilla, SAC no mejora el compromiso frente a SQN al presupuesto completo: menor calidad y mayor desajuste. La ventaja del prepiloto pequeño no basta para promoverlo. |
 | E8 | Resultados por grupo e historial, con réplicas. | Pendiente F13.2/F15. | Por completar. | Contrastar H3 y robustez de H1/H2. |
@@ -266,6 +266,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-24 | Implementaciones #118/#119/#122 verificadas y referencia adicional #129 registrada. | ADR-011 y docs/handoff_carlos.md; entrenamientos completos y frontera pendientes. |
 | 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
 | 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
+| 2026-11-28 | E5: γ = 0 con la recortada no aumenta el desajuste frente a SQN-B, a diferencia de γ = 0,5. Observación preliminar para H4. | [reports/f120](../reports/f120/README.md); comparación no pareada entre brazos, una semilla, solo validation. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
 
@@ -415,3 +416,36 @@ Al mantener fijos los mismos 1.000 usuarios del piloto, la recompensa también a
   candidatas. Los controles responden si otro canal de entrenamiento cambia ese resultado.
 - Límites: una semilla; el orden entre candidatas cambió entre el piloto y el presupuesto completo, y la
   diferencia entre ambas no se comparó de forma pareada. El checkpoint de la recortada está en la máquina de Elías.
+
+### 2026-11-28 · Con γ = 0 la recortada deja de aumentar el desajuste (#120, preliminar)
+
+- Registro afectado: E5 y H4; también la hipótesis del canal de E4.
+- Evidencia: [reporte reproducible](../reports/f120/README.md), con manifiesto, CSV pareados y pérdidas por época
+  (`python -m src.report.f120_gamma`). Configuración de [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md)
+  con un único cambio, γ = 0: recompensa `relative_clipped_15pct` (SHA-256 `7b5a98c3…`, verificada contra el
+  manifiesto de f54_full), semilla 42, 10.000 usuarios de train, 5.000 para elegir checkpoint, Double Q `swap`,
+  máximo 20 épocas y paciencia 6. Entrenada en un MacBook Air M4 (MPS), commit `b6ae6e3`, 7 h 22 min. Corrió las
+  20 épocas; se eligió la 17 (contada desde 1), nDCG 0,2050 en la muestra. La recarga reproduce el 100 % de las
+  listas de la muestra. El monitor confirma que el objetivo de Q es la recompensa (y − r = 0 en todos los lotes)
+  y la Q media converge a 1,315, cerca de la recompensa media de 1,322. Solo validation; test no se leyó.
+- Observación: en los 115.779 usuarios, γ = 0 cumple la tolerancia de calidad frente a SASRec en los cuatro cortes
+  (nDCG 0,2043; SQN-B 0,2047, diferencia pareada −0,0004, IC [−0,0007, 0,0000]). La mediana de |Δ_u| baja de
+  55,68 % a 55,28 % (−0,40 puntos, IC [−0,67, −0,12]); por grupo, niche −0,39 [−0,95, 0,17], middle
+  −0,48 [−0,98, −0,02] y mainstream −0,16 [−0,67, 0,35]. La mediana con signo baja de 15,4 % a 14,5 %
+  (−0,86, IC [−1,23, −0,40]). Con γ = 0,5, la misma recompensa subía |Δ_u| 1,41 puntos (IC [1,11, 1,71]) y la
+  mediana con signo 5,3.
+- Interpretación: si la diferencia se sostiene, el aumento del desajuste aparece cuando la penalización se
+  propaga en el tiempo por el bootstrap de Q y no cuando Q solo aprende la recompensa inmediata. Eso es coherente
+  con la hipótesis del canal, pero no la prueba. Tres límites impiden afirmarlo: (1) los dos brazos se compararon
+  contra el mismo SQN-B y no entre sí, así que la brecha de ~1,8 puntos no tiene intervalo propio; (2) el
+  bootstrap mide variación entre usuarios, no entre entrenamientos, y hay una corrida por brazo; (3) γ = 0,5 se
+  entrenó en otra máquina, y en MPS el entrenamiento no es determinista. Parte de la brecha podría ser ruido de
+  entrenamiento. La mejora de γ = 0 frente a SQN-B es chica (0,4 puntos sobre 55) y no es una mitigación
+  relevante.
+- Cambio al hilo: H1 sigue negativa. E5 tiene una observación preliminar a favor de que el bootstrap empeora el
+  desajuste con esta recompensa; no se usa todavía para afirmar H4.
+- Próximo paso: pedir a Elías la carpeta `data/processed/runs/f54_full/` (listas de la cohorte completa y
+  checkpoint de γ = 0,5) para la comparación pareada (`--gamma05-eval`) y para comparar ambos tras el mismo
+  re-ranking de F12.2. Las réplicas por semilla (F15) quedaron diferidas como trabajo futuro, así que la
+  variación entre entrenamientos no se medirá: la conclusión de E5 tendrá que declararse condicionada a una
+  corrida por brazo.

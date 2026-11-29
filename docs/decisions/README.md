@@ -629,3 +629,14 @@ recomendación de Carlos es usar una penalización (opción B del hilo lógico),
 desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
 El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
 previo de test.
+
+### 2026-11-28 · #120: γ = 0 con la recortada (parcial)
+
+Carlos entrenó SQN-Bias con la configuración de [ADR-016](ADR-016-configuracion-sqn-bias-controles.md) y γ = 0
+(MacBook Air M4, MPS, 7 h 22 min, 20 épocas). En validation cumple calidad frente a SASRec y baja la mediana de
+|Δ_u| 0,40 puntos frente a SQN-B (IC [−0,67, −0,12]), mientras γ = 0,5 la subía 1,41. Es una comparación
+indirecta con una semilla por brazo, entrenados en máquinas distintas: no se toma como evidencia de H4 todavía.
+Nuevo `src/report/f120_gamma.py` ([reporte](../../reports/f120/README.md)); con `--gamma05-eval` agrega la
+comparación pareada. Pendiente: la carpeta `data/processed/runs/f54_full/` de Elías, para la comparación pareada y
+la comparación tras el re-ranking. #120 sigue en curso.
+

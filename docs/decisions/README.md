@@ -623,3 +623,20 @@ el mayor aumento en niche. Ninguna de las dos candidatas cumple el objetivo conj
 ahora acepta `--case/--run-dir/--out/--eval-dir`; sin argumentos reproduce el reporte de la recortada.
 [Reporte](../../reports/f64_full/README.md). Pendiente: acordar con Diego la configuración de los controles; la
 recomendación de Carlos es usar una penalización (opción B del hilo lógico), no B.
+
+**Cierre de #64.** [ADR-016](ADR-016-configuracion-sqn-bias-controles.md): Carlos fija la recortada al 15 %
+(α = 0,328683) como configuración de los controles #120, #121 y #125. Es la candidata que menos aumentó el
+desajuste frente a SQN-B y la de mayor nDCG; ninguna lo redujo, así que no se presenta como mitigación lograda.
+El ADR registra recompensa, escala, γ, presupuesto, semilla, datos, versión, criterio de checkpoint y el uso
+previo de test.
+
+### 2026-11-28 · #120: γ = 0 con la recortada (parcial)
+
+Carlos entrenó SQN-Bias con la configuración de [ADR-016](ADR-016-configuracion-sqn-bias-controles.md) y γ = 0
+(MacBook Air M4, MPS, 7 h 22 min, 20 épocas). En validation cumple calidad frente a SASRec y baja la mediana de
+|Δ_u| 0,40 puntos frente a SQN-B (IC [−0,67, −0,12]), mientras γ = 0,5 la subía 1,41. Es una comparación
+indirecta con una semilla por brazo, entrenados en máquinas distintas: no se toma como evidencia de H4 todavía.
+Nuevo `src/report/f120_gamma.py` ([reporte](../../reports/f120/README.md)); con `--gamma05-eval` agrega la
+comparación pareada. Pendiente: la carpeta `data/processed/runs/f54_full/` de Elías, para la comparación pareada y
+la comparación tras el re-ranking. #120 sigue en curso.
+

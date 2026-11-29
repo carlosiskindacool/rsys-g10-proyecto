@@ -1872,7 +1872,7 @@ phases:
       - id: F10.9
         issue: 125
         name: Comparar SAC y SQN con recompensa y presupuesto fijos
-        status: in_progress
+        status: done
         track: Experiments
         team_track: C
         owner: dgolzm

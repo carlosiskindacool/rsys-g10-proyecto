@@ -315,6 +315,7 @@ Control supervisado ponderado (#127) implementado en `src/models/weighted_ce/`: 
 CE por ejemplo ponderada por `r / mean(r)` del batch. La transformación vive en `config/weighted_ce.yaml`
 (recompensa negativa o suma cero detienen la corrida). Sin `--reward-config` usa B. Usa un directorio nuevo por corrida:
 El experimento de #121 se documenta en el [reporte del control ponderado](reports/f121/README.md).
+La comparación SAC frente a SQN con la recortada (#125) está en el [reporte de SAC](reports/sac_comparison.md); se regenera con `python -m src.report.sac_comparison`.
 
 ```bash
 .venv/bin/python -m src.models.weighted_ce.train --dry-run --device auto

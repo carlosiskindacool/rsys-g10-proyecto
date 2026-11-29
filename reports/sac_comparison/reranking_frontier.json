@@ -1,0 +1,51 @@
+{
+  "task": "F12.2 #123",
+  "cut": "val",
+  "k": 10,
+  "n_candidates": 100,
+  "lambdas": [
+    0.0,
+    0.001,
+    0.003,
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.1,
+    0.3,
+    1.0
+  ],
+  "users": 115779,
+  "cohort_sha256": "be8952da5001af973599e1b8e707468e1ad7f3c2ada3cc774ac7e1ee287b12be",
+  "split_fingerprint": "acc206cba619c281738a7c159dc7bb50",
+  "config": "reports/sac_comparison/rerank.yaml",
+  "config_sha256": "440de48548f3d4a77c08b1d10174c8178fcdf6b04ae2b6866e033bf80274bc1c",
+  "quality": {
+    "reference": "SASRec_eval",
+    "max_relative_ndcg_drop": 0.05
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 0,
+    "alpha": 0.05
+  },
+  "sources": {
+    "reference": {
+      "run": "data/processed/runs/temporal/val/SASRec_eval",
+      "topk_sha256": "94cac1634ae55be813caa21040d3ee49f24346aec777547ea31b3d62016570f6",
+      "config_sha256": "db5b65c83a6e356fe95672ad6c0b6dd91e10bc69d7c9aee698d7f7ef92c48b59"
+    },
+    "SAC_Bias": {
+      "run": "data/processed/runs/rerank_frontier/val/SAC_Bias",
+      "run_config_sha256": "09c9ab1c134e208a3e7c9f5ba010e6b4d1d65b8dbdad1dab5da0be06f4db25e4",
+      "checkpoint": "data/processed/runs/sac_clipped/full_T384_seed42",
+      "checkpoint_sha256": "695971986da3b81c3b90ad1cc10f4684ccb69173d8137036a2f55de0ba9e7af5",
+      "candidates_sha256": "21f48273743e0de4c0e53acdcacc2f9f53a56f06b90e57d9c08eeefb317da7a1",
+      "device": "cpu",
+      "platform": "macOS-15.7.3-arm64-arm-64bit",
+      "generation_seconds": 112.2559114579999
+    }
+  },
+  "lambda0_vs_reference": {},
+  "selection": "validation only; test never read"
+}

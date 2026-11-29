@@ -663,3 +663,7 @@ Por decisión de Elías se difieren las réplicas de entrenamiento de F15 (#70).
 ### 2026-11-28 · Evaluación del control supervisado ponderado
 
 La #121 completó el presupuesto de SASRec con la recortada de ADR-016. El control mejoró el desajuste respecto al historial en niche, middle y mainstream, con nDCG dentro de la tolerancia de ADR-010. Se utilizaron la semilla 42 y la cohorte completa de validación. [Reporte reproducible](../../reports/f121/README.md).
+
+### 2026-11-29 · SAC frente a SQN con la recortada (#125)
+
+SAC de Xin entrenado con la recortada de ADR-016, con los datos, la muestra, γ y el presupuesto de SQN-Bias, cumple la tolerancia de calidad y baja el desajuste frente a SQN-B, pero no se separa de SASRec y queda sobre el control ponderado de #121. No pasa a la comparación central, no se abre un barrido adicional y no corresponde la ablación de γ dentro de SAC. La regla de decisión se escribió después de ver las cifras de validación y queda como propuesta para el equipo. [Reporte reproducible](../../reports/sac_comparison.md).

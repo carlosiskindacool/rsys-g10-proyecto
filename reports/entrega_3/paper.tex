@@ -1,0 +1,274 @@
+%%
+%% Paper final (H3) del grupo 10, IIC3633 Sistemas Recomendadores.
+%% Basado en la plantilla `sigconf.tex' de acmart (samples.dtx), renombrada
+%% según exige su licencia.
+%%
+%% Estructura: esqueleto propuesto para 8 planas, referencias incluidas.
+%% Cada sección indica su extensión objetivo. En los textos de guía, lo que
+%% va en negrita ya está en el póster. Reemplazar cada guía por el texto final.
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+
+\documentclass[sigconf, language=spanish]{acmart}
+
+%% Paquetes y macros propios: siempre después de \documentclass.
+\usepackage{booktabs,amsmath,xcolor}
+\newcommand{\pend}[1]{\textcolor{red}{#1}}
+
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Jerarquía de títulos: sigconf usa la misma fuente para secciones y
+%% subsecciones (\bfseries\Large). Se reduce la subsección a \large.
+\makeatletter
+\def\@subsecfont{\bfseries\large\section@raggedright}
+\makeatother
+
+%% Trabajo de curso: sin formulario de derechos ni referencia ACM.
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[IIC3633]{IIC3633 Sistemas Recomendadores}{Diciembre
+  2026}{Santiago, Chile}
+
+\begin{document}
+
+\title{Mitigación de sesgo de popularidad mediante introducción de
+  recompensa en recomendador secuencial musical}
+
+\author{Carlos Rupallán}
+\email{correo1@uc.cl}
+\affiliation{%
+  \institution{Pontificia Universidad Católica de Chile}
+  \city{Santiago}
+  \country{Chile}}
+
+\author{Diego Lizama}
+\email{correo2@uc.cl}
+\affiliation{%
+  \institution{Pontificia Universidad Católica de Chile}
+  \city{Santiago}
+  \country{Chile}}
+
+\author{Elias Ayaach}
+\email{correo3@uc.cl}
+\affiliation{%
+  \institution{Pontificia Universidad Católica de Chile}
+  \city{Santiago}
+  \country{Chile}}
+
+\renewcommand{\shortauthors}{Rupallán, Lizama y Ayaach}
+
+%% Título + Abstract: 0,25 planas en total.
+\begin{abstract}
+  \textbf{TODO.} Contenido: problema, método, \textbf{resultado negativo
+  de SQN-Bias}, \textbf{el re-ranking sí mitiga}, implicancia. Entre 150
+  y 200 palabras.
+\end{abstract}
+
+\keywords{sesgo de popularidad, recomendación secuencial, aprendizaje
+  reforzado, recomendación musical}
+
+\maketitle
+
+%% Extensión objetivo: 0,75 planas. Modelo: Schirmer et al. (2026), §1.
+\section{Introducción}
+
+\textbf{TODO.} Contenido: motivación (cola larga, usuarios de nicho).
+Brecha: mitigación \emph{in-processing} con aprendizaje reforzado
+\emph{relativa al perfil}. \textbf{Pregunta de investigación}, desglosada
+en RQ. Tres contribuciones. Adelanto de los hallazgos.
+
+%% Extensión objetivo: 1,0 plana. Fuente: docs/literature/related_work.md.
+
+% \textbf{TODO.} Cerrar la sección con un párrafo que posicione el trabajo
+% frente a los anteriores.
+
+% \subsection{Medición del sesgo de popularidad en música}
+
+% \textbf{TODO.} Contenido: Lesota et al.~\cite{lesota2021analyzing},
+% Kowald et al.~\cite{kowald2020unfairness}, UPD~\cite{abdollahpouri2021user}
+% y PCE de Schirmer et al. Calibración y miscalibración por grupos de
+% usuario~\cite{kowald2023study, lesota2023computational}.
+
+% \subsection{Mitigación por post-procesamiento}
+
+% \textbf{TODO.} Contenido: re-ranking tipo
+% xQuAD~\cite{abdollahpouri2019managing}, Calibrated
+% Popularity~\cite{abdollahpouri2021user}, FA*IR y la evaluación con usuarios
+% de Ungruh et al.~\cite{ungruh2024putting}. Taxonomía de mitigaciones del
+% survey de Klimashevskaia et al.~\cite{klimashevskaia2024survey}.
+
+% \subsection{Mitigación in-processing y aprendizaje reforzado}
+
+% \textbf{TODO.} Contenido: DNaIR~\cite{shi2023dnair},
+% PR-entmax~\cite{pembek2026mitigating}, GPTRec con aprendizaje reforzado y
+% LHRL~\cite{lu2026lhrl}.
+
+% \subsection{Aprendizaje reforzado en recomendación secuencial}
+
+% \textbf{TODO.} Contenido: SQN y SAC~\cite{xin2020sqn}; Labarca, Parra y
+% Toro Icarte (2024).
+\section{Estado del arte}
+\label{sec:estado-arte}
+
+El sesgo de popularidad en recomendación se ha estudiado desde dos perspectivas: cómo medirlo, y
+cómo mitigarlo antes, durante o después del entrenamiento. Revisamos ambos con foco en la recomendación musical y en los métodos basados en aprendizaje reforzado (RL), que son la base de nuestra propuesta.
+
+\subsection{Medición del sesgo de popularidad en música}
+
+Lesota et~al.~\cite{lesota2021analyzing} proponen medir el sesgo comparando, para cada
+usuario, la distribución de popularidad de su historial con la de su lista
+recomendada, mediante diferencias relativas de medidas estadísticas como la media y la
+mediana (\%$\Delta$Median). Muestran que distintos algoritmos amplifican la popularidad en grados muy distintos y que el efecto difiere entre grupos de
+usuarios. Kowald et~al.~\cite{kowald2020unfairness} reproducen este tipo de análisis en Last.fm segmentando a los usuarios según qué tan \textit{mainstream} es su
+consumo, concluyendo que los usuarios de nicho reciben las recomendaciones de peor calidad.
+Abdollahpouri et~al.~\cite{abdollahpouri2021user} formalizan la misma idea como una desviación entre la proporción de ítems populares, intermedios y de
+cola larga del perfil y de la lista (UPD). Más recientemente, Schirmer et~al.~\cite{schirmer2026} plantean el problema como uno de calibración por
+usuario y proponen un error de calibración de popularidad (PCE). En conjunto, estos trabajos establecen que el sesgo debe medirse \emph{relativo al perfil} de cada usuario y desagregado por grupos, no solo como la popularidad promedio de las listas.
+
+% \subsection{Mitigación por post-procesamiento}
+
+% La familia más usada reordena una lista candidata sin modificar el modelo. Abdollahpouri et~al.~\cite{abdollahpouri2019managing} adaptan xQuAD para
+% aumentar la exposición de la cola larga de forma personalizada, y Calibrated Popularity (CP)~\cite{abdollahpouri2021user} reordena equilibrando relevancia y cercanía a la distribución de popularidad del perfil. FA*IR~\cite{zehlike2017} garantiza una proporción mínima de un grupo protegido en el top-$k$, que en este contexto puede ser la cola larga. Ungruh et~al.~\cite{ungruh2024putting} evalúan CP y FA*IR con usuarios reales en música y no encuentran cambios
+% significativos en la satisfacción. Estos métodos son simples y efectivos, pero actúan después del entrenamiento y no afectan cómo el modelo aprende.
+
+
+\subsection{RL en recomendación secuencial}
+
+Xin et~al.~\cite{xin2020sqn} proponen SQN, una implementación que añade a un codificador secuencial (por ejemplo, SASRec) una cabeza de Q-learning entrenada junto a la cabeza supervisada. La recomendación sale de esta última, por lo que la recompensa actúa como regularizador. Su variante SAC usa los valores Q para ponderar la pérdida supervisada. Xin et~al.~\cite{xin2022sa2c} señalan que la cabeza Q de SQN solo observa acciones positivas, lo que limita lo que puede aprender. \\
+
+
+Nuestro trabajo mide el sesgo como Lesota et~al.~\cite{lesota2021analyzing}, relativo al perfil de cada usuario, y desagrega por grupos como Kowald et~al.~\cite{kowald2020unfairness}. Proponemos una recompensa \emph{relativa al perfil}, que penaliza desviarse de la popularidad
+habitual del usuario en cualquier dirección, y la incorporamos en SQN sobre SASRec. Comparamos esta mitigación durante el entrenamiento con un reordenamiento por post-procesamiento bajo la misma tolerancia de calidad.
+
+%% Extensión objetivo: 0,5 planas. Modelo: Xin et al. (2020), §2.
+\section{Preliminares}
+
+\textbf{TODO.} Contenido: tarea de predicción del siguiente ítem. MDP:
+el estado es el encoder sobre las últimas 50 escuchas, la acción es una
+canción y hay una recompensa. \textbf{SASRec}~\cite{kang2018sasrec}.
+\textbf{SQN}~\cite{xin2020sqn}: $\mathcal{L} = \mathcal{L}_s +
+\mathcal{L}_q$. SAC.
+
+%% Extensión objetivo: 0,5 planas. Modelo: Lesota et al. (2021), §4.2.
+\section{Dataset}
+
+Se utilizó el dataset Music4All-Onion~\cite{moscati2022onion}, que contiene
+\textit{feedback} implícito: registros de escucha de usuarios sobre un catálogo
+de canciones, obtenidos de la plataforma musical Last.fm. Originalmente, el
+dataset fue desarrollado para la recomendación basada en contenido. Su elección
+se justifica por el número de interacciones que contiene y por la
+disponibilidad de marcas de tiempo en los registros de escucha, lo que permite
+reconstruir la secuencia temporal de consumo de cada usuario (historial).
+
+Se distinguen dos tipos de escucha: un \emph{descubrimiento} es la primera
+reproducción de una canción por un usuario, y una \emph{re-escucha} es
+cualquier reproducción posterior de una canción ya escuchada. Se descartaron
+los usuarios con menos de cinco descubrimientos. Luego, los descubrimientos de
+cada usuario se dividieron en orden cronológico en una partición temporal
+80/10/10 (entrenamiento, validación y prueba), y cada re-escucha quedó en el
+tramo en que ocurre. El corte se hace por fecha dentro de cada usuario, no por
+una fecha global común a todos. La popularidad de las canciones, los perfiles
+y los grupos de usuarios se calculan solo con el tramo de entrenamiento.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Descripción del dataset tras el filtrado.}
+  \label{tab:dataset}
+  \begin{tabular}{lr}
+    \toprule
+    Usuarios                          & 115.779 \\
+    Canciones                         & 56.512 \\
+    Interacciones (escuchas)          & \pend{---} \\
+    Re-escuchas (\% de las escuchas)  & \pend{$\approx$ 80\,\%} \\
+    Descubrimientos (\% de las escuchas) & \pend{$\approx$ 20\,\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering Placeholder: cola larga de la popularidad (train)}}
+  \caption{Cola larga de la popularidad en el tramo de entrenamiento.}
+  \label{fig:longtail}
+\end{figure}
+%% Extensión objetivo: 1,25 planas.
+%% Modelo: Lesota et al. (2021), §3 y Schirmer et al. (2026), §4--5.
+\section{Metodología}
+
+\subsection{Medición}
+
+\textbf{TODO.} Contenido: \textbf{$\Delta_u$}; dirección frente a
+desajuste; nDCG@10; \textbf{criterio del 5\,\% global y por tercil};
+terciles de usuarios y quintiles de largo del historial.
+
+\subsection{SQN-Bias}
+
+\textbf{TODO.} Contenido: \textbf{SQN-Bias}: los dos costos y la
+calibración de $\alpha$.
+
+\subsection{Re-ranking}
+
+\textbf{TODO.} Contenido: \textbf{re-ranking} (Top-100 $\to$ 10,
+$\lambda$).
+
+\subsection{Controles}
+
+\textbf{TODO.} Contenido: \textbf{controles} ($\gamma$, CE ponderada,
+SAC).
+
+\subsection{Baselines, hiperparámetros y semilla}
+
+\textbf{TODO.} Contenido: baselines (incluido
+GRU4Rec~\cite{hidasi2016gru4rec} si se reporta), hiperparámetros y
+semilla.
+
+%% Extensión objetivo: 0,75 planas. Modelo: Xin et al. (2020), §4.3.
+\section{Análisis de parámetros}
+
+\textbf{TODO.} Contenido: $\alpha$ (5\,\% frente a 15\,\%, piloto).
+$\gamma = 0$ frente a $\gamma = 0{,}5$. \textbf{Frontera de $\lambda$}
+(figura).
+
+%% Extensión objetivo: 1,25 planas.
+%% Modelo: Xin et al. (2020), §4.2 y Lesota et al. (2021), tabla 2.
+\section{Resultados}
+
+\textbf{TODO.} Contenido: \textbf{tabla principal}. \textbf{Barras de la
+mediana de $|\Delta_u|$}. $\Delta$ por grupo de usuario. Organizar por RQ.
+
+%% Extensión objetivo: 0,75 planas.
+%% Modelo: Labarca et al. (2024), §4 y Schirmer et al. (2026), §7.
+\section{Discusión y limitaciones}
+
+\textbf{TODO.} Contenido: por qué la recompensa no llega al ranking:
+hipótesis del canal, Labarca et al. (2024), $\gamma = 0$ y contraste con la
+CE ponderada. Circularidad del re-ranking. Límites: una semilla,
+validación, evaluación offline, MNAR, fuga del corte por usuario y
+catálogo filtrado.
+
+%% Extensión objetivo: 0,25 planas.
+\section{Conclusiones y trabajo futuro}
+
+\textbf{TODO.} Contenido: una respuesta por RQ y próximos pasos.
+
+%% Referencias: 0,5--0,75 planas.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
+\endinput

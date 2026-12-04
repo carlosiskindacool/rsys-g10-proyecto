@@ -1,0 +1,265 @@
+kind,comparison,scope,metric,estimate,lo,hi,excludes_zero,unit
+Entrenamiento,SQN-B − SASRec,all,ndcg,0.0017,0.0012,0.0022,True,abs
+Entrenamiento,SQN-B − SASRec,all,recall,0.0008,0.0003,0.0012,True,abs
+Entrenamiento,SQN-B − SASRec,all,abs_delta_median,0.9073,0.5918,1.2218,True,pp
+Entrenamiento,SQN-B − SASRec,all,delta_median,2.4837,1.9375,2.9613,True,pp
+Entrenamiento,GRU-CE − SASRec,all,ndcg,-0.0241,-0.0248,-0.0234,True,abs
+Entrenamiento,GRU-CE − SASRec,all,recall,-0.0121,-0.0127,-0.0115,True,abs
+Entrenamiento,GRU-CE − SASRec,all,abs_delta_median,7.9536,7.5386,8.3902,True,pp
+Entrenamiento,GRU-CE − SASRec,all,delta_median,27.9736,27.2323,28.7427,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,all,ndcg,0.0006042026188855,0.0001788204392691,0.0010356814348314,True,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,all,recall,-0.0001378755192024,-0.0005709749554946,0.0003140411177967,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,all,abs_delta_median,1.4128586900989577,1.108282154288084,1.712218144227193,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,all,delta_median,5.265562088670663,4.798352839535646,5.766328377042389,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,niche,ndcg,0.0010313925738884,0.0002258869836462,0.0018552575845427,True,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,niche,recall,-0.0005568427094369,-0.0014940063892398,0.0003613623253054,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,niche,abs_delta_median,2.6786075687155986,2.10074038078946,3.219817578108475,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,niche,delta_median,7.174693744760187,6.373050872634365,8.130961656642912,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,middle,ndcg,0.0005874419743347,-6.619188612441633e-05,0.0012414452509448,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,middle,recall,0.0002677502888082,-0.0003037085746484,0.0008005816400342,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,middle,abs_delta_median,1.190479339427064,0.7020878936390078,1.6372205434838445,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,middle,delta_median,5.4082286268433,4.602924448971147,6.355678895104438,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,mainstream,ndcg,0.0001937733084334,-0.0004500464605609,0.0008606132646139,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,mainstream,recall,-0.0001245341369787,-0.0008754038342057,0.0006660215293599,False,abs
+Entrenamiento,SQN-Bias recortada − SQN-B,mainstream,abs_delta_median,1.1210739470765247,0.5935991860485872,1.5830319394087446,True,pp
+Entrenamiento,SQN-Bias recortada − SQN-B,mainstream,delta_median,3.414857527486175,2.761004355920932,4.230430635474471,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,all,ndcg,-0.0001545853790762,-0.0005834081145111,0.0002740045204482,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,all,recall,-0.0003280840964905,-0.0007728039760077,0.0001345150648648,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,all,abs_delta_median,3.07226039093014,2.77623628947346,3.401316083333216,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,all,delta_median,9.642682329907,9.144018665791592,10.147652871026724,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,niche,ndcg,-0.0003277348234108,-0.001202252305464,0.0005099710974725,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,niche,recall,-0.0012369848850463,-0.0021750726929707,-0.0003243227815687,True,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,niche,abs_delta_median,4.050836646156235,3.464063449020076,4.701460945151522,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,niche,delta_median,12.312146335044083,11.437021235953226,13.388232507617374,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,middle,ndcg,-0.0001468143889862,-0.0008172066314052,0.0005858366852343,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,middle,recall,-0.0001465307011668,-0.0007395989576041,0.0004236052455071,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,middle,abs_delta_median,2.8786457572092843,2.362126365221481,3.49715178163482,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,middle,delta_median,9.311027447227971,8.378424838360678,10.149026397067123,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,mainstream,ndcg,1.0793075168297197e-05,-0.0006933523686961,0.0007020852459182,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,mainstream,recall,0.0003992632967415,-0.0003250202805053,0.0011641860565353,False,abs
+Entrenamiento,SQN-Bias simétrica − SQN-B,mainstream,abs_delta_median,2.8603076196070134,2.2582045582908696,3.33454447962626,True,pp
+Entrenamiento,SQN-Bias simétrica − SQN-B,mainstream,delta_median,7.488452237223312,6.670577323425316,8.577707659070597,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,all,ndcg,-0.0003515293598935,-0.0007180700990172,2.579572910390489e-05,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,all,recall,-0.0002858333569064,-0.0006554306877985,8.05382231150085e-05,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,all,abs_delta_median,-0.4005705482865309,-0.6736621348329261,-0.119100706494207,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,all,delta_median,-0.8564521190254872,-1.22619639436273,-0.3949386479118467,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,niche,ndcg,-0.0002033761449884,-0.0008978482058027,0.0004684729406001,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,niche,recall,-8.101028039070313e-05,-0.0008400677682851,0.0006324443628392,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,niche,abs_delta_median,-0.3928545308183189,-0.9534906242647384,0.1666297903763904,False,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,niche,delta_median,-1.0997163530053289,-1.8295223924370996,-0.3186357298647955,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,middle,ndcg,-0.0005947380140592,-0.0012091471272181,1.513529983306654e-05,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,middle,recall,-0.0005759530110965,-0.0010804586449304,-4.8610213995988055e-05,True,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,middle,abs_delta_median,-0.4775004911209635,-0.9790580458160304,-0.0162043054504179,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,middle,delta_median,-1.2723557582915248,-2.005653777685444,-0.4226876235322918,True,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,mainstream,ndcg,-0.0002564739206328,-0.0008144721484752,0.0003214856696537,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,mainstream,recall,-0.0002005367792319,-0.000845479695776,0.0004906290587506,False,abs
+Entrenamiento,SQN-Bias γ=0 − SQN-B,mainstream,abs_delta_median,-0.1625289616915992,-0.6707347830913314,0.3452085982293096,False,pp
+Entrenamiento,SQN-Bias γ=0 − SQN-B,mainstream,delta_median,-0.2138194445201957,-0.867806635608881,0.5140582990882806,False,pp
+Entrenamiento,WeightedCE − SASRec,all,ndcg,-0.000297257201579,-0.0007017382275929,0.0001084125717306,False,abs
+Entrenamiento,WeightedCE − SASRec,all,recall,-0.0003111535371686,-0.00074085139264,0.000107458643302,False,abs
+Entrenamiento,WeightedCE − SASRec,all,abs_delta_median,-2.125609675896122,-2.391767891201246,-1.847440618260012,True,pp
+Entrenamiento,WeightedCE − SASRec,all,delta_median,-1.3528433215210125,-1.7817328859151818,-0.9100116887059404,True,pp
+Entrenamiento,WeightedCE − SASRec,niche,ndcg,-0.0002203191941081,-0.0010198493946965,0.0005946931536059,False,abs
+Entrenamiento,WeightedCE − SASRec,niche,recall,-0.0005883496667701,-0.0014714487897252,0.0002545883024874,False,abs
+Entrenamiento,WeightedCE − SASRec,niche,abs_delta_median,-1.443261478772598,-1.958585125107768,-0.9052819569591356,True,pp
+Entrenamiento,WeightedCE − SASRec,niche,delta_median,0.4175290615519422,-0.4312203458580916,1.335711890577158,False,pp
+Entrenamiento,WeightedCE − SASRec,middle,ndcg,-0.0006569479420655,-0.0013103306282102,-3.3356420471419886e-05,True,abs
+Entrenamiento,WeightedCE − SASRec,middle,recall,-0.0002520055620271,-0.0008193641490321,0.0003152151156176,False,abs
+Entrenamiento,WeightedCE − SASRec,middle,abs_delta_median,-2.885743063686021,-3.3433010431354564,-2.434838220810175,True,pp
+Entrenamiento,WeightedCE − SASRec,middle,delta_median,-1.9932952391339072,-2.702399265790193,-1.1003032780490305,True,pp
+Entrenamiento,WeightedCE − SASRec,mainstream,ndcg,-1.450446856374188e-05,-0.000617720965446,0.0005896595195966,False,abs
+Entrenamiento,WeightedCE − SASRec,mainstream,recall,-9.310538270877744e-05,-0.0008238909084725,0.0005905096512521,False,abs
+Entrenamiento,WeightedCE − SASRec,mainstream,abs_delta_median,-1.6534357229953756,-2.1632947183604445,-1.179478516970288,True,pp
+Entrenamiento,WeightedCE − SASRec,mainstream,delta_median,-2.7527745165003488,-3.4589797920852594,-2.0700226304097837,True,pp
+Entrenamiento,WeightedCE − SQN-B,all,ndcg,-0.0019542070259399,-0.0025048289682045,-0.0014687522033895,True,abs
+Entrenamiento,WeightedCE − SQN-B,all,recall,-0.0010661674635475,-0.0015692340831187,-0.000549189265062,True,abs
+Entrenamiento,WeightedCE − SQN-B,all,abs_delta_median,-3.0329515405206493,-3.3272141861010973,-2.7202368185102856,True,pp
+Entrenamiento,WeightedCE − SQN-B,all,delta_median,-3.836497452447528,-4.287239767995304,-3.3081255484205894,True,pp
+Entrenamiento,WeightedCE − SQN-B,niche,ndcg,-0.0022904703224942,-0.0032518090828136,-0.0013136272179336,True,abs
+Entrenamiento,WeightedCE − SQN-B,niche,recall,-0.0015718141539263,-0.0026023796304961,-0.0005086031655945,True,abs
+Entrenamiento,WeightedCE − SQN-B,niche,abs_delta_median,-2.725505952609474,-3.375755429683058,-2.1878336717793525,True,pp
+Entrenamiento,WeightedCE − SQN-B,niche,delta_median,-2.692432072122017,-3.505865793921037,-1.6872535704048746,True,pp
+Entrenamiento,WeightedCE − SQN-B,middle,ndcg,-0.0026325273210729,-0.0034755894978156,-0.0018498410621447,True,abs
+Entrenamiento,WeightedCE − SQN-B,middle,recall,-0.0007612820711,-0.0014575268642502,-0.0001291747660171,True,abs
+Entrenamiento,WeightedCE − SQN-B,middle,abs_delta_median,-3.701937043994264,-4.198242041171045,-3.174865218094822,True,pp
+Entrenamiento,WeightedCE − SQN-B,middle,delta_median,-4.002443673102356,-4.837083585381829,-3.061060712434378,True,pp
+Entrenamiento,WeightedCE − SQN-B,mainstream,ndcg,-0.0009396234342528,-0.0018095301840475,-0.0001549341323925,True,abs
+Entrenamiento,WeightedCE − SQN-B,mainstream,recall,-0.0008654061656162,-0.0017038104406147,-2.2083968362941952e-05,True,abs
+Entrenamiento,WeightedCE − SQN-B,mainstream,abs_delta_median,-2.052909958043692,-2.5780201953133552,-1.5541998906544083,True,pp
+Entrenamiento,WeightedCE − SQN-B,mainstream,delta_median,-4.855173658511712,-5.614881558531335,-3.9901534407362886,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,all,ndcg,-0.0025584096448255,-0.0030651372975799,-0.0020547213453651,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,all,recall,-0.000928291944345,-0.0014297050803622,-0.0004002725813218,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,all,abs_delta_median,-4.445810230619607,-4.739981307671408,-4.110038120626664,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,all,delta_median,-9.10205954111819,-9.628385182297526,-8.559035292763875,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,niche,ndcg,-0.0033218628963826,-0.0043799830757519,-0.0022954238618411,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,niche,recall,-0.0010149714444894,-0.0020764654355305,4.709181617046591e-05,False,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,niche,abs_delta_median,-5.404113521325073,-6.054722708412992,-4.732608299800734,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,niche,delta_median,-9.867125816882204,-10.91621033890162,-8.909922393089,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,middle,ndcg,-0.0032199692954077,-0.0040387864901527,-0.0024197330105757,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,middle,recall,-0.0010290323599083,-0.0017514744049825,-0.0004136061553471,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,middle,abs_delta_median,-4.892416383421328,-5.360345039796236,-4.359770926938913,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,middle,delta_median,-9.410672299945656,-10.331363134763976,-8.558671618934854,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,mainstream,ndcg,-0.0011333967426862,-0.0019613644156413,-0.0003694513669051,True,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,mainstream,recall,-0.0007408720286374,-0.0016233597870888,0.0001153692729329,False,abs
+Entrenamiento,WeightedCE − SQN-Bias recortada,mainstream,abs_delta_median,-3.1739839051202168,-3.669869246652749,-2.680103520459755,True,pp
+Entrenamiento,WeightedCE − SQN-Bias recortada,mainstream,delta_median,-8.270031185997887,-9.12960915456507,-7.494857171374958,True,pp
+Entrenamiento,SAC-Bias − SASRec,all,ndcg,0.0002697655697643,-0.0002217298750095,0.0007868271295628,False,abs
+Entrenamiento,SAC-Bias − SASRec,all,recall,5.1370755610472e-05,-0.0004551033750461,0.0005573430238002,False,abs
+Entrenamiento,SAC-Bias − SASRec,all,abs_delta_median,-0.2183775751346814,-0.5138945964644309,0.0999694687033039,False,pp
+Entrenamiento,SAC-Bias − SASRec,all,delta_median,3.255368718898032,2.7799439093248988,3.821043016825451,True,pp
+Entrenamiento,SAC-Bias − SASRec,niche,ndcg,6.159515585510422e-05,-0.0009445355096429,0.0010173158419379,False,abs
+Entrenamiento,SAC-Bias − SASRec,niche,recall,-0.0003163851982718,-0.0013980620662763,0.0006891776318957,False,abs
+Entrenamiento,SAC-Bias − SASRec,niche,abs_delta_median,1.1157729749483425,0.533131822757784,1.702129113886447,True,pp
+Entrenamiento,SAC-Bias − SASRec,niche,delta_median,7.704301863978056,6.800578243091925,8.71444783072779,True,pp
+Entrenamiento,SAC-Bias − SASRec,middle,ndcg,0.0004661363845283,-0.0003373764426709,0.0013268079181076,False,abs
+Entrenamiento,SAC-Bias − SASRec,middle,recall,0.0001395544575742,-0.0006088852134282,0.0008453983619531,False,abs
+Entrenamiento,SAC-Bias − SASRec,middle,abs_delta_median,-1.1868203125020358,-1.7111027967054817,-0.6630430314504462,True,pp
+Entrenamiento,SAC-Bias − SASRec,middle,delta_median,2.525657783157192,1.7136065703634296,3.4576035968370884,True,pp
+Entrenamiento,SAC-Bias − SASRec,mainstream,ndcg,0.0002815651689097,-0.0005475398465978,0.0011021094848954,False,abs
+Entrenamiento,SAC-Bias − SASRec,mainstream,recall,0.0003309430075289,-0.000609635043712,0.0011445263082188,False,abs
+Entrenamiento,SAC-Bias − SASRec,mainstream,abs_delta_median,-0.512614497518463,-1.08067074911132,-0.0018158567378585,True,pp
+Entrenamiento,SAC-Bias − SASRec,mainstream,delta_median,-0.0608367153839122,-0.9626456743475544,0.765067468816716,False,pp
+Entrenamiento,SAC-Bias − SQN-B,all,ndcg,-0.0013868836454404,-0.0018127396826115,-0.0009327811485752,True,abs
+Entrenamiento,SAC-Bias − SQN-B,all,recall,-0.0007035729500781,-0.0011348236950822,-0.0002318526798174,True,abs
+Entrenamiento,SAC-Bias − SQN-B,all,abs_delta_median,-1.1269925301010986,-1.3932967219298396,-0.8131830436860121,True,pp
+Entrenamiento,SAC-Bias − SQN-B,all,delta_median,0.7717145879715162,0.3091840754693427,1.3180897801341462,True,pp
+Entrenamiento,SAC-Bias − SQN-B,niche,ndcg,-0.0020085559725309,-0.0029470553490533,-0.0011696027239869,True,abs
+Entrenamiento,SAC-Bias − SQN-B,niche,recall,-0.0012998496854279,-0.0023694248369758,-0.000354980439392,True,abs
+Entrenamiento,SAC-Bias − SQN-B,niche,abs_delta_median,-0.1664714988885336,-0.7591802361014283,0.3991242199068825,False,pp
+Entrenamiento,SAC-Bias − SQN-B,niche,delta_median,4.594340730304097,3.694290406265226,5.48880393520591,True,pp
+Entrenamiento,SAC-Bias − SQN-B,middle,ndcg,-0.0015094429944791,-0.0022697068912937,-0.0007721110523617,True,abs
+Entrenamiento,SAC-Bias − SQN-B,middle,recall,-0.0003697220514987,-0.0010126504175623,0.0002360441021346,False,abs
+Entrenamiento,SAC-Bias − SQN-B,middle,abs_delta_median,-2.0030142928102777,-2.510386524884911,-1.5101094330503144,True,pp
+Entrenamiento,SAC-Bias − SQN-B,middle,delta_median,0.5165093491887429,-0.3252604997920172,1.4057897688174978,False,pp
+Entrenamiento,SAC-Bias − SQN-B,mainstream,ndcg,-0.0006426519693113,-0.0013578124961906,6.182615243436582e-05,False,abs
+Entrenamiento,SAC-Bias − SQN-B,mainstream,recall,-0.0004411471133076,-0.0012058798346299,0.0002880071145355,False,abs
+Entrenamiento,SAC-Bias − SQN-B,mainstream,abs_delta_median,-0.9230313741419424,-1.4408523854898874,-0.4218939288497533,True,pp
+Entrenamiento,SAC-Bias − SQN-B,mainstream,delta_median,-2.163235857395275,-2.932486839591384,-1.3174802260107477,True,pp
+Entrenamiento,SAC-B − SQN-B,all,ndcg,-0.0011063475958444,-0.0015273881623735,-0.0006633005632601,True,abs
+Entrenamiento,SAC-B − SQN-B,all,recall,-0.0004562623136361,-0.0009400717319739,4.5112956477854416e-05,False,abs
+Entrenamiento,SAC-B − SQN-B,all,abs_delta_median,0.7723241718174094,0.4837440482111962,1.0752009349436742,True,pp
+Entrenamiento,SAC-B − SQN-B,all,delta_median,3.0091049161529426,2.511162511715148,3.596623869365569,True,pp
+Entrenamiento,SAC-B − SQN-B,niche,ndcg,-0.0020373622315174,-0.0029110467697634,-0.0012166015929322,True,abs
+Entrenamiento,SAC-B − SQN-B,niche,recall,-0.0011471190725171,-0.0021490768069262,-0.0001581875550858,True,abs
+Entrenamiento,SAC-B − SQN-B,niche,abs_delta_median,1.1964246497327409,0.602261384613682,1.6963026245327844,True,pp
+Entrenamiento,SAC-B − SQN-B,niche,delta_median,2.408727294598819,1.5223607965183,3.34207513095512,True,pp
+Entrenamiento,SAC-B − SQN-B,middle,ndcg,-0.0014052331016795,-0.0021681179601178,-0.0006521274002894,True,abs
+Entrenamiento,SAC-B − SQN-B,middle,recall,-0.0005024609717245,-0.0011346200880857,6.212993654866569e-05,False,abs
+Entrenamiento,SAC-B − SQN-B,middle,abs_delta_median,0.415179816040883,-0.0246737189986021,0.9771113629715156,False,pp
+Entrenamiento,SAC-B − SQN-B,middle,delta_median,2.930067466876203,2.145110702021214,3.811757468553584,True,pp
+Entrenamiento,SAC-B − SQN-B,mainstream,ndcg,0.0001235525456635,-0.0005432639062758,0.0007990292642136,False,abs
+Entrenamiento,SAC-B − SQN-B,mainstream,recall,0.0002807931033333,-0.0004974808664071,0.0010873910640213,False,abs
+Entrenamiento,SAC-B − SQN-B,mainstream,abs_delta_median,0.9830863243382452,0.4772416688531155,1.4762660912910823,True,pp
+Entrenamiento,SAC-B − SQN-B,mainstream,delta_median,3.665715461340932,2.8815630881394023,4.486067994626357,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),all,ndcg,-0.0076259521477372,-0.0079084707485405,-0.0073622476333639,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),all,recall,-0.004775639382923,-0.0051093699884665,-0.0044270093882043,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),all,abs_delta_median,-48.48919635250454,-48.835650789258665,-48.145583003561136,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),all,delta_median,-12.69964154278614,-13.361205400301923,-12.06162075130718,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),niche,ndcg,-0.0082264488935093,-0.0086927632933732,-0.0077041803682582,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),niche,recall,-0.0048276710578642,-0.0054140769946045,-0.0041360552715137,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),niche,abs_delta_median,-50.24878758003688,-51.00773923049418,-49.58295652085464,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),niche,delta_median,-13.634019118759555,-14.68020290930238,-12.321799859467792,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),middle,ndcg,-0.008679033344399,-0.009150206698245,-0.0081983494077018,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),middle,recall,-0.0048227899854464,-0.0053031481129408,-0.0043543551631396,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),middle,abs_delta_median,-49.2316788112886,-49.80531336597395,-48.67987861899085,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),middle,delta_median,-11.723154968993637,-12.695993921682472,-10.44285845173786,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),mainstream,ndcg,-0.0059723742053031,-0.0063984541987093,-0.0055740983001683,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),mainstream,recall,-0.0046764571054585,-0.0053234230396609,-0.0041084281757192,True,abs
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),mainstream,abs_delta_median,-46.17287719197055,-46.83302879654677,-45.6094615028933,True,pp
+Reordenamiento,SASRec + reordenamiento − SASRec (mismo pool),mainstream,delta_median,-12.940283542622128,-14.06201130320552,-11.879712510426458,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),all,ndcg,-0.0099512118686143,-0.0102421788889692,-0.0096524866982465,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),all,recall,-0.0065761742409898,-0.0069442523819371,-0.0061857216141217,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),all,abs_delta_median,-53.51394305752456,-53.83843961195157,-53.13827848643631,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),all,delta_median,-15.274540495898783,-15.873776023847432,-14.554525238978984,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),niche,ndcg,-0.0102821458524551,-0.0108665898835038,-0.0097776368953019,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),niche,recall,-0.0063867267263334,-0.0071631219082568,-0.0055916425242327,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),niche,abs_delta_median,-55.59864225623219,-56.44868500635972,-54.95633140932191,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),niche,delta_median,-16.777420865957303,-18.03196292044641,-15.53027294887933,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),middle,ndcg,-0.0111216236108122,-0.0116468965615473,-0.010578563233639,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),middle,recall,-0.0060441160059838,-0.0065851725956463,-0.0054773191654746,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),middle,abs_delta_median,-53.81681400722465,-54.41837618797408,-53.17546244195983,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),middle,delta_median,-13.809138479797165,-14.955280959944105,-12.507046444501812,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),mainstream,ndcg,-0.0084498661425755,-0.0089283769538756,-0.0079571234278603,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),mainstream,recall,-0.0072976799906524,-0.0079392418682734,-0.0066119440798736,True,abs
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),mainstream,abs_delta_median,-51.10633382641387,-51.780182610503225,-50.48352133096817,True,pp
+Reordenamiento,SQN-B + reordenamiento − SQN-B (mismo pool),mainstream,delta_median,-15.223441994012475,-16.11843703769189,-14.111911215961287,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,all,ndcg,-0.008294510937064,-0.008852348159546,-0.0077591886787498,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,all,recall,-0.005821160314611,-0.0063601410648157,-0.005269658840602,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,all,abs_delta_median,-52.60660119290003,-52.951355323484265,-52.2721782453935,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,all,delta_median,-12.790886364972268,-13.452273703279433,-12.147715870571078,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,niche,ndcg,-0.008212741402501,-0.0092353894916327,-0.0071134753660194,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,niche,recall,-0.0054032622391772,-0.0065477080617642,-0.0042176624598343,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,niche,abs_delta_median,-54.31639778239531,-55.05475545396834,-53.6394815949022,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,niche,delta_median,-13.667459732283346,-14.722533091781775,-12.35399795678764,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,middle,ndcg,-0.0091460442318047,-0.0099906815604755,-0.0082161739657933,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,middle,recall,-0.0055348394969109,-0.00626650463069,-0.0047964526886792,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,middle,abs_delta_median,-53.00062002691641,-53.59077000835767,-52.490191710474654,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,middle,delta_median,-11.799990045828714,-12.778956772193974,-10.518868688848023,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,mainstream,ndcg,-0.0075247471768864,-0.0083683420749765,-0.006673190273666,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,mainstream,recall,-0.0065253792077449,-0.007555948007975,-0.0056012299304597,True,abs
+Reordenamiento,SQN-B + reordenamiento − SASRec,mainstream,abs_delta_median,-50.70685959136555,-51.375030483112816,-50.17240234069416,True,pp
+Reordenamiento,SQN-B + reordenamiento − SASRec,mainstream,delta_median,-13.121042852001112,-14.260927008411196,-12.032278764412624,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),all,ndcg,-0.0076029364689921,-0.0078540244758046,-0.0073346971118381,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),all,recall,-0.0047697882560276,-0.0050982628670257,-0.0044528407775209,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),all,abs_delta_median,-46.29101608312512,-46.626262964040606,-45.95170202895263,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),all,delta_median,-11.36731965605805,-12.00791975874448,-10.719411736991049,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),niche,ndcg,-0.0081234072775131,-0.0085746684823806,-0.0076333114806726,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),niche,recall,-0.0047174950125592,-0.0053490444920568,-0.0040910557355945,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),niche,abs_delta_median,-48.47105958314728,-49.23328719080564,-47.81307780971239,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),niche,delta_median,-14.00752232824278,-15.217559498393568,-12.90901631137726,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),middle,ndcg,-0.0086014429445068,-0.0090795475624519,-0.0081682059985238,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),middle,recall,-0.0045052901739241,-0.0049598600150557,-0.0040162800838903,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),middle,abs_delta_median,-46.315869589711696,-46.89389678514484,-45.768275750146806,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),middle,delta_median,-9.752838218184753,-10.97066782671984,-8.606234505521627,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),mainstream,ndcg,-0.0060839591849564,-0.0064942602351165,-0.0056465639476879,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),mainstream,recall,-0.0050865795815995,-0.0057119708727995,-0.0044534249526243,True,abs
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),mainstream,abs_delta_median,-44.716311657404006,-45.2348878646056,-44.11639977947468,True,pp
+Reordenamiento,WeightedCE + reordenamiento − WeightedCE (mismo pool),mainstream,delta_median,-10.282468366337184,-11.221731187984505,-9.183063650067938,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,all,ndcg,-0.0079001936705712,-0.0083828891218542,-0.0074611025170435,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,all,recall,-0.0050809417931963,-0.0055465704414714,-0.0046594519573987,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,all,abs_delta_median,-48.41662575902124,-48.76539540204103,-48.07186654829074,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,all,delta_median,-12.720162977579063,-13.38401516229842,-12.070890315364007,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,niche,ndcg,-0.0083437264716212,-0.0092071520568936,-0.0074411911413272,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,niche,recall,-0.0053058446793293,-0.0061702439018759,-0.0043684694532637,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,niche,abs_delta_median,-49.91432106191988,-50.66755895441455,-49.255046183676114,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,niche,delta_median,-13.589993266690838,-14.64378260598706,-12.288063292523336,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,middle,ndcg,-0.0092583908865723,-0.0100085055895147,-0.0084784767947291,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,middle,recall,-0.0047572957359512,-0.0053800818774839,-0.0041038334087824,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,middle,abs_delta_median,-49.20161265339772,-49.76040919091466,-48.66416649869893,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,middle,delta_median,-11.74613345731866,-12.732891205070556,-10.467577754528216,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,mainstream,ndcg,-0.0060984636535202,-0.0067386841180923,-0.005402918709024,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,mainstream,recall,-0.0051796849643083,-0.0060479730677651,-0.004393019987982,True,abs
+Reordenamiento,WeightedCE + reordenamiento − SASRec,mainstream,abs_delta_median,-46.36974738039938,-47.02958172210841,-45.79572840926849,True,pp
+Reordenamiento,WeightedCE + reordenamiento − SASRec,mainstream,delta_median,-13.035242882837531,-14.163262849596796,-11.952993887790596,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),all,ndcg,-0.0096808049669158,-0.0099740362247201,-0.009407761013944,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),all,recall,-0.0063398162577008,-0.0067184518094785,-0.0059703927506913,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),all,abs_delta_median,-52.3370338592644,-52.66627707169675,-52.022327216501566,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),all,delta_median,-16.045546530148478,-16.79884793130857,-15.361293834907569,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),niche,ndcg,-0.0099125575017362,-0.0104571029909505,-0.009349631159657,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),niche,recall,-0.0061640484613707,-0.0068705451681576,-0.005451108953257,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),niche,abs_delta_median,-55.34943167089001,-56.07474200231077,-54.712965366565854,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),niche,delta_median,-21.35590051466884,-22.629635445885523,-19.99759821257727,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),middle,ndcg,-0.0107072895204175,-0.0112227741392963,-0.010172781659713,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),middle,recall,-0.0057165099308556,-0.0062350832363196,-0.0051561871292429,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),middle,abs_delta_median,-51.73639969184687,-52.40861539038859,-51.12931772721198,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),middle,delta_median,-14.316641053061836,-15.396297044612409,-13.136748142254458,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),mainstream,ndcg,-0.0084225678785938,-0.0088919126967418,-0.0079481086830592,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),mainstream,recall,-0.0071388903808761,-0.0078386145333767,-0.0064792840589292,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),mainstream,abs_delta_median,-50.18432368179291,-50.779580651255486,-49.62241318202336,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SAC-Bias (mismo pool),mainstream,delta_median,-13.09422023125261,-14.203391435126465,-11.889434206206184,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,all,ndcg,-0.0094110393971515,-0.009966575332595,-0.0088716314462541,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,all,recall,-0.0062884455020903,-0.0068496315209453,-0.0057508065276847,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,all,abs_delta_median,-52.55541143439908,-52.90213490509724,-52.225090251924655,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,all,delta_median,-12.790177811250448,-13.466619947248848,-12.150687032853522,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,niche,ndcg,-0.0098509623458811,-0.010996593929218,-0.0088419153781458,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,niche,recall,-0.0064804336596425,-0.0075449291376745,-0.0054360482534719,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,niche,abs_delta_median,-54.23365869594167,-54.99007012525519,-53.55888026868071,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,niche,delta_median,-13.651598650690785,-14.699360657603252,-12.326109335697607,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,middle,ndcg,-0.0102411531358892,-0.0111414457354129,-0.0092470203249317,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,middle,recall,-0.0055769554732814,-0.0063128558920832,-0.0048374303585911,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,middle,abs_delta_median,-52.923220004348906,-53.51261352933597,-52.42206142262621,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,middle,delta_median,-11.790983269904643,-12.771442635136353,-10.516466608590674,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,mainstream,ndcg,-0.0081410027096841,-0.0090212437158352,-0.007234663402755,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,mainstream,recall,-0.0068079473733471,-0.0078359359772646,-0.005855985573854,True,abs
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,mainstream,abs_delta_median,-50.696938179311374,-51.34790001480358,-50.15787736740583,True,pp
+Reordenamiento,SAC-Bias + reordenamiento − SASRec,mainstream,delta_median,-13.155056946636522,-14.297088705434884,-12.07036448570716,True,pp

@@ -1,0 +1,18 @@
+\begin{tabular}{llrr}
+\toprule
+Comparación & Qué cambia & $\Delta|\Delta_u|$ (pp) & $\Delta$nDCG@10 \\
+\midrule
+SQN-B $-$ SASRec & agrega $Q$ con $B$ & +0{,}91 [0{,}59; 1{,}22] & +0{,}0017 [0{,}0012; 0{,}0022] \\
+SQN-Bias simétrica $-$ SQN-B & costo simétrico, $\gamma=0{,}5$ & +3{,}07 [2{,}78; 3{,}40] & $-$0{,}0002 [$-$0{,}0006; 0{,}0003] \\
+SQN-Bias recortada $-$ SQN-B & costo recortado, $\gamma=0{,}5$ & +1{,}41 [1{,}11; 1{,}71] & +0{,}0006 [0{,}0002; 0{,}0010] \\
+SQN-Bias $\gamma$=0 $-$ SQN-B & costo recortado, $\gamma=0$ & $-$0{,}40 [$-$0{,}67; $-$0{,}12] & $-$0{,}0004 [$-$0{,}0007; 0{,}0000] \\
+SAC-Bias $-$ SASRec & $Q$ pondera la pérdida & $-$0{,}22 [$-$0{,}51; 0{,}10] & +0{,}0003 [$-$0{,}0002; 0{,}0008] \\
+WeightedCE $-$ SASRec & $r$ pondera la pérdida & $-$2{,}13 [$-$2{,}39; $-$1{,}85] & $-$0{,}0003 [$-$0{,}0007; 0{,}0001] \\
+WeightedCE $-$ SQN-Bias recortada & misma $r$: pérdida frente a $Q$ & $-$4{,}45 [$-$4{,}74; $-$4{,}11] & $-$0{,}0026 [$-$0{,}0031; $-$0{,}0021] \\
+\midrule
+SASRec + reordenamiento $-$ SASRec & reordenar el Top-10 & $-$48{,}49 [$-$48{,}84; $-$48{,}15] & $-$0{,}0076 [$-$0{,}0079; $-$0{,}0074] \\
+SQN-B + reordenamiento $-$ SASRec & reordenar el Top-10 & $-$52{,}61 [$-$52{,}95; $-$52{,}27] & $-$0{,}0083 [$-$0{,}0089; $-$0{,}0078] \\
+WeightedCE + reordenamiento $-$ SASRec & reordenar el Top-10 & $-$48{,}42 [$-$48{,}77; $-$48{,}07] & $-$0{,}0079 [$-$0{,}0084; $-$0{,}0075] \\
+SAC-Bias + reordenamiento $-$ SASRec & reordenar el Top-10 & $-$52{,}56 [$-$52{,}90; $-$52{,}23] & $-$0{,}0094 [$-$0{,}0100; $-$0{,}0089] \\
+\bottomrule
+\end{tabular}

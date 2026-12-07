@@ -19,6 +19,14 @@ enumeran como omitidas: no se toma una intersección silenciosa entre modelos.
 Para pedir directorios concretos, usar `--models SASRec_eval SQN_eval` en val. Si falta una
 corrida pedida o tiene una cohorte diferente, la ejecución falla explícitamente.
 
+En val también vuelve a puntuar el re-ranking por mediana (F12.2) de cada modelo con frontera:
+`reranking_frontier`, `f121/reranking_frontier` y `sac_comparison/reranking_frontier` en `reports/`.
+De cada una toma el λ elegido (`*_selection.csv`) y la carpeta de listas (`*.json`, `sources`), y
+evalúa `<carpeta>/lambda_<λ>/` como `<modelo>_rerank`, con la misma restricción de calidad y las
+mismas comparaciones pareadas frente a SASRec. Verifica que las listas vengan del checkpoint que
+registró la frontera. Si una carpeta no existe en este equipo, la configuración queda en
+"Corridas omitidas"; pedirla con `--models` hace fallar la ejecución.
+
 El sufijo `_eval` se elimina del nombre visible solo cuando corresponde al nombre del modelo
 declarado. No se elige una corrida por sus métricas. Un modelo futuro con listas y metadatos
 compatibles se incorpora automáticamente. Los artefactos identifican la fuente exacta y sus hashes.

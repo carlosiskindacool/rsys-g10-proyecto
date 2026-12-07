@@ -183,3 +183,39 @@ def test_report_discovers_future_models_and_preserves_original_runs(toy,tmp_path
 def test_saved_lists_require_complete_consecutive_ranks(tmp_path):
     pd.DataFrame({"user_idx":[0,0,1],"rank":[1,2,1],"item_idx":[2,3,4]}).to_parquet(tmp_path/"topk.parquet")
     with pytest.raises(ValueError,match="consecutive ranks"):load_topk(tmp_path)
+
+
+def test_reranked_configurations_are_rescored_at_the_selected_lambda(toy, tmp_path):
+    data, recs = toy; cfg = deepcopy(data.cfg); cfg["evaluation"]["k"] = 4
+    cfg["paths"]["processed"] = str(tmp_path / "processed"); cfg["paths"]["reports"] = str(tmp_path / "rep")
+    data.cfg = cfg
+    scorer = FinalScorer(data)
+    save_run(tmp_path / "processed/runs/temporal/val/SASRec_eval", np.arange(5), recs, scorer.score(recs, np.arange(5)),
+             {"cut": "val", "k": 4, "model": "SASRec", "split_fingerprint": "toy"})
+    reranked = recs[:, ::-1].copy()
+    run_dir = tmp_path / "processed/runs/rerank_frontier/val/SASRec"
+    for lam, lists in ((0.0, recs), (0.05, reranked)):
+        save_run(run_dir / f"lambda_{lam:g}", np.arange(5), lists, scorer.score(lists, np.arange(5)),
+                 {"cut": "val", "k": 4, "model": f"SASRec+median_lambda{lam:g}", "split_fingerprint": "toy",
+                  "candidate_config": {"checkpoint_sha256": "abc"}})
+    rep = tmp_path / "rep"; rep.mkdir()
+    sources = {"SASRec": {"run": "data/processed/runs/rerank_frontier/val/SASRec", "checkpoint_sha256": "abc"},
+               "SQN": {"run": "data/processed/runs/rerank_frontier/val/SQN", "checkpoint_sha256": "def"}}
+    (rep / "frontier.json").write_text(json.dumps({"cut": "val", "sources": sources}))
+    pd.DataFrame({"model": ["SASRec", "SQN"], "lambda": [0.05, 0.1]}).to_csv(rep / "frontier_selection.csv", index=False)
+
+    out = run(cfg, n_boot=10, data=data, report_dir=tmp_path / "out", frontiers=("frontier",))
+    est = out["estimates"].set_index(["model", "stratum"])
+    assert est.loc[("SASRec_rerank", "all"), "nDCG@4"] == pytest.approx(
+        aggregate_final(scorer.score(reranked, np.arange(5)), 4)["nDCG@4"])
+    assert out["manifest"]["sources"]["SASRec_rerank"]["rerank"]["lambda"] == 0.05
+    assert "SASRec_rerank" in set(out["quality_checks"].model)            # gate frente a SASRec
+    assert [o["run"] for o in out["manifest"]["omitted"]] == ["SQN_rerank"]  # lists not on disk
+    assert "## Configuraciones de re-ranking" in out["report"].read_text()
+    with pytest.raises(ValueError, match="requested re-ranked lists not found"):
+        run(cfg, n_boot=10, data=data, report_dir=tmp_path / "out", frontiers=("frontier",), models=["SQN_rerank"])
+
+    sources["SASRec"]["checkpoint_sha256"] = "other"
+    (rep / "frontier.json").write_text(json.dumps({"cut": "val", "sources": sources}))
+    with pytest.raises(ValueError, match="another checkpoint"):
+        run(cfg, n_boot=10, data=data, report_dir=tmp_path / "out", frontiers=("frontier",))

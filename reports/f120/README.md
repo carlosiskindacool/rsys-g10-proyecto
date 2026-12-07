@@ -25,6 +25,18 @@ Máxima diferencia observada entre el objetivo y la recompensa por lote: 0.00e+0
 | niche | γ = 0 | 38593 | 0.2059 | 0.1005 | 57.4030 | 15.7630 |
 | middle | γ = 0 | 38593 | 0.2120 | 0.0808 | 55.3182 | 12.5922 |
 | mainstream | γ = 0 | 38593 | 0.1950 | 0.1173 | 53.2566 | 15.1319 |
+| all | γ = 0,5 | 115779 | 0.2053 | 0.0997 | 57.0901 | 20.6229 |
+| niche | γ = 0,5 | 38593 | 0.2072 | 0.1000 | 60.4745 | 24.0374 |
+| middle | γ = 0,5 | 38593 | 0.2132 | 0.0816 | 56.9862 | 19.2728 |
+| mainstream | γ = 0,5 | 38593 | 0.1954 | 0.1173 | 54.5402 | 18.7605 |
+| all | γ = 0 + re-ranking (λ=0.1) | 115779 | 0.1943 | 0.0931 | 2.1966 | 0.0645 |
+| niche | γ = 0 + re-ranking (λ=0.1) | 38593 | 0.1954 | 0.0939 | 2.2176 | 0.0482 |
+| middle | γ = 0 + re-ranking (λ=0.1) | 38593 | 0.2008 | 0.0747 | 2.0277 | 0.0502 |
+| mainstream | γ = 0 + re-ranking (λ=0.1) | 38593 | 0.1866 | 0.1105 | 2.3409 | 0.1029 |
+| all | γ = 0,5 + re-ranking (λ=0.1) | 115779 | 0.1955 | 0.0934 | 2.2035 | 0.1227 |
+| niche | γ = 0,5 + re-ranking (λ=0.1) | 38593 | 0.1972 | 0.0943 | 2.2356 | 0.1210 |
+| middle | γ = 0,5 + re-ranking (λ=0.1) | 38593 | 0.2022 | 0.0758 | 2.0463 | 0.1114 |
+| mainstream | γ = 0,5 + re-ranking (λ=0.1) | 38593 | 0.1871 | 0.1101 | 2.3257 | 0.1429 |
 
 ## Criterio de calidad (ADR-010)
 
@@ -59,8 +71,16 @@ negativa en el desajuste absoluto es una mejora. La columna de γ = 0,5 viene de
 
 ## Comparación pareada γ = 0 frente a γ = 0,5
 
-Pendiente: las listas de γ = 0,5 en la cohorte completa no están en la máquina que generó este reporte.
-Se agregan con `--gamma05-eval <carpeta con topk.parquet y config.json>`.
+| scope | metric | estimate | lo | hi |
+|---|---|---|---|---|
+| all | ndcg | -0.0010 | -0.0014 | -0.0005 |
+| all | abs_delta_median | -1.8134 | -2.1024 | -1.4966 |
+| niche | ndcg | -0.0012 | -0.0021 | -0.0004 |
+| niche | abs_delta_median | -3.0715 | -3.6595 | -2.4519 |
+| middle | ndcg | -0.0012 | -0.0019 | -0.0005 |
+| middle | abs_delta_median | -1.6680 | -2.1703 | -1.2026 |
+| mainstream | ndcg | -0.0005 | -0.0011 | 0.0002 |
+| mainstream | abs_delta_median | -1.2836 | -1.7428 | -0.7901 |
 
 ## Pérdidas y tiempos por época
 
@@ -90,6 +110,25 @@ máquina y no son comparables.
 | 19 | 0.2038 | 5.5465 | 0.3043 | 1.3147 | 1.3221 | 0.3972 | 0.3807 | 1636.0195 |
 | 20 | 0.2042 | 5.5368 | 0.3013 | 1.3151 | 1.3222 | 0.3990 | 0.3726 | 1739.5955 |
 
-La comparación tras aplicar el mismo re-ranking (F12.2) queda para cuando esté el checkpoint de γ = 0,5.
+## Con el mismo re-ranking
 
-Para reproducir, ejecutar `python -m src.report.f120_gamma`.
+Re-ranking por mediana de F12.2 (top-100 propio, misma grilla de λ y misma tolerancia frente a SASRec),
+con el λ que la regla de ADR-010 eligió para cada modelo en validation. Frontera completa en
+[reranking.md](reranking.md). Diferencias pareadas por usuario γ = 0 − γ = 0,5:
+
+| scope | metric | estimate | lo | hi |
+|---|---|---|---|---|
+| all | ndcg | -0.0012 | -0.0017 | -0.0008 |
+| all | abs_delta_median | -0.0069 | -0.0367 | 0.0206 |
+| all | delta_median | -0.0582 | -0.0701 | -0.0470 |
+| niche | ndcg | -0.0017 | -0.0026 | -0.0009 |
+| niche | abs_delta_median | -0.0179 | -0.0713 | 0.0380 |
+| niche | delta_median | -0.0728 | -0.0913 | -0.0500 |
+| middle | ndcg | -0.0014 | -0.0021 | -0.0007 |
+| middle | abs_delta_median | -0.0186 | -0.0693 | 0.0333 |
+| middle | delta_median | -0.0612 | -0.0765 | -0.0440 |
+| mainstream | ndcg | -0.0005 | -0.0012 | 0.0003 |
+| mainstream | abs_delta_median | 0.0152 | -0.0330 | 0.0701 |
+| mainstream | delta_median | -0.0400 | -0.0620 | -0.0174 |
+
+Para reproducir, ejecutar `python -m src.report.f120_gamma --gamma05-eval data/processed/runs/f54_full/evaluation`.

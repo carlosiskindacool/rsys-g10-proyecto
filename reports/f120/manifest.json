@@ -3,7 +3,8 @@
   "checkpoint_sha256": {
     "SQN": "8f1732606da9f9f992b524942fda73da9a476bcbcfcfa6fa1bbac2725f4af5d2",
     "SASRec": "051f818d52bca81088b20de90e8134e7552bcd4f2944bceda79bbe60eeda725d",
-    "gamma0_relative_clipped_15pct": "339bb745708095bdcb9a3becdd847343b8814c63b9dd1dc1d3a7920609d24c5a"
+    "gamma0_relative_clipped_15pct": "339bb745708095bdcb9a3becdd847343b8814c63b9dd1dc1d3a7920609d24c5a",
+    "gamma05": "b9b15c7fcc0c1c6d44bf82c548c6c491b841e5d3b20975a5906ed3ca743cf78f"
   },
   "training": {
     "model": "SQN",
@@ -66,7 +67,11 @@
   "selection_lists_exact_fraction": 1.0,
   "reward_sha256": "7b5a98c30919547c14b310f7b12ff519afd5690e43440991f207b11541fa8e90",
   "gamma05_checkpoint_sha256": "b9b15c7fcc0c1c6d44bf82c548c6c491b841e5d3b20975a5906ed3ca743cf78f",
-  "gamma05_paired": false,
-  "gamma05_eval": null,
+  "gamma05_paired": true,
+  "reranked_lambdas": {
+    "gamma0_relative_clipped_15pct": 0.1,
+    "gamma05": 0.1
+  },
+  "gamma05_eval": "/Users/maddog/Desktop/S12/RecSys/proyecto/rsys-g10-proyecto/data/processed/runs/f54_full/evaluation",
   "max_abs_y_minus_reward": 0.0
 }

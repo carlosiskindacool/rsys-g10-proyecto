@@ -42,6 +42,7 @@ SASRec y SQN-B aparecen en varios reportes; deben ser las mismas listas.
 | SQN-Bias recortada − SQN-B | +1.41 [1.11, 1.71] | +0.0006 [0.0002, 0.0010] |
 | SQN-Bias simétrica − SQN-B | +3.07 [2.78, 3.40] | -0.0002 [-0.0006, 0.0003] |
 | SQN-Bias γ=0 − SQN-B | -0.40 [-0.67, -0.12] | -0.0004 [-0.0007, 0.0000] |
+| SQN-Bias γ=0 − SQN-Bias recortada | -1.81 [-2.10, -1.50] | -0.0010 [-0.0014, -0.0005] |
 | WeightedCE − SASRec | -2.13 [-2.39, -1.85] | -0.0003 [-0.0007, 0.0001] |
 | WeightedCE − SQN-B | -3.03 [-3.33, -2.72] | -0.0020 [-0.0025, -0.0015] |
 | WeightedCE − SQN-Bias recortada | -4.45 [-4.74, -4.11] | -0.0026 [-0.0031, -0.0021] |
@@ -55,6 +56,7 @@ SASRec y SQN-B aparecen en varios reportes; deben ser las mismas listas.
 | WeightedCE + reordenamiento − SASRec | -48.42 [-48.77, -48.07] | -0.0079 [-0.0084, -0.0075] |
 | SAC-Bias + reordenamiento − SAC-Bias (mismo pool) | -52.34 [-52.67, -52.02] | -0.0097 [-0.0100, -0.0094] |
 | SAC-Bias + reordenamiento − SASRec | -52.56 [-52.90, -52.23] | -0.0094 [-0.0100, -0.0089] |
+| SQN-Bias γ=0 + reordenamiento − SQN-Bias recortada + reordenamiento | -0.01 [-0.04, 0.02] | -0.0012 [-0.0017, -0.0008] |
 
 Sin cortes por quintil de historial: SAC-B, SAC-Bias (recortada).
 
@@ -62,9 +64,11 @@ Sin cortes por quintil de historial: SAC-B, SAC-Bias (recortada).
 
 - Solo validation, una semilla (42). Los IC son bootstrap pareado por usuario: no miden variación entre
   entrenamientos.
-- γ = 0 y γ = 0,5 no están pareados entre sí: ambos se comparan con SQN-B (reports/f120/README.md).
+- γ = 0 frente a γ = 0,5 (SQN-Bias recortada) se pareó con y sin reordenamiento (reports/f120/README.md);
+  tras reordenar, cada uno usa el λ que eligió su propia frontera (ambos λ = 0,1).
 - SAC-B y SAC-Bias no tienen cortes por quintil de historial; SAC-B no tiene IC frente a SASRec.
-- Sin reordenamiento evaluado para SQN-Bias (recortada/simétrica), γ = 0 ni GRU-CE.
+- Sin reordenamiento evaluado para SQN-Bias simétrica ni GRU-CE. SQN-Bias recortada con γ = 0 y γ = 0,5
+  reordenados solo entran como comparación pareada entre sí, no en la tabla principal.
 - Las diferencias de |Δ_u| son diferencias de medianas, mediana(B) − mediana(A), no medianas de diferencias.
 - Cada modelo reordenado se compara con su propia base del mismo pool Top-100 y con las listas originales de
   SASRec (SASRec_eval); el pool de cada modelo es distinto.

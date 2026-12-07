@@ -44,6 +44,14 @@ def test_paired_differences_keep_their_sign_convention(result):
     assert not p.duplicated(["comparison", "scope", "metric"]).any()
 
 
+def test_gamma_contrast_is_paired_with_and_without_reranking(result):
+    p = result["paired"]
+    sel = p[(p.scope == "all") & (p.metric == "abs_delta_median")].set_index("comparison").estimate
+    assert sel["SQN-Bias γ=0 − SQN-Bias recortada"] == pytest.approx(-1.8134, abs=1e-4)
+    reranked = sel["SQN-Bias γ=0 + reordenamiento − SQN-Bias recortada + reordenamiento"]
+    assert reranked == pytest.approx(-0.0069, abs=1e-4)
+
+
 def test_groups_table_has_one_row_per_model(result):
     groups = result["groups"]
     assert len(groups) == len(pr.MODELS)

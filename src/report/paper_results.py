@@ -210,6 +210,7 @@ def load_paired():
     add("SQN-Bias simétrica − SQN-B", pd.read_csv(REPORTS / "f64_full/paired.csv"))
     f120 = pd.read_csv(REPORTS / "f120/paired.csv")
     add("SQN-Bias γ=0 − SQN-B", f120[f120.comparison == "γ = 0 − SQN-B"])
+    add("SQN-Bias γ=0 − SQN-Bias recortada", f120[f120.comparison == "γ = 0 − γ = 0,5"])
     f121 = pd.read_csv(REPORTS / "f121/paired.csv")
     add("WeightedCE − SASRec", f121[f121.reference == "SASRec"])
     add("WeightedCE − SQN-B", f121[f121.reference == "SQN-B"])
@@ -230,6 +231,9 @@ def load_paired():
         add(f"{label} + reordenamiento − {label} (mismo pool)", own, "stratum", "Reordenamiento")
         if not ref.empty and model != "SASRec":   # SASRec's own pool base is the reference itself
             add(f"{label} + reordenamiento − SASRec", ref, "stratum", "Reordenamiento")
+    # gamma = 0 against gamma = 0.5 after the same re-ranking, each at its own ADR-010 lambda (F10.6).
+    add("SQN-Bias γ=0 + reordenamiento − SQN-Bias recortada + reordenamiento",
+        f120[f120.comparison.str.endswith(", con re-ranking")], kind="Reordenamiento")
     out = pd.DataFrame(rows)
     out["unit"] = out.metric.map({"ndcg": "abs", "recall": "abs", "abs_delta_median": "pp", "delta_median": "pp"})
     return out
@@ -314,6 +318,7 @@ ABLATION_ROWS = [
     ("SQN-Bias simétrica − SQN-B", "costo simétrico, $\\gamma=0{,}5$"),
     ("SQN-Bias recortada − SQN-B", "costo recortado, $\\gamma=0{,}5$"),
     ("SQN-Bias γ=0 − SQN-B", "costo recortado, $\\gamma=0$"),
+    ("SQN-Bias γ=0 − SQN-Bias recortada", "solo $\\gamma$: 0 frente a 0{,}5"),
     ("SAC-Bias − SASRec", "$Q$ pondera la pérdida"),
     ("WeightedCE − SASRec", "$r$ pondera la pérdida"),
     ("WeightedCE − SQN-Bias recortada", "misma $r$: pérdida frente a $Q$"),
@@ -321,6 +326,7 @@ ABLATION_ROWS = [
     ("SQN-B + reordenamiento − SASRec", "reordenar el Top-10"),
     ("WeightedCE + reordenamiento − SASRec", "reordenar el Top-10"),
     ("SAC-Bias + reordenamiento − SASRec", "reordenar el Top-10"),
+    ("SQN-Bias γ=0 + reordenamiento − SQN-Bias recortada + reordenamiento", "solo $\\gamma$, ambos reordenados"),
 ]
 
 
@@ -363,9 +369,11 @@ GAPS = """## Vacíos conocidos (no los inventa este script)
 
 - Solo validation, una semilla (42). Los IC son bootstrap pareado por usuario: no miden variación entre
   entrenamientos.
-- γ = 0 y γ = 0,5 no están pareados entre sí: ambos se comparan con SQN-B (reports/f120/README.md).
+- γ = 0 frente a γ = 0,5 (SQN-Bias recortada) se pareó con y sin reordenamiento (reports/f120/README.md);
+  tras reordenar, cada uno usa el λ que eligió su propia frontera (ambos λ = 0,1).
 - SAC-B y SAC-Bias no tienen cortes por quintil de historial; SAC-B no tiene IC frente a SASRec.
-- Sin reordenamiento evaluado para SQN-Bias (recortada/simétrica), γ = 0 ni GRU-CE.
+- Sin reordenamiento evaluado para SQN-Bias simétrica ni GRU-CE. SQN-Bias recortada con γ = 0 y γ = 0,5
+  reordenados solo entran como comparación pareada entre sí, no en la tabla principal.
 - Las diferencias de |Δ_u| son diferencias de medianas, mediana(B) − mediana(A), no medianas de diferencias.
 - Cada modelo reordenado se compara con su propia base del mismo pool Top-100 y con las listas originales de
   SASRec (SASRec_eval); el pool de cada modelo es distinto.

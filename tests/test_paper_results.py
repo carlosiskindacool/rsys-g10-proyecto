@@ -1,4 +1,5 @@
 """F16: the consolidated paper tables reproduce the versioned reports (no data/ needed)."""
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -65,7 +66,7 @@ def test_ablation_figure_is_drawn_from_the_consolidated_results(result, tmp_path
     gen = tmp_path / "generado"
     pr.run(gen)
     names = paper_figures.run(gen, tmp_path / "figuras")
-    assert names == ["fig_ablaciones.pdf", "fig_ablaciones.png", "reranking_frontier.png"]
+    assert names == ["fig_ablaciones.pdf", "fig_ablaciones.png", "fig_frontera.pdf", "fig_frontera.png"]
     # every plotted contrast exists globally in the consolidated table
     p = result["paired"]
     for comp, _ in paper_figures.ROWS:
@@ -81,3 +82,16 @@ def test_outputs_are_written(result, tmp_path):
     names = [line.split("}")[0] for line in macros.splitlines() if line.startswith(r"\newcommand")]
     assert len(names) == len(set(names))
     assert out["main"] is not None
+
+
+def test_frontier_figure_marks_the_selected_lambda_of_each_model(tmp_path):
+    """fig_frontera draws every model of FRONT_MODELS from the F12.2 frontier, and the chosen λ★ exists."""
+    from src.report import paper_figures
+    scopes = pd.read_csv(f"{paper_figures.FRONTIER}_scopes.csv")
+    sel = pd.read_csv(f"{paper_figures.FRONTIER}_selection.csv").set_index("model")["lambda"]
+    assert sel.to_dict() == {"SASRec": 0.05, "SQN": 0.1}
+    for model, *_ in paper_figures.FRONT_MODELS:
+        on_front = scopes[(scopes.model == model) & (scopes.stratum == "all")]["lambda"]
+        assert np.isclose(on_front, sel[model]).sum() == 1
+    paper_figures.frontier(tmp_path)
+    assert (tmp_path / "fig_frontera.pdf").stat().st_size > 0

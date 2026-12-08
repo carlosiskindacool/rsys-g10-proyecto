@@ -182,7 +182,7 @@ resultado sea nulo o contradiga la expectativa.
 | E2 | Auditoría del SQN de referencia. | F6.5 verificada; estabilidad F7.2 medida en el [reporte](../reports/stability_summary.md). | [Auditoría generada](../reports/sqn_reference_audit.md) | B se conserva como adaptación razón dos; C descartada por decisión de Elias (#129, not planned); mitigación sobre B fija. |
 | E3 | Optimizador y frontera del re-ranking por mediana. | F12.1 verificada; frontera F12.2 completa en validation (cohorte completa, una semilla por modelo base, λ elegido por modelo). | [Frontera](../reports/reranking.md); smokes [SASRec](../reports/rerank_optimizer_smoke_sasrec.md), [SQN](../reports/rerank_optimizer_smoke_sqn.md) | Seleccionar la lista dentro del pool reduce fuertemente la mediana de \|Δ_u\| dentro de la tolerancia de calidad: es la vara contra la que se mide SQN-Bias (H2). No prueba calibración de toda la distribución. |
 | E4 | Dos candidatas de recompensa, escala y selección de SQN-Bias en validation. | Piloto y dos corridas completas en validación; candidata de controles fijada en ADR-016. | [Fuentes/propuestas](research/recompensas_preliminar.md), [diagnóstico reproducible](../reports/reward_candidates_exploration.md), [calibración y sondeos](../reports/f54_calibration/README.md) | [Piloto #54](../reports/reward_study.md): las cuatro variantes reducen la magnitud frente a B; ninguna cumple calidad frente a SASRec. En el [seguimiento a presupuesto completo](../reports/f54_full/README.md) la recortada al 15% cumple calidad y aumenta el desajuste en los tres grupos. La [simétrica al 15%](../reports/f64_full/README.md) repite el patrón con un aumento mayor: ninguna candidata cumple el objetivo conjunto. [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md) congela la recortada (la que menos aumentó el desajuste) para los controles; no es una mitigación lograda. |
-| E5 | γ = 0 frente a γ = 0,5 con la misma recompensa. | γ = 0 evaluada en validación. Pendientes el contraste pareado entre ambos brazos y la comparación con reordenamiento. | [Reporte de #120](../reports/f120/README.md) | Frente a SQN-B, γ = 0 redujo el desajuste 0,40 pp y γ = 0,5 lo aumentó 1,41 pp. La comparación entre brazos sigue siendo indirecta. |
+| E5 | γ = 0 frente a γ = 0,5 con la misma recompensa. | F10.6 completa en validación: contraste pareado entre brazos, sin y con el mismo re-ranking. Una semilla por brazo. | [Reporte de #120](../reports/f120/README.md), [frontera](../reports/f120/reranking.md) | Sin re-ranking, γ = 0 tiene 1,81 pp menos de desajuste que γ = 0,5 (IC [−2,10, −1,50]; los tres grupos excluyen cero) y 0,0010 menos de nDCG. Con el mismo re-ranking (λ = 0,1 en ambos) el desajuste se iguala (−0,007 pp, IC [−0,037, 0,021]) y γ = 0,5 conserva 0,0012 más de nDCG. Con esta recompensa, el bootstrap no aporta a la mitigación. |
 | E6 | Supervisión ponderada por recompensa inmediata. | #121 evaluada en validación completa, semilla 42. | [Reporte, métricas por grupo y bootstrap pareado](../reports/f121/README.md). | La recortada aplicada a la pérdida supervisada bajó el desajuste de 54,77% a 52,64% frente a SASRec y cumplió la tolerancia de calidad en los cuatro cortes. |
 | E7 | SAC de Xin frente a SQN. | F10.9 completa: SAC con B y con la recortada de ADR-016 a presupuesto completo, validation, semilla 42. | [Comparación con la recortada](../reports/sac_comparison.md), [comparación completa B](../reports/sac_b_full_comparison.md), [guía](sac_xin.md) | Con la misma recompensa recortada, SAC-Bias baja el desajuste frente a SQN-B (−1,13 pp, IC excluye cero) y queda 2,5 puntos bajo SQN-Bias, pero no se separa de SASRec (−0,22 pp, IC incluye cero) y queda sobre WeightedCE (52,64). No pasa a la comparación central. |
 | E8 | Resultados por grupo e historial, con intervalos pareados por usuario. | Pendiente F13.2/F16. | Por completar. | Contrastar H3 y documentar el alcance de una sola semilla. |
@@ -267,6 +267,7 @@ Plantilla breve para agregar un hallazgo:
 | 2026-11-27 | GRU-CE (F5.6) se agrega a E1. | Corrida completa en validation registrada en docs/gru_ce_baseline.md; reporte final regenerado sin cambios en las cifras previas. |
 | 2026-11-28 | E4: la simétrica al 15% a presupuesto completo tampoco mitiga; resultado negativo para H1 con las dos candidatas. | [reports/f64_full](../reports/f64_full/README.md); una semilla, solo validation. |
 | 2026-11-29 | E7 completa: con la recortada, SAC no supera a SASRec ni al control ponderado; no pasa a la comparación central. | [reports/sac_comparison.md](../reports/sac_comparison.md); una semilla, solo validation. |
+| 2026-11-29 | E5 completa: con la recortada, γ = 0,5 aumenta el desajuste frente a γ = 0 (pareado) y el re-ranking borra la diferencia. H4 no tiene apoyo para la mitigación. | [reports/f120](../reports/f120/README.md); una semilla por brazo, solo validation. |
 | 2026-11-28 | #64 cerrada: la recortada al 15% queda congelada para los controles (#120, #121, #125). | [ADR-016](decisions/ADR-016-configuracion-sqn-bias-controles.md); elegida en validation, sin leer test. |
 
 ### Hallazgo: SQN de referencia mantiene el desajuste al medir magnitud individual — 2026-11-23
@@ -517,3 +518,34 @@ WeightedCE bajó la mediana del desajuste absoluto de 54,77% a 52,64% en los 115
 ### 2026-11-29 · Avance del control de γ (#120)
 
 Carlos entrenó la recortada con γ = 0 bajo el protocolo de ADR-016. Pasó la tolerancia de calidad global y por grupo. En los 115.779 usuarios de validación, el desajuste pasó de 55,68% con SQN-B a 55,28% con γ = 0 (−0,40 pp, IC95% de −0,67 a −0,12). La corrida con γ = 0,5 obtuvo 57,09%. Cada brazo usa la semilla 42 y las dos corridas se hicieron en máquinas distintas. El siguiente paso es calcular el intervalo pareado entre brazos y repetir la comparación con el mismo reordenamiento. [Reporte de Carlos](../reports/f120/README.md) · [Checkpoint y listas de γ = 0,5](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/f120-gamma05-seed42).
+
+### 2026-11-29 · El bootstrap empeora el desajuste con la recortada y el re-ranking lo iguala (#120)
+
+- Registro afectado: E5 y H4; también la hipótesis del canal de E4.
+- Evidencia: [reporte reproducible](../reports/f120/README.md) y [frontera de re-ranking](../reports/f120/reranking.md),
+  generados con `python -m src.report.f120_gamma --gamma05-eval data/processed/runs/f54_full/evaluation` tras correr
+  la frontera con [reports/f120/rerank.yaml](../reports/f120/rerank.yaml) (la de F12.2; solo cambian los modelos).
+  γ = 0,5 viene del [paquete de Elías](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/f120-gamma05-seed42):
+  checkpoint `b9b15c7f…` (igual al manifiesto de f54_full) y listas que reproducen sus cifras publicadas. Los dos
+  brazos difieren solo en γ: misma recompensa (`7b5a98c3…`), presupuesto y selección, y el código de modelos, datos,
+  evaluación y configuración es idéntico entre `6dbac8a` (γ = 0,5) y `b6ae6e3` (γ = 0). Solo validation; test no se leyó.
+- Observación sin re-ranking (pareado por usuario, 115.779 usuarios, γ = 0 − γ = 0,5): mediana de |Δ_u| −1,81 pp
+  (IC [−2,10, −1,50]); niche −3,07 [−3,66, −2,45], middle −1,67 [−2,17, −1,20], mainstream −1,28 [−1,74, −0,79].
+  Mediana con signo −6,1 pp (de 20,6 % a 14,5 %). nDCG −0,0010 (IC [−0,0014, −0,0005]). Los dos cumplen la
+  tolerancia de calidad frente a SASRec.
+- Observación con el mismo re-ranking: la regla de ADR-010 elige λ = 0,1 para los dos. El desajuste queda en
+  2,20 % en ambos (diferencia −0,007 pp, IC [−0,037, 0,021]; ningún grupo excluye cero) y γ = 0 tiene 0,0012
+  menos de nDCG (IC [−0,0017, −0,0008]). La frontera de los dos modelos es casi la misma en toda la grilla de λ.
+- Interpretación: con esta recompensa, propagar el valor en el tiempo (γ = 0,5) aumenta el desajuste en los tres
+  grupos, más en niche, a cambio de una ganancia de calidad pequeña. Es coherente con la hipótesis del canal: la
+  penalización empeora el resultado cuando pasa por el bootstrap de Q. El aporte del bootstrap es una observación
+  offline sobre estas métricas, no una afirmación sobre efectos de largo plazo. Tras el re-ranking la diferencia de
+  desajuste desaparece: la selección de la lista domina, como en SAC y en el control ponderado. Lo que queda del
+  bootstrap es la diferencia de calidad, del orden de 0,001 de nDCG.
+- Límites: una corrida por brazo, entrenadas en máquinas distintas (MPS no determinista). El bootstrap pareado mide
+  variación entre usuarios, no entre entrenamientos, y F15 quedó diferida, así que no sabemos si una brecha de
+  1,8 pp supera la variación entre semillas.
+- Cambio al hilo: H4 no tiene apoyo como mecanismo de mitigación. En las métricas evaluadas, el bootstrap aporta
+  algo de calidad y empeora el desajuste sin re-ranking; con re-ranking solo queda la calidad. H1 sigue negativa
+  para SQN-Bias con γ = 0,5, y γ = 0 tampoco alcanza a SASRec (55,28 % frente a 54,77 %).
+- Próximo paso: integrar E5 en la síntesis de ablaciones (F14, #69) y en el análisis estratificado (F13.2, #68).

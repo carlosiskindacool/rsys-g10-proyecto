@@ -157,6 +157,10 @@ Reevalúa las listas guardadas de los modelos disponibles sin reentrenar. Genera
 magnitud individual y dirección del desajuste, nDCG/Recall y calidad regional, por grupo y
 quintil fijo de historial, con bootstrap y restricciones de calidad. Descubre modelos nuevos
 por sus listas/configuraciones, exige la misma cohorte y enumera pilotos omitidos.
+En validation agrega las cuatro configuraciones de re-ranking del paper (`SASRec_rerank`, `SQN_rerank`,
+`WeightedCE_rerank`, `SAC_Bias_rerank`), con el λ que eligió la frontera de cada modelo
+(`reports/**/reranking_frontier_selection.csv`); si sus listas `lambda_<λ>/` no están en `data/`,
+aparecen como omitidas.
 
 La suite final es la opción temporal configurada; los generadores históricos usan compatibilidad
 `legacy`. Para el resultado final se usa `--cut test`, con las decisiones ya fijadas en validation.

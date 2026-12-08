@@ -1775,7 +1775,7 @@ phases:
       - id: F10.6
         issue: 120
         name: Comparar gamma = 0 y gamma = 0.5 con la misma recompensa
-        status: in_progress
+        status: done
         track: Reinforcement Learning
         team_track: B
         owner: carlosiskindacool
@@ -2150,7 +2150,7 @@ phases:
       - id: F13.2
         issue: 68
         name: Análisis estratificado final sobre todos los modelos
-        status: backlog
+        status: ready
         track: Evaluation
         team_track: A
         priority: medium
@@ -2179,7 +2179,7 @@ phases:
   - id: F14
     issue: 69
     name: 'Síntesis de ablaciones: re-ranking de mediana, recompensa y bootstrap'
-    status: backlog
+    status: ready
     milestone: H4
     track: Experiments
     team_track: C
@@ -2270,10 +2270,11 @@ phases:
     target_date: '2026-11-27'
     owner: carlosiskindacool
 
+
   - id: F17
     issue: 72
     name: Cierre, limitaciones y entrega final reproducible
-    status: ready
+    status: in_progress
     milestone: H3
     track: Writing
     team_track: null

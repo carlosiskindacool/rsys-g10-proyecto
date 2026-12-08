@@ -1,0 +1,27 @@
+\begin{tabular}{lrrrr}
+\toprule
+Modelo & Global & Niche & Middle & Mainstream \\
+\midrule
+\multicolumn{5}{l}{\textit{Referencias}} \\
+ItemKNN & 53{,}9 & 48{,}5 & 57{,}0 & 56{,}8 \\
+GRU-CE & 62{,}7 & 69{,}0 & 62{,}4 & 58{,}2 \\
+SASRec & 54{,}8 & 56{,}5 & 55{,}0 & 53{,}0 \\
+\midrule
+\multicolumn{5}{l}{\textit{SQN y recompensas}} \\
+SQN-B & 55{,}7 & 57{,}8 & 55{,}8 & 53{,}4 \\
+SQN-Bias recortada 15\,\% & 57{,}1 & 60{,}5 & 57{,}0 & 54{,}5 \\
+SQN-Bias simétrica 15\,\% & 58{,}7 & 61{,}8 & 58{,}7 & 56{,}3 \\
+SQN-Bias recortada, $\gamma=0$ & 55{,}3 & 57{,}4 & 55{,}3 & 53{,}3 \\
+\midrule
+\multicolumn{5}{l}{\textit{Controles de canal}} \\
+WeightedCE (recortada) & 52{,}6 & 55{,}1 & 52{,}1 & 51{,}4 \\
+SAC-B & 56{,}4 & 59{,}0 & 56{,}2 & 54{,}4 \\
+SAC-Bias (recortada) & 54{,}6 & 57{,}6 & 53{,}8 & 52{,}5 \\
+\midrule
+\multicolumn{5}{l}{\textit{Con reordenamiento}} \\
+SASRec ($\lambda=0{,}05$) & 6{,}3 & 6{,}3 & 5{,}7 & 6{,}8 \\
+WeightedCE ($\lambda=0{,}05$) & 6{,}4 & 6{,}6 & 5{,}8 & 6{,}6 \\
+SQN-B ($\lambda=0{,}10$) & 2{,}2 & 2{,}2 & 2{,}0 & 2{,}3 \\
+SAC-Bias ($\lambda=0{,}10$) & 2{,}2 & 2{,}3 & 2{,}1 & 2{,}3 \\
+\bottomrule
+\end{tabular}

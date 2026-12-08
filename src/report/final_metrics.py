@@ -5,6 +5,10 @@
 
 Discovers complete-cohort runs, including future models, and records omitted pilots.
 Writes separate final-suite artifacts; preserves the original run and historical report.
+
+In validation it also rescores the median re-ranking (F12.2) of every model with a frontier report,
+at the lambda that the ADR-010 rule selected for it (`<frontier>_selection.csv`). The lists are the
+ones the frontier saved under `<run>/lambda_<λ>/`; nothing is re-ranked or selected here.
 """
 import argparse
 import hashlib
@@ -22,6 +26,11 @@ from ..eval.final_statistics import CORE, bootstrap_final
 from ..eval.persist import load_topk
 
 
+def _rel(path):
+    path = Path(path)
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
 def _hash(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -32,6 +41,36 @@ def _hash(path):
 
 def discover_runs(base):
     return [p.parent for p in sorted(Path(base).glob("*/topk.parquet")) if (p.parent / "config.json").exists()]
+
+
+# Frontier reports (relative to the reports directory) whose selected lambda is rescored in validation.
+FRONTIERS = ("reranking_frontier", "f121/reranking_frontier", "sac_comparison/reranking_frontier")
+
+
+def _processed_path(run, cfg):
+    """Frontier manifests store repo-relative run paths (data/processed/runs/...): resolve them under
+    the configured processed directory."""
+    parts = Path(run).parts
+    return processed_dir(cfg) / Path(*parts[parts.index("runs"):])
+
+
+def reranked_runs(cfg, reports, frontiers=FRONTIERS):
+    """One entry per re-ranked configuration: base model, selected lambda and its saved lists."""
+    found = []
+    for prefix in frontiers:
+        manifest = json.loads((reports / f"{prefix}.json").read_text())
+        if manifest["cut"] != "val":
+            raise ValueError(f"{prefix}: the re-ranking lambda is selected on validation only")
+        selection = pd.read_csv(reports / f"{prefix}_selection.csv")
+        for _, row in selection.iterrows():
+            model, lam = row["model"], float(row["lambda"])
+            if not np.isfinite(lam):
+                raise ValueError(f"{prefix}: no admissible lambda for {model}")
+            source = manifest["sources"][model]
+            found.append({"name": f"{model}_rerank", "model": model, "lambda": lam,
+                          "path": _processed_path(source["run"], cfg) / f"lambda_{lam:g}",
+                          "checkpoint_sha256": source["checkpoint_sha256"], "frontier": f"{prefix}.json"})
+    return found
 
 
 def _table(frame):
@@ -66,7 +105,8 @@ def _compatibility(source, scored):
     return {"checked": True, "columns": checked}
 
 
-def run(cfg=None, cut="val", n_boot=None, models=None, data=None, output_dir=None, report_dir=None):
+def run(cfg=None, cut="val", n_boot=None, models=None, data=None, output_dir=None, report_dir=None,
+        frontiers=FRONTIERS):
     cfg = cfg or load_config()
     data = data if data is not None else load_temporal_dataset(cut, cfg)
     if getattr(data, "cut", cut) != cut:
@@ -87,26 +127,47 @@ def run(cfg=None, cut="val", n_boot=None, models=None, data=None, output_dir=Non
     frames, omitted, sources = {}, [], {}
     requested = set(models) if models is not None else None
     available = discover_runs(base)
+    # Re-ranking selects lambda on validation; there are no re-ranked test lists to report.
+    reranked = reranked_runs(cfg, ROOT / cfg["paths"]["reports"], frontiers) if cut == "val" else []
     if requested is not None:
-        missing = requested - {p.name for p in available}
+        missing = requested - {p.name for p in available} - {r["name"] for r in reranked}
         if missing:
             raise ValueError(f"requested saved runs not found: {sorted(missing)}")
-    for source in available:
-        if requested is not None and source.name not in requested:
+    queue, unavailable = [(source, None) for source in available], []
+    for r in reranked:
+        if requested is not None and r["name"] not in requested:
+            continue
+        if not (r["path"] / "topk.parquet").exists():
+            if requested is not None:
+                raise ValueError(f"requested re-ranked lists not found: {r['path']}")
+            unavailable.append({"run": r["name"], "users": 0,
+                                "reason": f"re-ranked lists not available ({_rel(r['path'])}); regenerate "
+                                          f"the frontier of {r['frontier']}"})
+            continue
+        queue.append((r["path"], r))
+    for source, rerank in queue:
+        if rerank is None and requested is not None and source.name not in requested:
             continue
         conf = json.loads((source / "config.json").read_text())
+        if rerank is not None:
+            name = rerank["name"]
+        # The _eval suffix identifies full evaluation folders, not a model variant.
+        elif source.name.endswith("_eval") and source.name[:-5] == conf.get("model"):
+            name = source.name[:-5]
+        else:
+            name = source.name
         got_users, recs = load_topk(source)
         if not np.array_equal(got_users, users):
             if requested is not None:
-                raise ValueError(f"requested run {source.name} does not cover the fixed evaluation cohort")
-            omitted.append({"run": source.name, "users": len(got_users), "reason": "different cohort; pilot omitted"})
+                raise ValueError(f"requested run {name} does not cover the fixed evaluation cohort")
+            omitted.append({"run": name, "users": len(got_users), "reason": "different cohort; pilot omitted"})
             continue
         if conf.get("cut") != cut or conf.get("k") != k or recs.shape[1] != k:
             raise ValueError(f"cut/k mismatch: {source}")
         if conf.get("split_fingerprint") != data.split_fingerprint:
             raise ValueError(f"train/split fingerprint mismatch: {source}")
-        # The _eval suffix identifies full evaluation folders, not a model variant.
-        name = source.name[:-5] if source.name.endswith("_eval") and source.name[:-5] == conf.get("model") else source.name
+        if rerank is not None and conf["candidate_config"]["checkpoint_sha256"] != rerank["checkpoint_sha256"]:
+            raise ValueError(f"{name}: lists come from another checkpoint than {rerank['frontier']}")
         if name in frames:
             raise ValueError(f"ambiguous complete-cohort runs for {name}; specify --models")
         frame = scorer.score(recs, got_users, k)
@@ -114,12 +175,15 @@ def run(cfg=None, cut="val", n_boot=None, models=None, data=None, output_dir=Non
         dest = out / name
         dest.mkdir(exist_ok=True)
         frame.to_parquet(dest / "per_user.parquet", index=False)
-        sources[name] = {"path": str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else str(source),
+        sources[name] = {"path": _rel(source),
+                         "rerank": None if rerank is None else
+                         {f: rerank[f] for f in ("model", "lambda", "frontier", "checkpoint_sha256")},
                          "topk_sha256": _hash(source / "topk.parquet"),
                          "config_sha256": _hash(source / "config.json"),
                          "compatibility": compatibility, "source_config": conf}
         frames[name] = frame
         print(f"{cut}/{name}: rescored {len(frame):,} users; historical metrics checked", flush=True)
+    omitted += unavailable
     if not frames:
         raise ValueError("no complete-cohort saved runs available")
 
@@ -229,8 +293,17 @@ def render_report(out, reports):
                   _table(comparisons[comparisons.scope == "global"][cols]) + "\n",
                   "Las diferencias de medianas son mediana(B) − mediana(A); no mediana de diferencias. "
                   "Los CSV incluyen comparaciones pareadas de las medidas centrales por grupo y quintil.\n"]
+    rerank = [{"model": name, "base": s["rerank"]["model"], "λ": f"{s['rerank']['lambda']:g}",
+               "frontera": s["rerank"]["frontier"], "listas": s["path"]}
+              for name, s in manifest["sources"].items() if s.get("rerank")]
+    if rerank:
+        lines += ["## Configuraciones de re-ranking\n",
+                  "Re-ranking por mediana (F12.2) sobre el Top-100 propio de cada modelo, con el λ que la regla de "
+                  "ADR-010 eligió en validation para ese modelo. Aquí solo se vuelven a puntuar las listas guardadas; "
+                  f"la restricción de calidad y las comparaciones pareadas son frente a {reference} sin re-ranking.\n",
+                  _table(pd.DataFrame(rerank)) + "\n"]
     if omitted:
-        lines += ["## Corridas omitidas por cohorte distinta\n", _table(pd.DataFrame(omitted)) + "\n"]
+        lines += ["## Corridas omitidas\n", _table(pd.DataFrame(omitted)) + "\n"]
     lines += ["## Artefactos reproducibles\n",
               f"Directorio: `{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}`. `manifest.json` identifica listas/configuraciones mediante SHA-256, "
               "cohorte, split y parámetros. `estimates.csv`, `intervals.csv`, `paired_comparisons.csv` y "

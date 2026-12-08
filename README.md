@@ -58,6 +58,157 @@ make all          # descarga + md5 -> tablas -> split -> auditoría -> baselines
 Tiempos de referencia (MacBook, 16 GB): tablas globales 75 s · split 60 s · matriz ítem-ítem
 ~160 s por configuración (se cachea) · barrido de eventos ~12 min.
 
+## Reproducir los resultados del paper
+
+Cada cifra, tabla y figura del paper final sale de código de este repositorio. La reproducción
+tiene tres niveles, de menor a mayor costo. Ninguno usa el corte de test para elegir nada: todas
+las decisiones (recompensa, checkpoint, λ) se tomaron en validación.
+
+| Nivel | Qué reproduce | Necesita | Tiempo aprox. |
+|---|---|---|---|
+| 1 | Tablas y cifras del paper desde los reportes versionados | Solo el repositorio | 1 min |
+| 2 | Las métricas, volviendo a puntuar las listas Top-10 de cada modelo | Dataset + listas publicadas | 30–60 min |
+| 3 | Los modelos, entrenando desde cero | Dataset + GPU recomendada | Horas por modelo |
+
+Requisitos: Python 3.12, macOS o Linux, 16 GB de RAM. Para descargar las listas publicadas, la
+CLI [`gh`](https://cli.github.com/) (o descargarlas desde la página de *Releases*).
+
+```bash
+git clone https://github.com/carlosiskindacool/rsys-g10-proyecto.git
+cd rsys-g10-proyecto
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+### Nivel 1: tablas y cifras desde los reportes
+
+```bash
+.venv/bin/python -m src.report.paper_results    # tablas y cifras -> reports/entrega_3/generado/
+.venv/bin/python -m src.report.paper_figures    # figuras         -> reports/entrega_3/figuras/
+.venv/bin/python -m pytest -q tests/test_paper_results.py
+git diff --stat reports/entrega_3/generado
+```
+
+`paper_results` reúne los reportes de cada experimento y comprueba que SASRec y SQN-B tengan las
+mismas métricas en los seis reportes que los incluyen. Los CSV regenerados deben coincidir con los
+versionados; `git diff` puede mostrar diferencias solo en el último decimal (≈1e-14).
+
+| En el paper | Archivo generado | Reporte de origen |
+|---|---|---|
+| Cuadro 5 (resultados en validación) | `generado/tabla_principal.tex`, `resultados_principales.csv` | `reports/final_metrics_val.md`, `reports/f54_full/`, `reports/f64_full/`, `reports/f120/`, `reports/f121/`, `reports/sac_comparison/`, `reports/sac_b_full_comparison*`, `reports/reranking_frontier*` |
+| Cuadro 6 (desajuste por grupo) | `generado/tabla_grupos.tex`, `resultados_grupos.csv` | los mismos |
+| Diferencias pareadas e intervalos (§7) | `generado/comparaciones_pareadas.csv`, `cifras.tex` | los mismos |
+| Grupos × quintil de historial (§7.5) | `generado/resultados_quintiles.csv` | los mismos |
+| Figura 1 (frontera del reordenamiento) | — | `reports/reranking_frontier_scopes.csv`, `reports/reranking_frontier_quality.csv` |
+| Cuadro 1 (dataset) | — | `docs/data_layer.md`, `reports/data_analysis.md` |
+| Cuadro 2 (candidatas de recompensa) | — | `reports/sqn_stability_paper.md` |
+| §6 (análisis de parámetros) | — | `reports/sasrec_hparams.md`, `reports/sqn_hparams.md`, `reports/reward_study.md` |
+
+### Nivel 2: volver a puntuar las listas Top-10
+
+Una lista es el Top-10 que un modelo recomendó a cada uno de los 115.779 usuarios de validación
+(`topk.parquet` + `config.json`). Puntuarla calcula nDCG@10, Recall@10 y el desajuste |Δu| contra
+el historial y los descubrimientos reales, sin volver a entrenar. Las métricas necesitan el dataset:
+
+```bash
+make sequences        # descarga Music4All-Onion (Zenodo 6609677, 2,6 GB, verifica md5) y arma las secuencias (~6 min)
+make temporal-split   # partición temporal 80/10/10 por usuario (~20 s)
+```
+
+`content_md5` en `data/processed/sequences/info.json` debe ser `ed1710192c25665e201b66fea306a614`.
+
+**2a. Listas que se regeneran desde los checkpoints versionados.** Los checkpoints de SASRec y
+SQN-B están en `data/processed/runs/temporal/val/{SASRec,SQN}/model.pt`.
+
+```bash
+.venv/bin/python -m src.report.baselines_temporal   # Random, MostPopular e ItemKNN -> runs/temporal/val/
+.venv/bin/python -m src.report.sqn_eval              # SASRec y SQN-B -> runs/temporal/val/{SASRec_eval,SQN_eval}/
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml   # ~10 min en CPU
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+```
+
+**2b. Listas publicadas.** Se descargan y se copian a la carpeta que registran los manifiestos.
+
+```bash
+# SAC-B y WeightedCE
+gh release download top10-val-sac-b-weightedce-seed42 --pattern 'Top10_validacion_SAC-B_WeightedCE.zip*' --dir /tmp/listas
+(cd /tmp/listas && shasum -a 256 -c Top10_validacion_SAC-B_WeightedCE.zip.sha256)
+unzip -q /tmp/listas/Top10_validacion_SAC-B_WeightedCE.zip -d /tmp/listas/top10
+mkdir -p data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42 \
+         data/processed/runs/sac_b_full/T384_seed42/evaluation/SAC_B
+cp /tmp/listas/top10/WeightedCE/* data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42/
+cp /tmp/listas/top10/SAC-B/*      data/processed/runs/sac_b_full/T384_seed42/evaluation/SAC_B/
+
+# SQN-Bias recortada (γ = 0,5): listas y checkpoint
+gh release download f120-gamma05-seed42 --pattern 'f54_full_gamma05_seed42.tar.gz*' --dir /tmp/listas
+(cd /tmp/listas && shasum -a 256 -c f54_full_gamma05_seed42.tar.gz.sha256)
+tar -xkzf /tmp/listas/f54_full_gamma05_seed42.tar.gz        # -> data/processed/runs/f54_full/
+
+# GRU-CE, SQN-Bias simétrica y SQN-Bias recortada con γ = 0 (paquete guardado en el historial de git)
+git show 19e65ca:rsys_eval_results_carlos.zip > /tmp/listas/carlos.zip
+echo "fa18b1225954e694cfcfd43c9ee0b9970688bc0c49777f00b7d7676c838ff138  /tmp/listas/carlos.zip" | shasum -a 256 -c
+unzip -q /tmp/listas/carlos.zip -d /tmp/listas/carlos
+R=data/processed/runs
+mkdir -p $R/temporal/val/GRU_CE_eval $R/f64_full/evaluation_symmetric_ratio_15pct $R/f120/evaluation/gamma0_relative_clipped_15pct
+cp /tmp/listas/carlos/GRU-CE/*             $R/temporal/val/GRU_CE_eval/
+cp /tmp/listas/carlos/SQN-Bias_simetrica/* $R/f64_full/evaluation_symmetric_ratio_15pct/
+cp /tmp/listas/carlos/Recortada_gamma0/*   $R/f120/evaluation/gamma0_relative_clipped_15pct/
+```
+
+El paquete del historial también trae SASRec, SQN-B y la recortada: son los mismos bytes que
+producen 2a y la release de γ = 0,5.
+
+**2c. Puntuar.**
+
+```bash
+.venv/bin/python -m src.report.final_metrics --cut val
+```
+
+Vuelve a puntuar Random, MostPopular, ItemKNN, GRU-CE, SASRec y SQN-B, y los reordenamientos de
+SASRec (λ = 0,05) y SQN-B (λ = 0,1), con intervalos bootstrap pareados por usuario. Escribe
+`reports/final_metrics_val.md`; `git diff reports/final_metrics_val.md` muestra si alguna cifra cambió.
+Los demás modelos se vuelven a puntuar con el reporte de su experimento:
+
+| Modelos | Comando |
+|---|---|
+| SQN-Bias recortada | `.venv/bin/python -m src.report.sqn_full_reward` |
+| SQN-Bias simétrica | `.venv/bin/python -m src.report.sqn_full_reward --case symmetric_ratio_15pct --run-dir data/processed/runs/f64_full/symmetric_ratio_15pct --eval-dir data/processed/runs/f64_full/evaluation_symmetric_ratio_15pct --out reports/f64_full` |
+| SQN-Bias recortada, γ = 0 frente a γ = 0,5 | `.venv/bin/python -m src.report.f120_gamma --gamma05-eval data/processed/runs/f54_full/evaluation` |
+| WeightedCE | `.venv/bin/python -m src.report.weighted_ce_comparison` |
+| SAC-B | `.venv/bin/python -m src.report.sac_b_full_compare` |
+| SAC-Bias | `.venv/bin/python -m src.report.sac_comparison` |
+
+Pendiente de publicar: las listas de SAC-Bias (sin reordenar y con λ = 0,1) y de WeightedCE
+reordenado (λ = 0,05). Hasta entonces, esas tres filas del Cuadro 5 se reproducen con el nivel 1.
+
+### Nivel 3: entrenar desde cero
+
+Todas las corridas usan la semilla 42, 10.000 usuarios de entrenamiento y 5.000 de validación para
+elegir la época. Entrena en una carpeta nueva: no sobrescribas los checkpoints versionados. Con la
+misma semilla se reproduce el protocolo; en GPU (MPS/CUDA) los pesos pueden diferir levemente.
+
+```bash
+# SQN-B (recompensa B = 1 al descubrir, 2 con re-escucha)
+.venv/bin/python -u -m src.models.sqn.train --run-dir <carpeta> \
+  --n-users 10000 --n-val-users 5000 --max-epochs 20 --gamma 0.5 --double-q swap
+# SQN-Bias recortada; para la simétrica, symmetric_ratio_15pct.yaml; para γ = 0, --gamma 0
+.venv/bin/python -u -m src.models.sqn.train --run-dir <carpeta> \
+  --reward-config reports/f54_calibration/rewards/relative_clipped_15pct.yaml \
+  --n-users 10000 --n-val-users 5000 --max-epochs 20 --gamma 0.5 --double-q swap
+# WeightedCE: entrenar y luego generar las listas de validación
+.venv/bin/python -u -m src.models.weighted_ce.train --run-dir <carpeta> --seed 42 --batch-size 512 --lr 0.001 \
+  --n-users 10000 --n-val-users 5000 --max-epochs 10 --patience 3 \
+  --reward-config reports/f54_calibration/rewards/relative_clipped_15pct.yaml
+.venv/bin/python -u -m src.models.weighted_ce.train --evaluate-run <carpeta> --cut val --run-dir <carpeta de listas>
+```
+
+SASRec, GRU-CE, SAC-B y SAC-Bias tienen su guía: [SASRec](reports/sasrec_eval.md),
+[GRU-CE](docs/gru_ce_baseline.md), [SAC-B](docs/sac_b_full_training.md) y
+[SAC-Bias](reports/sac_comparison.md).
+
+Alcance: cada modelo tiene una sola semilla. Los intervalos son bootstrap pareado por usuario y
+miden la variación entre usuarios, no entre entrenamientos.
+
 ## Reportes
 
 | Archivo | Contenido |

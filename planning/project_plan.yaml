@@ -962,6 +962,7 @@ phases:
         issue: 126
         name: Entrenar y validar el baseline secuencial adicional
         status: done
+        status: done
         track: Experiments
         team_track: A
         owner: carlosiskindacool
@@ -1216,6 +1217,7 @@ phases:
         issue: 45
         name: Resumir estabilidad, recompensa y ruido con las corridas existentes
         status: done
+        status: done
         track: Experiments
         team_track: C
         priority: medium
@@ -1265,6 +1267,7 @@ phases:
         issue: 47
         name: Documentar formulación item-level, canal Q y límites offline
         status: done
+        status: done
         track: Research
         team_track: C
         priority: high
@@ -1284,6 +1287,7 @@ phases:
         milestone: H4
         target_date: '2026-11-26'
         owner: dgolzm
+        owner: dgolzm
 
     target_date: '2026-11-26'
 
@@ -1299,6 +1303,7 @@ phases:
     goal: Definir dos penalizaciones distintas alineadas al historial individual y comparar pocos pesos para seleccionar
       una configuración en validation.
     motivation: Elias amplía el alcance a dos candidatas justificadas; se conserva un presupuesto acotado y una
+      sola recompensa seleccionada para controles.
       sola recompensa seleccionada para controles.
     deliverables:
       - Interfaz reutilizable con selección de candidata por configuración
@@ -1799,6 +1804,7 @@ phases:
         issue: 121
         name: Entrenar un control supervisado ponderado por la misma señal de recompensa
         status: done
+        status: done
         track: Deep Learning
         team_track: C
         owner: dgolzm
@@ -1811,6 +1817,7 @@ phases:
         branch: f10/f10-7
         milestone: H4
         description: Diego entrena SASRec con CE ponderada por la recompensa inmediata seleccionada en F11, usando
+          la implementación de Diego en F10.10. Sin cabeza Q, TD ni bootstrap. Fijar antes la transformación a pesos
           la implementación de Diego en F10.10. Sin cabeza Q, TD ni bootstrap. Fijar antes la transformación a pesos
           no negativos y su normalización; no sustituirla por Q aprendido. Usar una sola candidata seleccionada, no
           entrenar el producto completo de ambas familias y sus alphas. Mantener datos, presupuesto por red/total y
@@ -1936,8 +1943,10 @@ phases:
         issue: 127
         name: Implementar el control supervisado ponderado y entregar una configuración ejecutable
         status: done
+        status: done
         track: Deep Learning
         team_track: B
+        owner: dgolzm
         owner: dgolzm
         priority: high
         effort: 2
@@ -1949,8 +1958,10 @@ phases:
         target_date: '2026-11-25'
         deliverable: Modo CE ponderada sin Q, pruebas y configuración/comando para F10.7
         description: Diego implementa en SASRec la CE por ejemplo ponderada por una transformación explícita de la
+        description: Diego implementa en SASRec la CE por ejemplo ponderada por una transformación explícita de la
           recompensa inmediata de F8.2. No hay cabeza Q, objetivo TD ni bootstrap. La interfaz acepta la candidata
           configurada; F10.7 entrena solo la seleccionada en F11. Definir pesos no negativos, normalización, rewards
+          negativos y el caso de suma de pesos cero sin transformaciones silenciosas. Entregar para F10.7 un comando probado
           negativos y el caso de suma de pesos cero sin transformaciones silenciosas. Entregar para F10.7 un comando probado
           y configuración breve; se puede implementar antes de la selección final. Especificación en docs/control_supervisado_ponderado.md.
         dod:
@@ -1967,6 +1978,7 @@ phases:
     issue: 64
     name: Fijar configuración candidata SQN-Bias en validation
     status: done
+    status: done
     milestone: H4
     track: Reinforcement Learning
     team_track: B
@@ -1977,6 +1989,7 @@ phases:
       - F9.2
       - F6.5
     goal: Seleccionar una de las dos candidatas y su alpha en validation, y congelar recompensa/configuración SQN
+      para controles.
       para controles.
     motivation: La selección no espera a variantes arquitectónicas ni requiere superar un umbral de mejora inventado
       después de ver resultados.
@@ -2214,11 +2227,19 @@ phases:
     issue: 70
     name: Réplicas de la comparación central, incertidumbre y costo
     status: done
+    status: done
     milestone: H4
     track: Experiments
     team_track: C
     priority: high
     effort: 5
+    disposition: not_planned
+    blocked_by: []
+    previous_blocked_by: [F11, F10.6, F10.7, F10.9]
+    description: El 28 de noviembre Elías retiró de la entrega las corridas adicionales por semilla.
+      La comparación central usa la semilla 42. La robustez entre entrenamientos queda como trabajo futuro.
+      F16 conserva el bootstrap pareado por usuario y el registro de tiempos y recursos.
+    previous_exit_criteria: Al menos tres semillas para la comparación central.
     disposition: not_planned
     blocked_by: []
     previous_blocked_by: [F11, F10.6, F10.7, F10.9]
@@ -2265,6 +2286,8 @@ phases:
       - Curvas y puntos seleccionados en validation; test sin ajustar decisiones a sus resultados
       - Heterogeneidad por grupo e historial e intervalos mediante bootstrap pareado por usuario.
       - Registrar la semilla, tiempo, hardware y memoria disponible o medida por corrida. Declarar el alcance de una semilla y las limitaciones de la relevancia observada.
+      - Heterogeneidad por grupo e historial e intervalos mediante bootstrap pareado por usuario.
+      - Registrar la semilla, tiempo, hardware y memoria disponible o medida por corrida. Declarar el alcance de una semilla y las limitaciones de la relevancia observada.
       - 'Calidad competitiva: verificar la caída relativa de nDCG <= 5% frente a SASRec global y por cada grupo;
         incumplimientos visibles, sin cambiar el criterio tras test'
     target_date: '2026-11-27'
@@ -2303,6 +2326,7 @@ phases:
       - Enlace de GitHub en el documento y código/configs/comandos de reproducción dentro de la entrega
       - README, checkpoints/manifiesto, tablas/figuras generadas por código y revisión grupal
     target_date: '2026-11-28'
+    owner: dgolzm
     owner: dgolzm
     collaborators:
       - carlosiskindacool

@@ -92,6 +92,8 @@ git diff --stat reports/entrega_3/generado
 `paper_results` reúne los reportes de cada experimento y comprueba que SASRec y SQN-B tengan las
 mismas métricas en los seis reportes que los incluyen. Los CSV regenerados deben coincidir con los
 versionados; `git diff` puede mostrar diferencias solo en el último decimal (≈1e-14).
+`paper_figures` reescribe los PDF y PNG versionados de `reports/entrega_3/figuras/`: los PDF cambian solo
+en su fecha de creación y los PNG, en el suavizado del texto.
 
 | En el paper | Archivo generado | Reporte de origen |
 |---|---|---|
@@ -117,23 +119,30 @@ make temporal-split   # partición temporal 80/10/10 por usuario (~20 s)
 
 `content_md5` en `data/processed/sequences/info.json` debe ser `ed1710192c25665e201b66fea306a614`.
 
-**2a. Listas que se regeneran desde los checkpoints versionados.** Los checkpoints de SASRec y
-SQN-B están en `data/processed/runs/temporal/val/{SASRec,SQN}/model.pt`.
+**2a. Listas que se generan con código.** Random, MostPopular e ItemKNN se ajustan con el tramo de
+entrenamiento. SASRec y SQN-B se recargan desde sus checkpoints, que el repositorio versiona como
+excepción en `.gitignore` (`data/processed/runs/temporal/val/{SASRec,SQN}/model.pt`). Todo, solo en
+validación:
 
 ```bash
-.venv/bin/python -m src.report.baselines_temporal   # Random, MostPopular e ItemKNN -> runs/temporal/val/
-.venv/bin/python -m src.report.sqn_eval              # SASRec y SQN-B -> runs/temporal/val/{SASRec_eval,SQN_eval}/
-.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml   # ~10 min en CPU
-.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml
+.venv/bin/python -m src.report.score_lists --generate                                   # ~2 min
+.venv/bin/python -m src.rerank.run --model SASRec --config config/rerank_frontier.yaml   # ~9 min en CPU
+.venv/bin/python -m src.rerank.run --model SQN --config config/rerank_frontier.yaml      # ~9 min en CPU
 ```
 
-**2b. Listas publicadas.** Se descargan y se copian a la carpeta que registran los manifiestos.
+Los dos últimos reordenan el Top-100 de SASRec y de SQN-B con toda la grilla de λ y guardan las
+listas en `data/processed/runs/rerank_frontier/val/`.
+
+**2b. Listas publicadas.** Se descargan, se verifica su suma SHA-256 y se copian a la carpeta que
+registran los manifiestos. Sin `gh`, cada archivo de una release también se descarga con
+`curl -LO https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/download/<tag>/<archivo>`.
 
 ```bash
+mkdir -p /tmp/listas
 # SAC-B y WeightedCE
 gh release download top10-val-sac-b-weightedce-seed42 --pattern 'Top10_validacion_SAC-B_WeightedCE.zip*' --dir /tmp/listas
 (cd /tmp/listas && shasum -a 256 -c Top10_validacion_SAC-B_WeightedCE.zip.sha256)
-unzip -q /tmp/listas/Top10_validacion_SAC-B_WeightedCE.zip -d /tmp/listas/top10
+unzip -oq /tmp/listas/Top10_validacion_SAC-B_WeightedCE.zip -d /tmp/listas/top10
 mkdir -p data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42 \
          data/processed/runs/sac_b_full/T384_seed42/evaluation/SAC_B
 cp /tmp/listas/top10/WeightedCE/* data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42/
@@ -147,7 +156,7 @@ tar -xkzf /tmp/listas/f54_full_gamma05_seed42.tar.gz        # -> data/processed/
 # GRU-CE, SQN-Bias simétrica y SQN-Bias recortada con γ = 0 (paquete guardado en el historial de git)
 git show 19e65ca:rsys_eval_results_carlos.zip > /tmp/listas/carlos.zip
 echo "fa18b1225954e694cfcfd43c9ee0b9970688bc0c49777f00b7d7676c838ff138  /tmp/listas/carlos.zip" | shasum -a 256 -c
-unzip -q /tmp/listas/carlos.zip -d /tmp/listas/carlos
+unzip -oq /tmp/listas/carlos.zip -d /tmp/listas/carlos
 R=data/processed/runs
 mkdir -p $R/temporal/val/GRU_CE_eval $R/f64_full/evaluation_symmetric_ratio_15pct $R/f120/evaluation/gamma0_relative_clipped_15pct
 cp /tmp/listas/carlos/GRU-CE/*             $R/temporal/val/GRU_CE_eval/
@@ -155,31 +164,38 @@ cp /tmp/listas/carlos/SQN-Bias_simetrica/* $R/f64_full/evaluation_symmetric_rati
 cp /tmp/listas/carlos/Recortada_gamma0/*   $R/f120/evaluation/gamma0_relative_clipped_15pct/
 ```
 
-El paquete del historial también trae SASRec, SQN-B y la recortada: son los mismos bytes que
+El paquete del historial también trae SASRec, SQN-B y la recortada: son las mismas listas que
 producen 2a y la release de γ = 0,5.
 
-**2c. Puntuar.**
+**2c. Puntuar y comparar con el paper.**
 
 ```bash
-.venv/bin/python -m src.report.final_metrics --cut val
+.venv/bin/python -m src.report.score_lists
 ```
 
-Vuelve a puntuar Random, MostPopular, ItemKNN, GRU-CE, SASRec y SQN-B, y los reordenamientos de
-SASRec (λ = 0,05) y SQN-B (λ = 0,1), con intervalos bootstrap pareados por usuario. Escribe
-`reports/final_metrics_val.md`; `git diff reports/final_metrics_val.md` muestra si alguna cifra cambió.
-Los demás modelos se vuelven a puntuar con el reporte de su experimento:
+Puntúa la lista de cada fila del Cuadro 5 con la suite final y compara nDCG@10, Recall@10, |Δu| y
+Δu globales, y nDCG@10 y |Δu| por grupo (Cuadro 6), con las cifras publicadas en
+`reports/entrega_3/generado/`. Imprime una tabla con el estado de cada fila: `coincide`, `difiere` o
+`falta` (lista ausente). Las cifras de Random, MostPopular, ItemKNN y GRU-CE se publican con cuatro
+decimales; las demás coinciden exactas. Termina con código 1 si alguna fila difiere. No escribe
+archivos versionados.
 
-| Modelos | Comando |
-|---|---|
-| SQN-Bias recortada | `.venv/bin/python -m src.report.sqn_full_reward` |
-| SQN-Bias simétrica | `.venv/bin/python -m src.report.sqn_full_reward --case symmetric_ratio_15pct --run-dir data/processed/runs/f64_full/symmetric_ratio_15pct --eval-dir data/processed/runs/f64_full/evaluation_symmetric_ratio_15pct --out reports/f64_full` |
-| SQN-Bias recortada, γ = 0 frente a γ = 0,5 | `.venv/bin/python -m src.report.f120_gamma --gamma05-eval data/processed/runs/f54_full/evaluation` |
-| WeightedCE | `.venv/bin/python -m src.report.weighted_ce_comparison` |
-| SAC-B | `.venv/bin/python -m src.report.sac_b_full_compare` |
-| SAC-Bias | `.venv/bin/python -m src.report.sac_comparison` |
+Para recalcular también los intervalos bootstrap pareados por usuario frente a SASRec (sobrescribe
+`reports/final_metrics_val.md`; `git diff` muestra si cambió alguna cifra):
+
+```bash
+.venv/bin/python -m src.report.final_metrics --cut val    # ~4 min
+```
+
+Las listas regeneradas tienen el mismo contenido que las originales, pero su SHA-256 puede diferir:
+el Parquet guarda la versión de pandas y pyarrow. Para compararlas, usar
+`pd.read_parquet(a).equals(pd.read_parquet(b))`.
 
 Pendiente de publicar: las listas de SAC-Bias (sin reordenar y con λ = 0,1) y de WeightedCE
-reordenado (λ = 0,05). Hasta entonces, esas tres filas del Cuadro 5 se reproducen con el nivel 1.
+reordenado (λ = 0,05). Hasta entonces, esas tres filas del Cuadro 5 se reproducen con el nivel 1 y
+`score_lists` las marca como `falta`. Los reportes de cada experimento (`sqn_full_reward`,
+`f120_gamma`, `weighted_ce_comparison`, `sac_comparison`, `sac_b_full_compare`) necesitan además las
+carpetas de entrenamiento con sus checkpoints, que no se publican: corresponden al nivel 3.
 
 ### Nivel 3: entrenar desde cero
 

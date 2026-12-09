@@ -101,7 +101,7 @@ en su fecha de creación y los PNG, en el suavizado del texto.
 | Cuadro 6 (desajuste por grupo) | `generado/tabla_grupos.tex`, `resultados_grupos.csv` | los mismos |
 | Diferencias pareadas e intervalos (§7) | `generado/comparaciones_pareadas.csv`, `cifras.tex` | los mismos |
 | Grupos × quintil de historial (§7.5) | `generado/resultados_quintiles.csv` | los mismos |
-| Figura 1 (frontera del reordenamiento) | — | `reports/reranking_frontier_scopes.csv`, `reports/reranking_frontier_quality.csv` |
+| Figura 1 (frontera del reordenamiento) | `figuras/fig_frontera.pdf` (`paper_figures`) | `reports/reranking_frontier_scopes.csv`, `reports/reranking_frontier_quality.csv`, `reports/reranking_frontier_selection.csv` |
 | Cuadro 1 (dataset) | — | `docs/data_layer.md`, `reports/data_analysis.md` |
 | Cuadro 2 (candidatas de recompensa) | — | `reports/sqn_stability_paper.md` |
 | §6 (análisis de parámetros) | — | `reports/sasrec_hparams.md`, `reports/sqn_hparams.md`, `reports/reward_study.md` |

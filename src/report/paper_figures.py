@@ -4,9 +4,9 @@
     python -m src.report.paper_figures      # then: writes reports/entrega_3/figuras/
                                             #   (fig_ablaciones and fig_frontera, .pdf and .png)
 
-fig_ablaciones reads comparaciones_pareadas.csv. fig_frontera reads the F12.2 frontier that
-src.report.reranking_frontier already wrote (reports/reranking_frontier_{scopes,selection}.csv and
-reranking_frontier.json). Never trains, infers or re-scores lists.
+fig_ablaciones reads comparaciones_pareadas.csv. fig_frontera is Figure 1 of the paper and reads the
+F12.2 frontier that src.report.reranking_frontier already wrote (reports/reranking_frontier_{scopes,
+quality,selection}.csv and reranking_frontier.json). Never trains, infers or re-scores lists.
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.ticker import FuncFormatter  # noqa: E402
+from matplotlib.ticker import FuncFormatter, MultipleLocator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN = ROOT / "reports" / "entrega_3" / "generado"
@@ -91,10 +91,13 @@ def forest(paired, out):
     plt.close(fig)
 
 
-# frontier panels and models, in the paper's order; line style is the secondary encoding of the model
+# frontier models in the paper's order: marker shape is the secondary encoding of the model
 PANELS = [("all", "Global"), ("niche", "Niche"), ("middle", "Middle"), ("mainstream", "Mainstream")]
-FRONT_MODELS = [("SASRec", "SASRec", "#257de0", "-.", "o", 2.5),
-                ("SQN", "SQN-B", "#f47230", "--", "s", 2.2)]
+FRONT_MODELS = [("SASRec", "SASRec", "#257de0", "-", "o", 3.2),
+                ("SQN", "SQN-B", "#f47230", "-", "s", 3.0)]
+GOOD, CRITICAL, CRITICAL_TINT, MUTED = "#0aac23", "#dc3c3d", "#fbe4e4", "#666666"
+# where each model's label sits in panel (a), in axes fractions (paper layout)
+LABEL_AT = {"SQN": (0.17, 0.95), "SASRec": (0.40, 0.33)}
 
 
 def _comma(x, digits):
@@ -106,54 +109,84 @@ def _lam(x):
 
 
 def frontier(out, prefix=FRONTIER):
-    """Quality–mismatch frontier of the median re-ranking (paper Figure 1), one panel per user group."""
+    """Paper Figure 1: (a) global quality–mismatch frontier of the median re-ranking with the lambda
+    chosen for each model; (b) relative nDCG@10 drop of both models at the larger chosen lambda, per
+    user group, against the admissible drop. Reads the F12.2 frontier artifacts only."""
     scopes = pd.read_csv(f"{prefix}_scopes.csv")
+    quality = pd.read_csv(f"{prefix}_quality.csv")
     selection = pd.read_csv(f"{prefix}_selection.csv").set_index("model")["lambda"]
-    quality = json.loads(Path(f"{prefix}.json").read_text())["quality"]
-    max_drop, reference = quality["max_relative_ndcg_drop"], f"SASRec ({quality['reference']})"
+    max_drop = json.loads(Path(f"{prefix}.json").read_text())["quality"]["max_relative_ndcg_drop"]
     abs_col, ndcg_col = "Median abs %ΔMedian", "nDCG@10"
-    groups = scopes[scopes.scope.isin(["global", "group"])]
+    glob = scopes[(scopes.scope == "global") & (scopes.stratum == "all")]
 
-    fig, axes = plt.subplots(1, len(PANELS), figsize=(7.0, 2.35), gridspec_kw={"wspace": 0.32})
-    for ax, (stratum, title) in zip(axes, PANELS):
-        rows = groups[groups.stratum == stratum]
-        ref = rows[rows.model == reference]
-        if len(ref) != 1:
-            raise KeyError(f"missing reference {reference} for {stratum} in {prefix}_scopes.csv")
-        ref = ref.iloc[0]
-        ax.axhline((1 - max_drop) * ref[ndcg_col], color="#8c8c8c", lw=0.9, ls=(0, (4, 3)), zorder=1,
-                   label=f"límite: −{_comma(100 * max_drop, 0)} % nDCG de SASRec")
-        for model, label, color, ls, marker, ms in FRONT_MODELS:
-            r = rows[rows.model == model].sort_values("lambda")
-            if r.empty:
-                raise KeyError(f"missing frontier of {model} for {stratum}")
-            ax.plot(r[abs_col], r[ndcg_col], color=color, lw=1.4, ls=ls, marker=marker, ms=ms, zorder=3,
-                    label=f"{label} + reordenamiento")
-            lam = selection[model]
-            chosen = r[np.isclose(r["lambda"], lam)]
-            if len(chosen) != 1:
-                raise KeyError(f"selected lambda {lam} of {model} is not on its frontier")
-            ax.scatter(chosen[abs_col], chosen[ndcg_col], s=70, facecolors="white", edgecolors=color, lw=1.6,
-                       zorder=4, label=rf"{label}: $\lambda^\star$ = {_lam(lam)}")
-        ax.scatter([ref[abs_col]], [ref[ndcg_col]], marker="*", s=70, color=TEXT, zorder=5,
-                   label="SASRec sin reordenar")
-        ax.set_title(title, fontsize=8.5, color=TEXT, loc="left", pad=3)
-        ax.set_xlabel(r"mediana $|\Delta_u|$ (%)", fontsize=7.5, color=TEXT)
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: _comma(x, 0)))
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: _comma(y, 3)))
-        ax.grid(color=GRID, lw=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(colors=TEXT, labelsize=7, length=2)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-        for side in ("left", "bottom"):
-            ax.spines[side].set_color("#9c9c9c")
-    axes[0].set_ylabel("nDCG@10", fontsize=7.5, color=TEXT)
-    handles, labels = axes[0].get_legend_handles_labels()
-    # filled by columns: límite, λ* SASRec, λ* SQN-B on top; the two lines and the star below
-    fig.legend(handles, labels, loc="lower center", ncol=3,
-               frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.01), handlelength=2.6, columnspacing=1.6)
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.91, bottom=0.36)
+    fig, (ax, tab) = plt.subplots(2, 1, figsize=(3.4, 4.6), gridspec_kw={"height_ratios": [3.1, 1.75],
+                                                                          "hspace": 0.42})
+    for model, label, color, ls, marker, ms in FRONT_MODELS:
+        r = glob[glob.model == model].sort_values("lambda")
+        if r.empty:
+            raise KeyError(f"missing global frontier of {model} in {prefix}_scopes.csv")
+        ax.plot(r[abs_col], r[ndcg_col], color=color, lw=1.4, ls=ls, marker=marker, ms=ms, zorder=3)
+        lam = selection[model]
+        chosen = r[np.isclose(r["lambda"], lam)]
+        if len(chosen) != 1:
+            raise KeyError(f"selected lambda {lam} of {model} is not on its frontier")
+        x, y = float(chosen[abs_col].iloc[0]), float(chosen[ndcg_col].iloc[0])
+        ax.plot(x, y, marker=marker, ms=7.5, mfc="white", mec=color, mew=1.6, ls="none", zorder=4)
+        tx, ty = LABEL_AT[model]
+        ax.annotate(f"{label}  λ = {_comma(lam, 2)}", xy=(x, y), xytext=(tx, ty), textcoords="axes fraction",
+                    fontsize=6.5, fontweight="bold", color=TEXT, va="center", ha="left",
+                    arrowprops={"arrowstyle": "-", "color": color, "lw": 0.9,
+                                "connectionstyle": "angle,angleA=0,angleB=90,rad=0", "shrinkB": 4})
+        ax.text(tx, ty - 0.065, f"Desajuste del {_comma(x, 2)} %", transform=ax.transAxes, fontsize=6.5,
+                color=TEXT, va="center", ha="left")
+    ax.set_xlim(left=0)
+    ax.set_xlabel("Desajuste global (%)", fontsize=7, color=TEXT)
+    ax.set_ylabel("nDCG@10", fontsize=7, color=TEXT)
+    ax.yaxis.set_major_locator(MultipleLocator(0.005))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _comma(v, 3)))
+    ax.grid(axis="y", color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=TEXT, labelsize=6.5, length=2)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color("#9c9c9c")
+    ax.set_title("(a) Configuración elegida para cada modelo", fontsize=7.5, color=TEXT, pad=6)
+
+    # (b) both models at the larger chosen lambda: the one that only some of them admit
+    lam_b = float(selection.max())
+    tab.axis("off")
+    tab.set_xlim(0, 1)
+    tab.set_ylim(0, 1)
+    tab.set_title(f"(b) ¿Ambos modelos admiten λ = {_comma(lam_b, 2)}?", fontsize=7.5, color=TEXT, pad=6)
+    tab.text(0.5, 1.02, f"Caída de nDCG@10 frente a SASRec sin reordenar\nSe admite hasta un "
+             f"{_comma(100 * max_drop, 0)} % en cada fila.", fontsize=6, color=MUTED, ha="center", va="top",
+             transform=tab.transAxes)
+    cols = [(0.02, "Perfil", None)] + [(x0, label, model) for x0, (model, label, *_)
+                                       in zip((0.30, 0.66), FRONT_MODELS)]
+    top, step = 0.70, 0.15
+    for x0, head, model in cols:
+        color = next((c for m, _, c, *_ in FRONT_MODELS if m == model), TEXT)
+        tab.text(x0, top, head, fontsize=6.5, fontweight="bold", color=TEXT, va="center")
+        if model:
+            tab.plot([x0, x0 + 0.05], [top - 0.07, top - 0.07], color=color, lw=1.6)
+    tab.plot([0, 1], [top - 0.1, top - 0.1], color="#9c9c9c", lw=0.6)
+    for i, (stratum, name) in enumerate(PANELS):
+        y = top - (i + 1) * step - 0.03
+        tab.text(0.02, y, name, fontsize=6.5, color=TEXT, va="center")
+        for x0, _, model in cols[1:]:
+            q = quality[(quality.model == model) & (quality.group == stratum) & np.isclose(quality["lambda"], lam_b)]
+            if len(q) != 1:
+                raise KeyError(f"missing quality check of {model} / {stratum} at lambda {lam_b}")
+            drop, ok = 100 * float(q.relative_drop.iloc[0]), bool(q.passes.iloc[0])
+            if not ok:
+                tab.add_patch(plt.Rectangle((x0 - 0.02, y - step / 2 + 0.01), 0.31, step - 0.02,
+                                            color=CRITICAL_TINT, lw=0, zorder=0))
+            tab.text(x0, y, f"{_comma(drop, 2)} %", fontsize=6.5, color=TEXT, va="center")
+            tab.text(x0 + 0.14, y, "✓" if ok else "✗", fontsize=6.5, color=GOOD if ok else CRITICAL,
+                     va="center", fontweight="bold")
+            tab.text(x0 + 0.18, y, "Cumple" if ok else "Excede", fontsize=6.5, color=TEXT, va="center")
+    fig.subplots_adjust(left=0.17, right=0.97, top=0.95, bottom=0.03)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig_frontera.{ext}", dpi=300)
     plt.close(fig)

@@ -148,6 +148,12 @@ mkdir -p data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42 \
 cp /tmp/listas/top10/WeightedCE/* data/processed/runs/f121/evaluation_relative_clipped_15pct_seed42/
 cp /tmp/listas/top10/SAC-B/*      data/processed/runs/sac_b_full/T384_seed42/evaluation/SAC_B/
 
+# WeightedCE reordenado (λ = 0,05), Cuadro 5
+mkdir -p data/processed/runs/f121/rerank/WeightedCE/lambda_0.05
+gh release download top10-val-sac-b-weightedce-seed42 --pattern 'WeightedCE_reranking_lambda_0.05.zip*' --dir /tmp/listas
+(cd /tmp/listas && shasum -a 256 -c WeightedCE_reranking_lambda_0.05.zip.sha256) &&
+  unzip -nj /tmp/listas/WeightedCE_reranking_lambda_0.05.zip -d data/processed/runs/f121/rerank/WeightedCE/lambda_0.05
+
 # SQN-Bias recortada (γ = 0,5): listas y checkpoint
 gh release download f120-gamma05-seed42 --pattern 'f54_full_gamma05_seed42.tar.gz*' --dir /tmp/listas
 (cd /tmp/listas && shasum -a 256 -c f54_full_gamma05_seed42.tar.gz.sha256)
@@ -191,8 +197,8 @@ Las listas regeneradas tienen el mismo contenido que las originales, pero su SHA
 el Parquet guarda la versión de pandas y pyarrow. Para compararlas, usar
 `pd.read_parquet(a).equals(pd.read_parquet(b))`.
 
-Pendiente de publicar: las listas de SAC-Bias (sin reordenar y con λ = 0,1) y de WeightedCE
-reordenado (λ = 0,05). Hasta entonces, esas tres filas del Cuadro 5 se reproducen con el nivel 1 y
+Quedan pendientes de publicación las listas de SAC-Bias sin reordenar y con λ = 0,1.
+Hasta entonces, esas dos filas del Cuadro 5 se reproducen con el nivel 1 y
 `score_lists` las marca como `falta`. Los reportes de cada experimento (`sqn_full_reward`,
 `f120_gamma`, `weighted_ce_comparison`, `sac_comparison`, `sac_b_full_compare`) necesitan además las
 carpetas de entrenamiento con sus checkpoints, que no se publican: corresponden al nivel 3.
@@ -500,6 +506,8 @@ Recompensas por canción en SQN y SAC: [decisión, configuraciones y comandos](d
 Configuración SQN-Bias congelada para los controles (#64): [ADR-016](docs/decisions/ADR-016-configuracion-sqn-bias-controles.md). Evaluar otro caso a presupuesto completo: `python -m src.report.sqn_full_reward --case <caso> --run-dir <dir> --out <reporte>`.
 
 [Descargar los Top-10 de SAC-B y WeightedCE](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/top10-val-sac-b-weightedce-seed42). El ZIP incluye `topk.parquet` y `config.json` en las carpetas `SAC-B/` y `WeightedCE/`. Son las listas de los mismos 115.779 usuarios de validación antes del reordenamiento (semilla 42). La publicación incluye la suma SHA-256 para verificar la descarga.
+
+[Descargar WeightedCE reordenado con λ = 0,05](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/download/top10-val-sac-b-weightedce-seed42/WeightedCE_reranking_lambda_0.05.zip) · [SHA-256](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/download/top10-val-sac-b-weightedce-seed42/WeightedCE_reranking_lambda_0.05.zip.sha256). Incluye `topk.parquet` y `config.json` para los 115.779 usuarios de validación. El paso 2b instala los archivos en la ruta que usa `score_lists`.
 
 Control de γ (#120): [avance en validación](reports/f120/README.md) y [descarga del checkpoint y listas de γ = 0,5](https://github.com/carlosiskindacool/rsys-g10-proyecto/releases/tag/f120-gamma05-seed42). La comparación pareada se ejecuta con `python -m src.report.f120_gamma --gamma05-eval data/processed/runs/f54_full/evaluation`.
 
